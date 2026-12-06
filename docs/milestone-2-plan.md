@@ -11,7 +11,7 @@ Read this file first, then `PROJECT_BREAKDOWN.md` section 6 (your brief), `AGENT
 - The backend (Milestone 1) is finished, verified and merged into `main`. All 150 endpoints are documented in Swagger.
 - The frontend is only the starter: `frontend/lib/api.ts` (a fetch wrapper with `credentials: 'include'`), a root layout and a placeholder home page. There is **no shell, no design system, no auth context and no styling library yet**.
 - Nothing has been merged into `develop` since 20/11.
-- Five days remain, roughly three working days once the shell exists, so every task is marked P1, P2 or P3. **Do P1 first, always.**
+- Six days remain (Sun 6/12 to Fri 11/12), so every task is marked P1, P2 or P3. **Do P1 first, always.**
 
 | Priority | Meaning | Merged by |
 |---|---|---|
@@ -19,22 +19,39 @@ Read this file first, then `PROJECT_BREAKDOWN.md` section 6 (your brief), `AGENT
 | **P2** | The rest of your mandatory module. | **Wed 9/12 (freeze)** |
 | **P3** | Bonus UI or bonus backend. Only after your P1 and P2 are merged. Dropped if not merged by the freeze, not rushed. | by freeze or dropped |
 
-## 2. Schedule
+## 2. Schedule (Sun 6/12 to Fri 11/12)
 
-| When | What |
-|---|---|
-| Sat 6/12 | Habashi builds the shared shell (section 3). Everyone else reads their endpoints in Swagger, lists the routes they need, and starts their pages on their own branch against `lib/api.ts` (plain components are fine; restyle once the shell lands). |
-| **Sun 7/12 (morning)** | **Shell merged into `develop`. Everyone runs `git pull origin develop` and rebases onto it.** |
-| Sun 7/12 to Tue 8/12 | P1 pull requests, small, merged as soon as CI is green. |
-| Wed 9/12 | P2 pull requests. **Freeze in the evening:** only bug fixes after this. |
-| Thu 10/12 | Everyone checks their own module as every role they touch. Final README and `AI_PROMPTS.txt`. |
-| Fri 11/12 | Habashi merges verified `develop` into `main`, fresh-clone check, builds the zip. |
+| Day | What | Who |
+|---|---|---|
+| **Sun 6/12 — foundations** | Build the pieces other people wait on, in parallel: the shell, the payment step, the editor components and the report button. Everyone else reads their endpoints in Swagger, lists the routes they need and scaffolds their pages against `lib/api.ts` (unstyled is fine; restyle once the shell lands). | Habashi (shell), Ziad (payment step + install Stripe), Youssef (budget panel), Noureldin (hotel-suggestions component), Ahmed (report button); everyone else scaffolds |
+| **Mon 7/12 — shell lands** | **By midday: the shell, the payment step and the report button are merged into `develop`. Everyone runs `git pull origin develop` and rebases onto it.** Then P1 pages begin on the shell. | Habashi merges the shell first; everyone rebases |
+| **Tue 8/12 — P1** | All P1 pull requests merged by end of day. Booking flows go in once the payment step is merged; Habashi drops Youssef's and Noureldin's components into the editor once they land. | Everyone |
+| **Wed 9/12 — P2 + freeze** | P2 pull requests merged. Bonus work (P3) only if your P1 and P2 are already merged. **Freeze in the evening: only bug fixes after this.** | Everyone |
+| **Thu 10/12 — walkthrough** | Each member checks their own module as every role they touch. Fix bugs only. Final README and `AI_PROMPTS.txt`. Any bonus whose backend is not merged is dropped. | Everyone |
+| **Fri 11/12 — release** | Merge verified `develop` into `main`, fresh-clone check, build the zip. | Habashi |
 
 Workflow (unchanged from M1): branch `feature/<REQ-ID>-<description>` from latest `develop`; pull `develop` before you push; PR into `develop`, reviewed by Habashi; never merge with conflicts; `develop` into `main` only when verified. Add an `AI_PROMPTS.txt` entry for every prompt that materially helped.
 
-## 3. The shared shell (Habashi, due Sun 7/12 morning)
+## 3. Dependencies — who waits on whom
 
-Everyone builds on this, so it ships first and stays small. The names below are fixed, so you can code against them today before it lands.
+Build the shared pieces on **Sun 6/12** so nobody is blocked on Monday. If a piece you need is not merged yet, build your page against the agreed name with a placeholder and swap it in when it lands — do not wait idle.
+
+| You are waiting on | Built by | Due | Who is blocked, and for what |
+|---|---|---|---|
+| **The shell** (`components/ui/*`, `lib/auth.tsx`, `RequireRole`, the API error helper, `lib/seo.ts`, nav and layout) | **Habashi** | Mon 7/12 midday | **Everyone.** No page is styled, role-gated or form-validated until this lands. Scaffold with plain HTML meanwhile. |
+| **`<PaymentStep bookingType bookingId />`** and the Stripe packages installed in `frontend/` | **Ziad** | Mon 7/12 midday | **Yahia** (flight booking payment, FLT-27 pay/refund difference) and **Amina** (hotel booking payment). Build the booking steps up to the payment step, then plug it in. |
+| **`<ReportButton type id />`** | **Ahmed** | Mon 7/12 | **Amina** (review list), **Noureldin** (public itinerary detail) and Ahmed's own posts/comments. Stub a button meanwhile. |
+| **Budget panel + "search flights from this itinerary" components** | **Youssef** | Tue 8/12 | **Habashi** — the itinerary editor mounts them. Habashi builds the editor with placeholders and swaps them in. |
+| **Hotel-suggestions component** | **Noureldin** | Tue 8/12 | **Habashi** — the itinerary editor mounts it (for a city group). Same placeholder approach. |
+| **BON-01 analytics backend endpoint** | **Ziad** | Wed 9/12 | Ziad's own analytics dashboard UI. |
+| **BON-02 favourites backend** | **Yahia** | Wed 9/12 | Yahia's own favourites UI; the favourite cards reuse Noureldin's hotel card and Ahmed's public-itinerary card. |
+| **GEN-01-B email notifications backend** | **Habashi** | Wed 9/12 | No UI; it extends the existing notifications. Self-contained. |
+
+Not blockers, but coordinate: Habashi's **auth context** decides the landing page per role, so tell Habashi if your module needs a new landing route. The **admin dashboards** (accounts — Habashi, bookings — Ziad, reports and audit logs — Ahmed/Habashi) all live under one admin nav in the shell, so agree the nav items with Habashi.
+
+## 4. The shared shell (Habashi, due Mon 7/12 midday)
+
+Everyone builds on this, so it ships first and stays small. The names below are fixed, so you can code against them on Sunday before it lands.
 
 - **Styling:** Tailwind CSS, installed once in the shell PR. Nobody else adds a UI library.
 - `frontend/components/ui/`: `Button`, `FormField` (label, input, field-level error), `DataTable` (pagination, 10 per page), `ConfirmDialog` (every destructive action, GEN-03), `EmptyState` (GEN-04), `Loading`, `ErrorState`, `Toast`.
@@ -54,19 +71,19 @@ Rules for every page (from `AGENTS.md`):
 
 ---
 
-## 4. Who builds what
+## 5. Who builds what
 
-Every mandatory requirement ID below is from `docs/requirements/REQUIREMENTS.md`. Bonus IDs are in section 5.
+Every mandatory requirement ID below is from `docs/requirements/REQUIREMENTS.md`. Bonus IDs are in section 6. **Waits on** names the cross-member dependency from section 3.
 
 ### Habashi (lead): shell, accounts, itinerary editor, email notifications
 
 | P | Task | Route folder | Requirements |
 |---|---|---|---|
-| P1 | The shared shell (section 3) | `components/`, `lib/` | GEN-14 to 17, ACC-10 |
+| P1 | The shared shell (section 4) | `components/`, `lib/` | GEN-14 to 17, ACC-10 |
 | P1 | Register (consent checkbox, inline errors), login (generic / lockout / suspended messages, landing page per role), forced password change | `app/(auth)/` | ACC-01, 04, 05, 06, 08, 19 |
 | P1 | Profile (name, phone, preferred currency), change password, deactivate account with confirmation | `app/account/` | ACC-09, 11, 12 |
 | P1 | Admin accounts: list with search, filter and pagination; create moderator; suspend and reactivate; deactivate and reactivate a provider | `app/admin/accounts/` | ACC-13, 14, 15, 16, 17 |
-| P1 | My itineraries (create, edit, delete with confirmation) and the editor: days, city groups with subtotals, activities, images, reorder, visibility toggle. Mounts Youssef's budget panel and flight search, and Noureldin's hotel suggestions | `app/itineraries/` | ITN-01, 03, 05, 07, 08, 09, 10, 12, 20 |
+| P1 | My itineraries (create, edit, delete with confirmation) and the editor: days, city groups with subtotals, activities, images, reorder, visibility toggle. **Waits on:** Youssef's budget panel + flight search, Noureldin's hotel suggestions (mount with placeholders until they land) | `app/itineraries/` | ITN-01, 03, 05, 07, 08, 09, 10, 12, 20 |
 | P2 | Admin audit logs (list with filters and pagination) | `app/admin/audit-logs/` | GEN-07 |
 | P3 | Verify-email banner with resend; forgot-password and reset-password pages | `app/(auth)/` | ACC-02, ACC-07 |
 | P3 | Linked-bookings panel in the editor (attach a confirmed flight or hotel booking to a day) | `app/itineraries/` | ITN-27 |
@@ -81,24 +98,24 @@ Every mandatory requirement ID below is from `docs/requirements/REQUIREMENTS.md`
 | P1 | Flight details page | `app/flights/[id]/` | FLT-17 |
 | P1 | Airline moderator dashboard: airline profile and logo; create, edit and cancel flights (with confirmation); cabins | `app/airline/` | FLT-01, 03, 04, 05, 06, 29 |
 | P2 | Baggage policy and cancellation tiers forms; bookings per flight with remaining seats; CSV export | `app/airline/` | FLT-02, 08, 09, 29 |
-| P2 | Budget panel (entries, transport costs, totals by category and by day, currency selector, rate date) and "search flights from this itinerary", delivered as components Habashi mounts in the editor | `components/budget/` | ITN-14, 16, 18, 26 |
+| P1→P2 | **Others wait on this:** budget panel (entries, transport costs, totals by category and by day, currency selector, rate date) and "search flights from this itinerary", delivered as components Habashi mounts in the editor. **Deliver the component shells by Tue 8/12.** | `components/budget/` | ITN-14, 16, 18, 26 |
 
 ### Yahia Tarek: flight booking + favourites bonus
 
 | P | Task | Route folder | Requirements |
 |---|---|---|---|
-| P1 | Passenger and baggage form (types validated against date of birth), booking summary, policy acceptance step, hold countdown, then Ziad's payment step | `app/flights/book/` | FLT-12, 19, 21, 22, PAY-02 |
+| P1 | Passenger and baggage form (types validated against date of birth), booking summary, policy acceptance step, hold countdown, then Ziad's payment step. **Waits on:** Ziad's `<PaymentStep>` + Stripe install | `app/flights/book/` | FLT-12, 19, 21, 22, PAY-02 |
 | P1 | Confirmation page with booking reference and e-ticket download | `app/flights/bookings/[id]/` | FLT-23 |
 | P1 | My flight bookings (Upcoming, Past, Cancelled); booking details with payment and refund status; cancel flow with refund preview and confirmation dialog | `app/flights/bookings/` | FLT-25, 26 |
-| P3 | Change a confirmed booking (date or flight; pay or refund the difference) — UI | `app/flights/bookings/[id]/` | FLT-27 |
+| P3 | Change a confirmed booking (date or flight; pay or refund the difference) — UI. **Waits on:** Ziad's `<PaymentStep>` | `app/flights/bookings/[id]/` | FLT-27 |
 | P3 | Seat map and seat picker per passenger — UI | `app/flights/bookings/[id]/` | FLT-28 |
-| P3 | **Bonus to finish — BON-02 favourites (backend + UI).** Save hotels and public itineraries to a favourites list and view it (owner-only); hidden, deactivated or private items drop off the list | `backend/src/...`, `app/favourites/` | BON-02 |
+| P3 | **Bonus to finish — BON-02 favourites (backend + UI).** Save hotels and public itineraries to a favourites list and view it (owner-only); hidden, deactivated or private items drop off the list. **Favourite cards reuse Noureldin's hotel card and Ahmed's public-itinerary card.** | `backend/src/...`, `app/favourites/` | BON-02 |
 
 ### Ziad Mohannad: payments, notifications, admin bookings + analytics bonus
 
 | P | Task | Route folder | Requirements |
 |---|---|---|---|
-| P1 | Reusable payment step `<PaymentStep bookingType bookingId />` with Stripe Elements (no card data reaches our backend), retry on failure, success and failure states. Used by Yahia's and Amina's flows. Install `@stripe/stripe-js` and `@stripe/react-stripe-js` in `frontend/` | `components/payment/`, `app/payments/` | PAY-01, 02 |
+| P1 | **Others wait on this:** reusable `<PaymentStep bookingType bookingId />` with Stripe Elements (no card data reaches our backend), retry on failure, success and failure states. Used by Yahia's and Amina's flows. Install `@stripe/stripe-js` and `@stripe/react-stripe-js` in `frontend/`. **Deliver and merge by Mon 7/12 midday.** | `components/payment/`, `app/payments/` | PAY-01, 02 |
 | P1 | Notification bell with unread count, list and mark as read | `components/notifications/`, `app/notifications/` | GEN-01 |
 | P2 | Payment and refund status views | `app/payments/[id]/` | PAY-03 |
 | P2 | Admin bookings list with filters (provider, status, date) and pagination | `app/admin/bookings/` | ACC-17 |
@@ -108,19 +125,20 @@ Every mandatory requirement ID below is from `docs/requirements/REQUIREMENTS.md`
 
 | P | Task | Route folder | Requirements |
 |---|---|---|---|
-| P1 | Room selection with guest assignment per room, booking summary, policy acceptance, hold countdown, then Ziad's payment step | `app/hotels/book/` | HTL-16, 17, 18, PAY-02 |
+| P1 | Room selection with guest assignment per room, booking summary, policy acceptance, hold countdown, then Ziad's payment step. **Waits on:** Ziad's `<PaymentStep>` + Stripe install | `app/hotels/book/` | HTL-16, 17, 18, PAY-02 |
 | P1 | My hotel bookings (Upcoming, Past, Cancelled); booking details; cancel flow with refund preview and confirmation | `app/hotels/bookings/` | HTL-20, 21 |
-| P2 | Review form (rating and text) and review list on completed stays | `app/hotels/bookings/[id]/review/` | HTL-23, 24 |
+| P2 | Review form (rating and text) and review list on completed stays. **Waits on:** Ahmed's `<ReportButton>` for the report action | `app/hotels/bookings/[id]/review/` | HTL-23, 24 |
 | P3 | Hotel moderator replies to reviews — UI | `app/hotel-moderator/reviews/` | HTL-26 |
 
 ### Ahmed Ismail: blog, admin reports, public itineraries
 
 | P | Task | Route folder | Requirements |
 |---|---|---|---|
+| P1 | **Others wait on this:** reusable `<ReportButton type id />` for posts, comments, reviews and itineraries. **Deliver by Mon 7/12** (Amina and Noureldin need it) | `components/report/` | GEN-09 |
 | P1 | Blog listing and search (dynamic SSR), published post page (ISR plus metadata), author page (ISR), tag pages | `app/blog/` | BLG-02, 08, 09, 12 |
 | P1 | Post editor with drafts (create, edit, publish, delete, tags, images) | `app/blog/new/`, `app/blog/mine/` | BLG-01, 03, 04, 10 |
 | P1 | Public itinerary search (dynamic SSR) and detail page (ISR plus metadata), with the clone button *(moved from Noureldin)* | `app/itineraries/public/` | ITN-21 |
-| P2 | Likes and comments (client components); a reusable `<ReportButton type id />` for posts, comments, reviews and itineraries | `app/blog/`, `components/report/` | BLG-05, 06, 07, GEN-09 |
+| P2 | Likes and comments (client components) | `app/blog/` | BLG-05, 06, 07 |
 | P2 | Admin reports queue (dismiss, hide, delete) | `app/admin/reports/` | GEN-09, GEN-10 |
 | P3 | Attach one of your public itineraries to a post (picker in the editor, summary card on the post page) — UI | `app/blog/` | BLG-13 |
 
@@ -131,7 +149,7 @@ Every mandatory requirement ID below is from `docs/requirements/REQUIREMENTS.md`
 | P1 | Hotel search and results: city or country, dates, guests, rooms, price filter and sort (dynamic SSR) | `app/hotels/` | HTL-11, 12 |
 | P1 | Hotel details page: profile, photos, amenities, policy, reviews, available rooms for the searched dates | `app/hotels/[id]/` | HTL-02, 15, 24 |
 | P2 | Hotel moderator reservations view (guest, dates, status) | `app/hotel-moderator/reservations/` | HTL-22 |
-| P2 | Hotel suggestions for a city group, delivered as a component Habashi mounts in the editor | `components/hotels/` | ITN-25 |
+| P2 | **Habashi waits on this:** hotel-suggestions component for a city group, which Habashi mounts in the editor. **Deliver by Tue 8/12.** | `components/hotels/` | ITN-25 |
 | P3 | Download-as-PDF button on itinerary pages — UI | `app/itineraries/` | ITN-28 |
 
 ### Abdelrahman: hotel moderator dashboard
@@ -144,9 +162,9 @@ Every mandatory requirement ID below is from `docs/requirements/REQUIREMENTS.md`
 
 ---
 
-## 5. All bonuses (complete list)
+## 6. All bonuses (complete list)
 
-Eight bonuses have a finished, merged backend and need only their UI. Three still need backend work and are assigned to Ziad, Yahia and Habashi to finish. Cloud deployment is handled last (section 6). Nobody starts bonus work until their own P1 and P2 are merged; anything not merged by the Wed 9/12 freeze is dropped.
+Eight bonuses have a finished, merged backend and need only their UI. Three still need backend work and are assigned to Ziad, Yahia and Habashi to finish. Cloud deployment is handled last (section 7). Nobody starts bonus work until their own P1 and P2 are merged; anything not merged by the Wed 9/12 freeze is dropped.
 
 | Bonus | Backend status | What is left | Owner | Priority |
 |---|---|---|---|---|
@@ -162,16 +180,16 @@ Eight bonuses have a finished, merged backend and need only their UI. Three stil
 | **BON-01 admin analytics** | **Not started** | Backend endpoint (bookings and revenue per provider, revenue net of refunds) + admin dashboard | **Ziad** | P3 |
 | **BON-02 favourites** | **Not started** | Backend (save / remove / list favourite hotels and public itineraries, owner-only) + UI | **Yahia** | P3 |
 
-## 6. Cloud deployment — the very last thing
+## 7. Cloud deployment — the very last thing
 
-Deployment is done **only after everything else is finished, verified and merged into `main`**, and only if time allows. It is not scheduled into the three build days above and it blocks no one.
+Deployment is done **only after everything else is finished, verified and merged into `main`**, and only if time allows. It is not scheduled into the build days above and it blocks no one.
 
 - The go/no-go date in the original plan (Sat 5/12) has passed with no rehearsal, so deployment is now a judgement call by Habashi after the 11/12 submission is safe on `main`.
 - If attempted: deploy the backend (Render, Railway or Fly.io) and the frontend (Vercel), set environment variables in the dashboards only (`TRUST_PROXY=true`, the exact `FRONTEND_URL`), connect to Atlas, seed once, register the Stripe webhook for the deployed backend and test one payment (Ziad).
 - **Warning:** with the deployment bonus, only the deployed version is graded, so a broken deployment would also cost mandatory marks. Do not opt in unless the deployed app passes the full all-roles walkthrough. If it cannot be made to pass, do not apply for this bonus.
 - Owner: Habashi (with Ziad for Stripe).
 
-## 7. Definition of done for every pull request
+## 8. Definition of done for every pull request
 
 - Lint, `tsc` and `npm run build` pass in `frontend/`. CI is green.
 - The page works as the role it is for; a different role or a guest is turned away (the backend enforces it, the UI shows a friendly message).
