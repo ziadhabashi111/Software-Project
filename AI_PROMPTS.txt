@@ -956,10 +956,10 @@ Claude compared origin/develop and origin/main (identical trees; main only adds 
 Date: 2026-12-07
 Student: Yahia Tarek
 Tool: Claude Code
-Related Requirement: GEN-14, GEN-15, GEN-16, GEN-17, GEN-13, ACC-19 (Milestone 2 frontend rules and docs)
+Related Requirement: GEN-13 to GEN-17, ACC-19 (Milestone 2 frontend rules)
 Prompt:
-Look at the Milestone 2 plan and Milestone 2 in the project description and see if we need to add rules, documentation or architecture so everyone's AI assistant follows the same approach. Then draft a PR with the additions.
+Look at the M2 plan Habashi did and at Milestone 2 in the project description, and see if we need to add rules, documentation or architecture so the whole team's AI assistants follow it. Then: draft a PR with those additions, and also use a frontend I already maintain as inspiration for rules, architecture and design.
 
 How the output was used:
-Claude compared docs/milestone-2-plan.md with the project description (sections 7.2, 9, 13.2), the agent instruction files and the backend's HTTP contract (error shape, pagination, cookies, refresh rotation, 204 and file responses). It found the agent files were backend-only and pointed at older ownership, and that several frontend decisions were not written down (server-side fetching with cookies, a single refresh path, error codes, ISR revalidation, shared component props, formatting, verification without a test runner). Output: docs/frontend-architecture.md, a Frontend section in AGENTS.md, a pointer in CLAUDE.md, an add-frontend-page skill, frontend checks in the reviewer agent and PR template, frontend paths in CODEOWNERS, and frontend/scripts/check-rules.mjs (a dependency-free rule gate, tested against a deliberately bad page). Docs and tooling only; no application code changed. Items that describe the shared shell are proposals for the team leader to confirm. I reviewed the full diff.
+Used the comparison of the plan, the project description and the backend's HTTP contract to write docs/frontend-architecture.md, a Frontend section in AGENTS.md, a pointer in CLAUDE.md, the add-frontend-page skill, frontend checks in the reviewer agent and PR template, frontend CODEOWNERS paths and a small rule-check script. Docs and tooling only; no application code changed. The parts that describe the shared shell are proposals for the team leader to confirm. I reviewed the full diff.
 ================================================
