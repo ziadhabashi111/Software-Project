@@ -963,3 +963,15 @@ Reconcile shell ownership across the docs: the shared frontend shell / design sy
 How the output was used:
 Updated docs/issues.md (issue 51 owner -> Habashi, due Mon 7/12) and PROJECT_BREAKDOWN.md (work-split table, GEN-14..17 row, styling-library owner, the M2 schedule row, and Ahmed's and Habashi's briefs) so the shared shell is owned by Habashi everywhere, matching docs/milestone-2-plan.md. Ahmed's M2 frontend scope is now blog UI, the shared report button and the public itinerary pages. Docs only; no code changed. I reviewed the diff.
 ================================================
+
+================================================
+Date: 2026-12-07
+Student: Yahia Tarek
+Tool: Claude Code
+Related Requirement: GEN-13 to GEN-17, ACC-19 (Milestone 2 frontend rules)
+Prompt:
+Look at the M2 plan Habashi did and at Milestone 2 in the project description, and see if we need to add rules, documentation or architecture so the whole team's AI assistants follow it. Then: draft a PR with those additions, and also use a frontend I already maintain as inspiration for rules, architecture and design.
+
+How the output was used:
+Used the comparison of the plan, the project description and the backend's HTTP contract to write docs/frontend-architecture.md, a Frontend section in AGENTS.md, a pointer in CLAUDE.md, the add-frontend-page skill, frontend checks in the reviewer agent and PR template, frontend CODEOWNERS paths and a small rule-check script. Docs and tooling only; no application code changed. The parts that describe the shared shell are proposals for the team leader to confirm. I reviewed the full diff.
+================================================

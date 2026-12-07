@@ -10,6 +10,14 @@ Closes #
 - [ ] I manually checked the endpoint(s) in Swagger UI
 - [ ] I read every changed line
 
+### Frontend (delete if this PR has no frontend changes)
+- [ ] Rendering strategy for each new route, and why (ISR / dynamic SSR / client component):
+- [ ] `npm run lint`, `npx tsc --noEmit`, `node scripts/check-rules.mjs` and `npm run build` pass in `frontend/`
+- [ ] Checked by hand as the intended role, as a guest and as a wrong role
+- [ ] Loading, error and empty states; field-level errors; confirmation before destructive actions
+- [ ] Works at phone width (375 px); refresh and a pasted URL work on every page
+- [ ] Only my own route folder and `components/<module>/` changed; no new packages
+
 ### Verification details
 
 ## AI usage
