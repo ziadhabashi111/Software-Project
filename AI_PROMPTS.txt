@@ -951,15 +951,3 @@ Make sure develop and main are synced and that the recent bonuses reached main; 
 How the output was used:
 Claude compared origin/develop and origin/main (identical trees; main only adds the develop -> main merge commits), checked each squash-merged fix branch against its merge commit (nothing missing), and confirmed the merged bonuses (HTL-26, BLG-13, ITN-27, ITN-28, FLT-27, FLT-28, GEN-01-B, ACC-07, ACC-02) are on main; BON-01 and BON-02 are not on any branch yet. Build, lint, unit and e2e tests passed on main, but `tsc --noEmit` found 11 type errors in test files that Jest does not type-check: stale fixtures after BLG-13 (post `itinerary` field, AuthorItinerarySource `ownedBy`/`publicSummary`), an untyped activity helper in the clone spec, and two dynamic `import('../src/app.module')` calls that nodenext cannot resolve in a CommonJS file (now `jest.requireActual`, which loads the module the same way). Test files only; no app code changed. After the fix: tsc 0 errors, lint clean, 977 unit and 775 e2e tests pass. I reviewed the full diff.
 ================================================
-
-================================================
-Date: 2026-12-07
-Student: Yahia Tarek
-Tool: Claude Code
-Related Requirement: FLT-12, FLT-19, FLT-21, FLT-22, FLT-23, FLT-25, FLT-26, PAY-02 (flight booking UI)
-Prompt:
-Set up my Milestone 2 branch and start my flight booking pages with the types and the booking form, built against the real backend contract while the shared shell and payment step are not merged yet.
-
-How the output was used:
-Used the generated types and API functions (written from my flight-bookings DTOs and views), the passenger and baggage form with date-of-birth type checks, the booking summary, the seat hold step and the policy acceptance page with the hold countdown. Plain HTML until the shell lands; the payment step is a placeholder for Ziad's component. In a follow-up prompt ("continue") I also used the generated my-bookings list (Upcoming, Past, Cancelled with pagination), the booking details and confirmation page, the cancel dialog with the refund preview and the e-ticket download. I checked it in the browser against a local backend: field errors, guest redirect link, round-trip pricing with an infant, the hold, sold-out seats, policy acceptance, pagination, a 50% refund cancellation, the PDF download and another user's booking answering not found. A later prompt asked to finish everything that does not depend on teammates without causing merge conflicts: I used the confirmation polling after payment, the single payment slot file for the shared payment step, and the phone fix for wide tables, and re-checked against the real payments module (policy endpoints, hold expiry, a failed refund, a 375 px screen). I reviewed the full diff.
-================================================
