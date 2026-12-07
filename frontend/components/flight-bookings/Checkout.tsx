@@ -3,17 +3,23 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
+import { Button } from '@/components/ui/Button';
+import { Loading } from '@/components/ui/Loading';
+import { useToast } from '@/components/ui/Toast';
+import { ApiRequestError } from '@/lib/api';
 import {
   acceptFlightBookingPolicies,
   getFlightBooking,
-  getFlightBookingPolicies,
 } from '@/lib/api/flight-bookings';
 import type { FlightBooking } from '@/lib/types/flight-bookings';
-import { loginHref, readApiError } from './api-error';
+import { errorMessage } from './api-error';
 import {
+  linkClassName,
+  Notice,
   PassengerTable,
   PolicyList,
   PriceBreakdown,
+  sectionTitleClassName,
   SegmentCard,
 } from './BookingParts';
 import { HoldCountdown } from './HoldCountdown';
@@ -22,49 +28,28 @@ import { PaymentSlot } from './PaymentSlot';
 const CONFIRM_EVERY_MS = 2000;
 const CONFIRM_TRIES = 30;
 
-type Load =
-  | { state: 'loading' }
-  | { state: 'error'; message: string; status: number }
-  | { state: 'ready'; booking: FlightBooking; accepted: boolean };
-
 /**
  * After the hold (FLT-22): the countdown, the airline policies with the
- * acceptance checkbox (PAY-02), then the payment step (PAY-01).
+ * acceptance checkbox (PAY-02), then the payment step (PAY-01). The booking
+ * comes from the server; this part runs in the browser for the timer, the
+ * acceptance and the wait for the backend's confirmation.
  */
-export function Checkout({ bookingId }: { bookingId: string }) {
+export function Checkout({
+  booking,
+  initiallyAccepted,
+}: {
+  booking: FlightBooking;
+  initiallyAccepted: boolean;
+}) {
   const router = useRouter();
-  const [load, setLoad] = useState<Load>({ state: 'loading' });
-  const [attempt, setAttempt] = useState(0);
+  const toast = useToast();
+  const [accepted, setAccepted] = useState(initiallyAccepted);
   const [checked, setChecked] = useState(false);
   const [busy, setBusy] = useState(false);
   const [acceptError, setAcceptError] = useState<string | null>(null);
   const [expired, setExpired] = useState(false);
   /** After Stripe succeeds in the browser: waiting for the backend to confirm (FLT-23). */
   const [confirming, setConfirming] = useState<'no' | 'waiting' | 'slow'>('no');
-
-  useEffect(() => {
-    let cancelled = false;
-    Promise.all([
-      getFlightBooking(bookingId),
-      getFlightBookingPolicies(bookingId),
-    ])
-      .then(([booking, policies]) => {
-        if (cancelled) return;
-        if (booking.status === 'CONFIRMED' || booking.status === 'COMPLETED') {
-          router.replace(`/flights/bookings/${booking.id}`);
-          return;
-        }
-        setLoad({ state: 'ready', booking, accepted: policies.accepted });
-      })
-      .catch((error: unknown) => {
-        if (cancelled) return;
-        const read = readApiError(error);
-        setLoad({ state: 'error', message: read.message, status: read.status });
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [bookingId, attempt, router]);
 
   const onExpired = useCallback(() => setExpired(true), []);
 
@@ -75,15 +60,12 @@ export function Checkout({ bookingId }: { bookingId: string }) {
     let tries = 0;
     const timer = setInterval(() => {
       tries += 1;
-      getFlightBooking(bookingId)
-        .then((booking) => {
+      getFlightBooking(booking.id)
+        .then((latest) => {
           if (cancelled) return;
-          if (
-            booking.status === 'CONFIRMED' ||
-            booking.status === 'COMPLETED'
-          ) {
-            router.replace(`/flights/bookings/${booking.id}`);
-          } else if (booking.status !== 'PENDING_PAYMENT') {
+          if (latest.status === 'CONFIRMED' || latest.status === 'COMPLETED') {
+            router.replace(`/flights/bookings/${latest.id}`);
+          } else if (latest.status !== 'PENDING_PAYMENT') {
             setConfirming('no');
             setExpired(true);
           } else if (tries >= CONFIRM_TRIES) {
@@ -98,7 +80,7 @@ export function Checkout({ bookingId }: { bookingId: string }) {
       cancelled = true;
       clearInterval(timer);
     };
-  }, [confirming, bookingId, router]);
+  }, [confirming, booking.id, router]);
 
   const onPaid = useCallback(() => setConfirming('waiting'), []);
 
@@ -106,101 +88,74 @@ export function Checkout({ bookingId }: { bookingId: string }) {
     setBusy(true);
     setAcceptError(null);
     try {
-      await acceptFlightBookingPolicies(bookingId);
-      setLoad((current) =>
-        current.state === 'ready' ? { ...current, accepted: true } : current,
-      );
+      await acceptFlightBookingPolicies(booking.id);
+      setAccepted(true);
+      toast.show('Policies accepted. You can pay now.', 'success');
     } catch (error) {
-      const read = readApiError(error);
-      if (read.code === 'HOLD_EXPIRED') setExpired(true);
-      else setAcceptError(read.message);
+      if (error instanceof ApiRequestError && error.code === 'HOLD_EXPIRED') {
+        setExpired(true);
+      } else {
+        setAcceptError(errorMessage(error));
+      }
     } finally {
       setBusy(false);
     }
   }
 
-  if (load.state === 'loading') {
-    return <p aria-busy="true">Loading your booking...</p>;
-  }
-
-  if (load.state === 'error') {
-    if (load.status === 401) {
-      return (
-        <p role="alert">
-          Log in to continue your booking.{' '}
-          <Link href={loginHref(`/flights/book/${bookingId}`)}>Log in</Link>
-        </p>
-      );
-    }
-    if (load.status === 404) {
-      return (
-        <p role="alert">
-          We could not find this booking.{' '}
-          <Link href="/flights/bookings">My flight bookings</Link>
-        </p>
-      );
-    }
-    return (
-      <p role="alert">
-        {load.message}{' '}
-        <button
-          type="button"
-          onClick={() => {
-            setLoad({ state: 'loading' });
-            setAttempt((n) => n + 1);
-          }}
-        >
-          Try again
-        </button>
-      </p>
-    );
-  }
-
-  const { booking, accepted } = load;
-
   if (confirming !== 'no') {
     return (
-      <section aria-labelledby="confirming-title">
-        <h2 id="confirming-title">Confirming your booking</h2>
+      <section aria-labelledby="confirming-title" className="mt-6">
+        <h2 id="confirming-title" className={sectionTitleClassName}>
+          Confirming your booking
+        </h2>
         {confirming === 'waiting' ? (
-          <p aria-busy="true" role="status">
-            Your payment went through. We are confirming your booking; this
-            usually takes a few seconds. Please keep this page open.
-          </p>
+          <Loading label="Your payment went through. We are confirming your booking; this usually takes a few seconds. Please keep this page open." />
         ) : (
-          <p role="status">
-            Your payment went through, but the confirmation is taking longer
-            than usual. You do not need to pay again.{' '}
-            <Link href={`/flights/bookings/${booking.id}`}>
-              Check your booking
-            </Link>
-          </p>
+          <div className="mt-3">
+            <Notice tone="warning">
+              Your payment went through, but the confirmation is taking longer
+              than usual. You do not need to pay again.{' '}
+              <Link
+                href={`/flights/bookings/${booking.id}`}
+                className="underline"
+              >
+                Check your booking
+              </Link>
+            </Notice>
+          </div>
         )}
       </section>
     );
   }
+
   const holdOver =
     expired || booking.status !== 'PENDING_PAYMENT' || !booking.holdExpiresAt;
 
   if (holdOver) {
     return (
-      <section aria-labelledby="expired-title">
-        <h2 id="expired-title">This hold is no longer active</h2>
-        <p>
+      <section aria-labelledby="expired-title" className="mt-6 space-y-3">
+        <h2 id="expired-title" className={sectionTitleClassName}>
+          This hold is no longer active
+        </h2>
+        <Notice tone="neutral">
           {booking.status === 'CANCELLED'
             ? 'This booking was cancelled.'
             : 'The 10 minutes ran out, so the seats were released and nothing was charged.'}
-        </p>
+        </Notice>
         <p>
-          <Link href="/flights">Search flights again</Link>
+          <Link href="/flights" className={linkClassName}>
+            Search flights again
+          </Link>
         </p>
       </section>
     );
   }
 
   return (
-    <section aria-labelledby="checkout-title">
-      <h2 id="checkout-title">Review and pay</h2>
+    <section aria-labelledby="checkout-title" className="mt-6 space-y-4">
+      <h2 id="checkout-title" className={sectionTitleClassName}>
+        Review and pay
+      </h2>
       <HoldCountdown
         expiresAt={booking.holdExpiresAt as string}
         onExpired={onExpired}
@@ -223,7 +178,7 @@ export function Checkout({ bookingId }: { bookingId: string }) {
 
       {accepted ? (
         <>
-          <p>You accepted the airline policies.</p>
+          <Notice tone="success">You accepted the airline policies.</Notice>
           <PaymentSlot
             bookingId={booking.id}
             onSuccess={onPaid}
@@ -231,25 +186,35 @@ export function Checkout({ bookingId }: { bookingId: string }) {
           />
         </>
       ) : (
-        <>
-          <p>
+        <div className="rounded-lg border border-border bg-surface p-4">
+          <label
+            htmlFor="accept-policies"
+            className="flex items-start gap-2 text-sm text-ink"
+          >
             <input
               id="accept-policies"
               type="checkbox"
+              className="mt-1"
               checked={checked}
               disabled={busy}
               onChange={(e) => setChecked(e.target.checked)}
-            />{' '}
-            <label htmlFor="accept-policies">
+            />
+            <span>
               I have read and accept the airline&apos;s cancellation and baggage
               policies.
-            </label>
-          </p>
-          {acceptError && <p role="alert">{acceptError}</p>}
-          <button type="button" disabled={!checked || busy} onClick={accept}>
-            {busy ? 'Saving...' : 'Accept and continue to payment'}
-          </button>
-        </>
+            </span>
+          </label>
+          {acceptError && (
+            <div className="mt-3">
+              <Notice tone="danger">{acceptError}</Notice>
+            </div>
+          )}
+          <div className="mt-4">
+            <Button disabled={!checked} busy={busy} onClick={accept}>
+              Accept and continue to payment
+            </Button>
+          </div>
+        </div>
       )}
     </section>
   );

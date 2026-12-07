@@ -1,10 +1,18 @@
+import type { ReactNode } from 'react';
+import { DataTable, type Column } from '@/components/ui/DataTable';
+import { cn } from '@/lib/cn';
+import { formatMoney, type Tone } from '@/lib/format';
 import type {
   BookingPolicies,
   BookingPrice,
   PassengerType,
   Segment,
 } from '@/lib/types/flight-bookings';
-import { duration, money } from './format';
+import { airportTime, duration } from './format';
+
+export const linkClassName = 'text-brand-700 hover:underline';
+export const pageTitleClassName = 'text-2xl font-semibold text-ink';
+export const sectionTitleClassName = 'text-lg font-semibold text-ink';
 
 const TYPE_LABEL: Record<PassengerType, string> = {
   adult: 'Adult',
@@ -12,31 +20,76 @@ const TYPE_LABEL: Record<PassengerType, string> = {
   infant: 'Infant',
 };
 
-/**
- * Lets a wide table scroll sideways inside itself on a phone instead of
- * being cut off. Layout only; the shell's DataTable replaces this.
- */
-export function TableScroll({
-  label,
+export function passengerTypeLabel(type: PassengerType): string {
+  return TYPE_LABEL[type];
+}
+
+export function extraBagsLabel(p: {
+  extraBags: number;
+  extraBagWeightKg: number | null;
+}): string {
+  return p.extraBags > 0
+    ? `${p.extraBags} × ${p.extraBagWeightKg ?? '—'} kg`
+    : 'None';
+}
+
+const NOTICE_TONES: Record<Tone, string> = {
+  success: 'border-success/30 bg-success-bg text-success',
+  warning: 'border-warning/30 bg-warning-bg text-warning',
+  danger: 'border-danger/30 bg-danger-bg text-danger',
+  info: 'border-info/30 bg-info-bg text-info',
+  neutral: 'border-border bg-surface-muted text-ink',
+};
+
+/** An inline message. `danger` is announced as an alert, the rest as a status. */
+export function Notice({
+  tone,
   children,
 }: {
-  label: string;
-  children: React.ReactNode;
+  tone: Tone;
+  children: ReactNode;
 }) {
   return (
     <div
-      role="region"
-      aria-label={label}
-      tabIndex={0}
-      style={{ overflowX: 'auto', maxWidth: '100%' }}
+      role={tone === 'danger' ? 'alert' : 'status'}
+      className={cn('rounded-md border p-3 text-sm', NOTICE_TONES[tone])}
     >
       {children}
     </div>
   );
 }
 
-export function passengerTypeLabel(type: PassengerType): string {
-  return TYPE_LABEL[type];
+/** A titled card: one part of a booking. */
+export function Panel({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <section
+      aria-label={title}
+      className="rounded-lg border border-border bg-surface p-4"
+    >
+      <h3 className="font-semibold text-ink">{title}</h3>
+      <div className="mt-3 text-sm text-ink">{children}</div>
+    </section>
+  );
+}
+
+/** Label and value pairs; stacked on a phone, side by side from `sm` up. */
+export function Facts({ rows }: { rows: [string, ReactNode][] }) {
+  return (
+    <dl className="grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-3">
+      {rows.map(([label, value]) => (
+        <div key={label} className="contents">
+          <dt className="text-ink-muted">{label}</dt>
+          <dd className="m-0 sm:col-span-2">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
 }
 
 /** One flight of the booking, in each airport's local time (GEN-06). */
@@ -51,80 +104,58 @@ export function SegmentCard({
 }) {
   const { departure, arrival } = segment;
   return (
-    <section aria-label={title}>
-      <h3>
-        {title}: {segment.airline.name} {segment.flightNumber}
-      </h3>
-      <dl>
-        <dt>Departs</dt>
-        <dd>
-          {departure.airport.name} ({departure.airport.iataCode}),{' '}
-          {departure.localDate} {departure.localTime} (UTC{departure.utcOffset})
-        </dd>
-        <dt>Arrives</dt>
-        <dd>
-          {arrival.airport.name} ({arrival.airport.iataCode}),{' '}
-          {arrival.localDate} {arrival.localTime} (UTC{arrival.utcOffset})
-        </dd>
-        <dt>Duration</dt>
-        <dd>{duration(segment.durationMinutes)}</dd>
-        <dt>Cabin</dt>
-        <dd>
-          {segment.cabinClass}, {money(segment.farePerSeat, currency)} per seat
-        </dd>
-        <dt>Baggage</dt>
-        <dd>
-          {segment.freeBags} free bag(s) up to {segment.maxBagWeightKg} kg each
-        </dd>
-      </dl>
-    </section>
+    <Panel title={`${title}: ${segment.airline.name} ${segment.flightNumber}`}>
+      <Facts
+        rows={[
+          [
+            'Departs',
+            `${departure.airport.name} (${departure.airport.iataCode}), ${airportTime(departure)}`,
+          ],
+          [
+            'Arrives',
+            `${arrival.airport.name} (${arrival.airport.iataCode}), ${airportTime(arrival)}`,
+          ],
+          ['Duration', duration(segment.durationMinutes)],
+          [
+            'Cabin',
+            `${segment.cabinClass}, ${formatMoney(segment.farePerSeat, currency)} per seat`,
+          ],
+          [
+            'Baggage',
+            `${segment.freeBags} free bag(s) up to ${segment.maxBagWeightKg} kg each`,
+          ],
+        ]}
+      />
+    </Panel>
   );
+}
+
+interface PricedPassenger {
+  fullName: string;
+  type: PassengerType;
+  extraBags: number;
+  extraBagWeightKg: number | null;
+  fare: number;
+  baggageFee: number;
 }
 
 export function PassengerTable({
   passengers,
   currency,
 }: {
-  passengers: {
-    fullName: string;
-    type: PassengerType;
-    extraBags: number;
-    extraBagWeightKg: number | null;
-    fare: number;
-    baggageFee: number;
-  }[];
+  passengers: PricedPassenger[];
   currency: string;
 }) {
+  const rows = passengers.map((p, index) => ({ ...p, index }));
+  const columns: Column<(typeof rows)[number]>[] = [
+    { header: 'Passenger', cell: (p) => p.fullName },
+    { header: 'Type', cell: (p) => passengerTypeLabel(p.type) },
+    { header: 'Extra bags', cell: extraBagsLabel },
+    { header: 'Fare', cell: (p) => formatMoney(p.fare, currency) },
+    { header: 'Baggage fee', cell: (p) => formatMoney(p.baggageFee, currency) },
+  ];
   return (
-    <TableScroll label="Passengers">
-      <table>
-        <caption>Passengers</caption>
-        <thead>
-          <tr>
-            <th scope="col">Name</th>
-            <th scope="col">Type</th>
-            <th scope="col">Extra bags</th>
-            <th scope="col">Fare</th>
-            <th scope="col">Baggage fee</th>
-          </tr>
-        </thead>
-        <tbody>
-          {passengers.map((p, i) => (
-            <tr key={i}>
-              <td>{p.fullName}</td>
-              <td>{passengerTypeLabel(p.type)}</td>
-              <td>
-                {p.extraBags > 0
-                  ? `${p.extraBags} x ${p.extraBagWeightKg ?? '-'} kg`
-                  : 'None'}
-              </td>
-              <td>{money(p.fare, currency)}</td>
-              <td>{money(p.baggageFee, currency)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </TableScroll>
+    <DataTable columns={columns} rows={rows} keyFor={(p) => String(p.index)} />
   );
 }
 
@@ -136,18 +167,20 @@ export function PriceBreakdown({
   currency: string;
 }) {
   return (
-    <dl aria-label="Price">
-      <dt>Fares</dt>
-      <dd>{money(price.fares, currency)}</dd>
-      <dt>Extra baggage</dt>
-      <dd>{money(price.baggage, currency)}</dd>
-      <dt>
-        <strong>Total</strong>
-      </dt>
-      <dd>
-        <strong>{money(price.total, currency)}</strong>
-      </dd>
-    </dl>
+    <Panel title="Price">
+      <Facts
+        rows={[
+          ['Fares', formatMoney(price.fares, currency)],
+          ['Extra baggage', formatMoney(price.baggage, currency)],
+          [
+            'Total',
+            <strong key="total" className="text-base">
+              {formatMoney(price.total, currency)}
+            </strong>,
+          ],
+        ]}
+      />
+    </Panel>
   );
 }
 
@@ -163,12 +196,12 @@ export function PolicyList({
     (a, b) => b.daysBefore - a.daysBefore,
   );
   return (
-    <section aria-label="Airline policies">
-      <h3>Cancellation policy</h3>
+    <Panel title="Airline policies">
+      <h4 className="font-medium text-ink">Cancellation</h4>
       {tiers.length === 0 ? (
-        <p>This airline gives no refund on cancellation.</p>
+        <p className="mt-1">This airline gives no refund on cancellation.</p>
       ) : (
-        <ul>
+        <ul className="mt-1 list-disc pl-5">
           {tiers.map((tier) => (
             <li key={tier.daysBefore}>
               {tier.daysBefore} or more days before departure:{' '}
@@ -178,16 +211,12 @@ export function PolicyList({
           <li>Closer to departure than that: no refund</li>
         </ul>
       )}
-      <h3>Baggage policy</h3>
-      {policies.baggagePolicy ? (
-        <p>
-          Up to {policies.baggagePolicy.maxExtraBags} extra bag(s) per
-          passenger, {money(policies.baggagePolicy.extraBagPrice, currency)}{' '}
-          each per flight.
-        </p>
-      ) : (
-        <p>This airline does not sell extra bags.</p>
-      )}
-    </section>
+      <h4 className="mt-3 font-medium text-ink">Baggage</h4>
+      <p className="mt-1">
+        {policies.baggagePolicy
+          ? `Up to ${policies.baggagePolicy.maxExtraBags} extra bag(s) per passenger, ${formatMoney(policies.baggagePolicy.extraBagPrice, currency)} each per flight.`
+          : 'This airline does not sell extra bags.'}
+      </p>
+    </Panel>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Notice } from './BookingParts';
 
 /**
  * Time left on the seat hold (FLT-22), counted from the backend's expiry
@@ -16,7 +17,6 @@ export function HoldCountdown({
   const deadline = new Date(expiresAt).getTime();
   const [now, setNow] = useState(() => Date.now());
   const left = Math.max(0, Math.ceil((deadline - now) / 1000));
-
   const expired = left === 0;
 
   useEffect(() => {
@@ -32,11 +32,13 @@ export function HoldCountdown({
   const minutes = String(Math.floor(left / 60)).padStart(2, '0');
   const seconds = String(left % 60).padStart(2, '0');
   return (
-    <p role="timer" aria-live="off">
-      Your seats are held for{' '}
-      <strong>
-        {minutes}:{seconds}
-      </strong>
-    </p>
+    <Notice tone={left <= 60 ? 'warning' : 'info'}>
+      <span role="timer" aria-live="off" suppressHydrationWarning>
+        Your seats are held for{' '}
+        <strong className="tabular-nums">
+          {minutes}:{seconds}
+        </strong>
+      </span>
+    </Notice>
   );
 }

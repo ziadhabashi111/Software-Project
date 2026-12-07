@@ -1,34 +1,32 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { Button } from '@/components/ui/Button';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { useToast } from '@/components/ui/Toast';
 import {
   cancelFlightBooking,
   previewFlightCancellation,
 } from '@/lib/api/flight-bookings';
+import { formatMoney } from '@/lib/format';
 import type {
   CancellationResult,
   FlightBooking,
 } from '@/lib/types/flight-bookings';
-import { readApiError } from './api-error';
-import { money } from './format';
+import { errorMessage } from './api-error';
+import { Notice } from './BookingParts';
 
 /**
  * FLT-26: cancel a Confirmed booking. The dialog first shows the refund the
  * backend computes right now, and only cancels after the user confirms (GEN-03).
- * Uses the native dialog until the shell's ConfirmDialog lands.
  */
-export function CancelBooking({
-  booking,
-  onCancelled,
-}: {
-  booking: FlightBooking;
-  onCancelled: (result: CancellationResult) => void;
-}) {
-  const dialog = useRef<HTMLDialogElement>(null);
+export function CancelBooking({ booking }: { booking: FlightBooking }) {
+  const router = useRouter();
+  const toast = useToast();
   const [preview, setPreview] = useState<CancellationResult['preview'] | null>(
     null,
   );
-  const [isOpen, setIsOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -38,10 +36,8 @@ export function CancelBooking({
     try {
       const result = await previewFlightCancellation(booking.id);
       setPreview(result.preview);
-      dialog.current?.showModal();
-      setIsOpen(true);
     } catch (caught) {
-      setError(readApiError(caught).message);
+      setError(errorMessage(caught));
     } finally {
       setBusy(false);
     }
@@ -52,10 +48,11 @@ export function CancelBooking({
     setError(null);
     try {
       const result = await cancelFlightBooking(booking.id);
-      dialog.current?.close();
-      onCancelled(result);
+      setPreview(null);
+      toast.show(result.message, 'success');
+      router.refresh();
     } catch (caught) {
-      setError(readApiError(caught).message);
+      setError(errorMessage(caught));
     } finally {
       setBusy(false);
     }
@@ -63,56 +60,56 @@ export function CancelBooking({
 
   return (
     <>
-      <button type="button" onClick={open} disabled={busy}>
+      <Button variant="danger" onClick={open} busy={busy && !preview}>
         Cancel booking
-      </button>
-      {error && !isOpen && <p role="alert">{error}</p>}
+      </Button>
+      {error && !preview && (
+        <div className="mt-3">
+          <Notice tone="danger">{error}</Notice>
+        </div>
+      )}
 
-      <dialog
-        ref={dialog}
-        aria-labelledby="cancel-title"
-        onClose={() => setIsOpen(false)}
+      <ConfirmDialog
+        open={preview !== null}
+        title="Cancel this booking?"
+        confirmLabel="Yes, cancel booking"
+        busy={busy}
+        onConfirm={confirm}
+        onCancel={() => {
+          setPreview(null);
+          setError(null);
+        }}
       >
-        <h2 id="cancel-title">Cancel this booking?</h2>
         {preview && (
           <>
             <p>
               {booking.tripType === 'round-trip'
                 ? 'Both flights of this round trip will be cancelled and the seats released.'
                 : 'This flight will be cancelled and the seats released.'}{' '}
-              This cannot be undone.
+              This cannot be undone. Choose Cancel to keep your booking.
             </p>
-            <dl>
-              <dt>Days before departure</dt>
-              <dd>{preview.daysBeforeDeparture}</dd>
-              <dt>Refund</dt>
-              <dd>
-                <strong>
-                  {money(preview.refundAmount, booking.currency)} (
-                  {preview.refundPercent}% of{' '}
-                  {money(booking.price.total, booking.currency)})
-                </strong>
-              </dd>
-            </dl>
+            <p className="mt-3 text-ink">
+              Refund:{' '}
+              <strong>
+                {formatMoney(preview.refundAmount, booking.currency)}
+              </strong>{' '}
+              ({preview.refundPercent}% of{' '}
+              {formatMoney(booking.price.total, booking.currency)},{' '}
+              {preview.daysBeforeDeparture} day(s) before departure)
+            </p>
             {preview.refundAmount === 0 && (
-              <p>
+              <p className="mt-3">
                 Under the airline&apos;s policy, cancelling now gives no refund.
               </p>
             )}
+            {error && (
+              <div className="mt-3">
+                <Notice tone="danger">{error}</Notice>
+              </div>
+            )}
           </>
         )}
-        {error && <p role="alert">{error}</p>}
-        <button
-          type="button"
-          onClick={() => dialog.current?.close()}
-          disabled={busy}
-        >
-          Keep booking
-        </button>{' '}
-        <button type="button" onClick={confirm} disabled={busy}>
-          {busy ? 'Cancelling...' : 'Yes, cancel booking'}
-        </button>
-      </dialog>
+      </ConfirmDialog>
     </>
   );
 }
