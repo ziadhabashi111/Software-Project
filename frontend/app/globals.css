@@ -1,28 +1,67 @@
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@import 'tailwindcss';
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/*
+ * Design tokens for the whole app (GEN-17). These are the ONLY place raw
+ * colour values live; everywhere else uses the Tailwind utilities Tailwind
+ * generates from them (bg-brand-600, text-danger, p-4, rounded-md ...).
+ * Status colours (success / warning / danger / info) are separate from the
+ * brand colour on purpose, so a "danger" button never shifts with the brand.
+ */
+@theme {
+  /* Brand */
+  --color-brand-50: #eff6ff;
+  --color-brand-100: #dbeafe;
+  --color-brand-200: #bfdbfe;
+  --color-brand-300: #93c5fd;
+  --color-brand-400: #60a5fa;
+  --color-brand-500: #3b82f6;
+  --color-brand-600: #2563eb;
+  --color-brand-700: #1d4ed8;
+  --color-brand-800: #1e40af;
+  --color-brand-900: #1e3a8a;
+
+  /* Neutrals (surfaces, borders, text) */
+  --color-surface: #ffffff;
+  --color-surface-muted: #f8fafc;
+  --color-border: #e2e8f0;
+  --color-ink: #0f172a;
+  --color-ink-muted: #64748b;
+
+  /* Status */
+  --color-success: #15803d;
+  --color-success-bg: #dcfce7;
+  --color-warning: #b45309;
+  --color-warning-bg: #fef3c7;
+  --color-danger: #b91c1c;
+  --color-danger-bg: #fee2e2;
+  --color-info: #1d4ed8;
+  --color-info-bg: #dbeafe;
+
+  /* Type and radius */
+  --font-sans:
+    system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
 }
 
 html,
 body {
   max-width: 100vw;
-  overflow-x: hidden;
 }
 
 body {
   margin: 0;
-  color: var(--foreground);
-  background: var(--background);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  color: var(--color-ink);
+  background: var(--color-surface-muted);
+  font-family: var(--font-sans);
 }
 
 * {
   box-sizing: border-box;
+}
+
+/* A visible focus ring everywhere, for keyboard users (accessibility). */
+:focus-visible {
+  outline: 2px solid var(--color-brand-600);
+  outline-offset: 2px;
 }
