@@ -60,7 +60,7 @@ The scaffold already has NestJS, Mongoose, Swagger, `class-validator`/`class-tra
 | `stripe` | Ziad | day 3 | PaymentIntents, Refunds API, webhook signature verification |
 | `pdfkit` and `@types/pdfkit` (dev) | Yahia | day 5 | E-ticket PDF (FLT-23) |
 | `@stripe/stripe-js`, `@stripe/react-stripe-js` (in `frontend/`) | Ziad | M2 | Stripe Elements so card data never reaches the backend |
-| One styling approach (e.g. Tailwind CSS, in `frontend/`) | Ahmed | M2 start | Shared design system (GEN-17); nobody else adds a UI library |
+| One styling approach (e.g. Tailwind CSS, in `frontend/`) | Habashi | M2 start | Installed once with the shared shell (GEN-17); nobody else adds a UI library |
 | `nodemailer` and `@types/nodemailer` (dev) | Habashi | bonus | Email notifications, verification and password reset (GEN-01-B, ACC-02, ACC-07) |
 
 No package needed: FXRatesAPI calls (use built-in `fetch`), CSV export (plain string), serving uploaded images (Express static assets on the Nest app), in-app notifications.
@@ -87,16 +87,16 @@ The plan was written on 12/11, so Milestone 1 is **8 days away**. Section 11 has
 
 | # | Member | Area | Load |
 |---|---|---|---|
-| 1 | **Habashi** | Team lead, foundations, Auth, Accounts, Admin, Moderation, Audit logs + Itinerary structure | High |
+| 1 | **Habashi** | Team lead, foundations, Auth, Accounts, Admin, Moderation, Audit logs + Itinerary structure + M2 shared frontend shell/design system | High |
 | 2 | **Youssef Wahby** | Airlines, Flights, Flight status, Flight search + Itinerary budgets/FX + `GET /itineraries/:id/flights` | Medium-High |
 | 3 | **Yahia Tarek** | Flight booking (one-way and round-trip), passengers, inventory holds, e-ticket, flight cancellation | High |
 | 4 | **Ziad Mohannad** | Payments (Stripe), Refunds, Policy acceptance, Notifications, booking-state rules | High |
 | 5 | **Abdelrahman** | Hotels, Rooms, Availability, Policies | Medium |
 | 6 | **Amina** | Hotel booking, concurrency, cancellation, Reviews | High |
-| 7 | **Ahmed Ismail** | Blog and community, report submission, seeding + reference-data API, upload helper, docs upkeep, M2 frontend shell/design system | **Lightest in M1** |
+| 7 | **Ahmed Ismail** | Blog and community, report submission, seeding + reference-data API, upload helper, docs upkeep, M2 blog UI + shared report button + public itinerary pages | **Lightest in M1** |
 | 8 | **Noureldin** | Hotel search and filters, available rooms, moderator reservations view (took over from Abdelrahman) | Medium |
 
-Ahmed has the easiest backend load by design: Blog is mostly standard CRUD with no concurrency or payments logic. In M2 he also builds the shared frontend shell so the UI is consistent (GEN-14..17). Everyone else carries at least one concurrency, money, or multi-entity integration problem.
+Ahmed has the easiest backend load by design: Blog is mostly standard CRUD with no concurrency or payments logic. In M2 he builds the blog UI, the shared report button and the public itinerary pages. The shared frontend shell that keeps the UI consistent (GEN-14..17) is Habashi's. Everyone else carries at least one concurrency, money, or multi-entity integration problem.
 
 ### 5.1 Requirements that had no clear owner (now assigned)
 
@@ -112,7 +112,7 @@ Ahmed has the easiest backend load by design: Blog is mostly standard CRUD with 
 | GEN-06 Flight times in each airport's local time zone | Youssef (search/details) + Yahia (booking/e-ticket) | Store UTC, convert with the airport's IANA zone |
 | GEN-09 Report content (post, comment, review, **itinerary**) | Ahmed owns the Report schema and submission endpoint; Habashi owns the admin side | At most one report per user per item |
 | GEN-12 Seed reference data incl. supported currencies | Ahmed | Plus read endpoints so other modules get countries, cities, currencies |
-| GEN-14..17 UI consistency, usability, feedback, responsiveness | Ahmed builds the shared shell; everyone follows it | M2 |
+| GEN-14..17 UI consistency, usability, feedback, responsiveness | Habashi builds the shared shell; everyone follows it | M2 |
 | GEN-02/03/04/16 Field-level errors, confirm destructive actions, empty states, loading/error states | Everyone, in their own module's UI | |
 
 ---
@@ -202,7 +202,7 @@ Common to **every** member, for their own module(s):
 - ITN-21: `GET /api/itineraries/public/search` (keyword in title, country or city; filter by duration min/max days and country/city), `GET /api/itineraries/public/:id` (read-only: author, days, activities, budget), `POST /api/itineraries/:id/clone` (copies days, activities and budgets; private; credits original author; fully independent)
 - ITN-25: `GET /api/itineraries/:id/hotels`: for a chosen city group, search hotels with check-in = first day of the group, check-out = the day after its last day, plus guest count and number of rooms; **reuse Noureldin's search (HTL-11)**
 
-**Milestone 2 (frontend):** registration (consent checkbox, inline errors), login (generic, lockout and suspended messages, role-based landing), forced password change, profile (name, phone, preferred currency), change password, account deactivation with confirmation, ACC-10 "login then return to the action", route protection (UI only; backend still enforces); admin dashboard (accounts with search/filter/pagination, create moderator, suspend/reactivate, provider deactivate/reactivate, bookings list with filters, reports queue with dismiss/hide/delete, audit logs); itinerary list and editor (days, city groups with subtotals, activities, images, reorder, visibility), public itinerary search and detail (ISR), clone, hotel suggestions for a city group.
+**Milestone 2 (frontend):** the **shared frontend shell and design system** first (layout, role-based navigation, theme tokens, shared components with field-level errors/pagination/confirm/empty/loading/error/toasts, the API client with cookie auth, auth context from `/api/auth/me`, SEO helpers — GEN-14..17; everyone builds on it; install the styling library once here); registration (consent checkbox, inline errors), login (generic, lockout and suspended messages, role-based landing), forced password change, profile (name, phone, preferred currency), change password, account deactivation with confirmation, ACC-10 "login then return to the action", route protection (UI only; backend still enforces); admin dashboard (accounts with search/filter/pagination, create moderator, suspend/reactivate, provider deactivate/reactivate, bookings list with filters, reports queue with dismiss/hide/delete, audit logs); itinerary list and editor (days, city groups with subtotals, activities, images, reorder, visibility), public itinerary search and detail (ISR), clone, hotel suggestions for a city group.
 
 **Mandatory deliverable:** foundations on `develop` by end of day 2 so others can protect their endpoints.
 
@@ -360,15 +360,15 @@ Common to **every** member, for their own module(s):
 
 **Milestone 2 (frontend):** hotel search and results (rooms count, filters, sort), hotel details page (photos, amenities, policy, reviews, rooms for the searched dates), room selection, hotel moderator reservations view. Dynamic SSR for search.
 
-### 🟨 **AHMED ISMAIL**: Blog and Community, Reports, Seeding and Reference Data, Upload Helper, Docs, Frontend Shell
+### 🟨 **AHMED ISMAIL**: Blog and Community, Reports, Seeding and Reference Data, Upload Helper, Docs
 
 > **Brief (for you and your Claude)**
-> - **Role:** blog and community, report submission, the seed script and reference-data endpoints, the shared upload helper, docs upkeep, and in M2 the shared frontend shell and design system. Folders: `blog`, `uploads`, plus a new reference-data/seed folder.
-> - **Install (in `backend/`):** `npm install csv-parse` and `npm install -D @types/multer`, and add an `npm run seed` script to `backend/package.json`. In M2, pick one styling approach for `frontend/` (for example Tailwind CSS) and install it once for the whole team.
+> - **Role:** blog and community, report submission, the seed script and reference-data endpoints, the shared upload helper, docs upkeep, and in M2 the blog UI, the shared report button and the public itinerary pages. Folders: `blog`, `uploads`, plus a new reference-data/seed folder. (The shared frontend shell is Habashi's.)
+> - **Install (in `backend/`):** `npm install csv-parse` and `npm install -D @types/multer`, and add an `npm run seed` script to `backend/package.json`. In M2, Habashi installs the styling library with the shared shell; build your pages on it.
 > - **Most important:** by **Fri 13/11** deliver the seed script (official datasets from the PDF link, IDs unchanged, idempotent), the reference-data endpoints (countries, cities, currencies) and the upload helper (JPG/PNG, max 5 MB, up to 5 images per post/activity/hotel, 1 logo per airline), because everyone else needs them. Then blog rules: one like per user per post, up to 5 tags of 30 characters, search ordered by likes plus comments, and one report per user per item. Own the Report schema and share it with Habashi by Mon 16/11 at the latest.
-> - **Others depend on you for:** seed data, upload helper, Report schema, `isHidden` and `hide/unhide/delete` on posts and comments, the shared UI shell in M2, and the `CURRENCY_CATALOG` provider (`isSupported(code)`) so profiles can validate the preferred currency against the seeded currencies (see `backend/README.md`).
+> - **Others depend on you for:** seed data, upload helper, Report schema, `isHidden` and `hide/unhide/delete` on posts and comments, the shared report button in M2, and the `CURRENCY_CATALOG` provider (`isSupported(code)`) so profiles can validate the preferred currency against the seeded currencies (see `backend/README.md`).
 > - **You depend on:** Habashi (public itineraries for the author page, guards and pagination helper).
-> - **Bonus:** none assigned (the bonuses in his area are with Habashi). If your mandatory work and the frontend shell are finished early, ask the team leader for extra work.
+> - **Bonus:** none assigned (the bonuses in his area are with Habashi). If your mandatory work and your M2 pages are finished early, ask the team leader for extra work.
 
 **Milestone 1 (backend)**
 - **Do first (by end of day 2):** seeding script for **countries, cities, airports (with IANA time zones), attractions** and the **supported currencies** (the currency codes in the countries dataset), using the **official reference datasets linked in the PDF**: the CSVs in `docs/requirements/reference-data/` are the official files (checked against the "Mock Data" sheet linked in the PDF on 18/11: same 8 rows per file), so keep the dataset IDs unchanged (`code`, `city_id`, `iata_code`, `attraction_id`), because the final evaluation uses the same records and IDs. Make the script idempotent. Also expose read endpoints other modules need for the "selected from a predefined list" rules: countries, cities, supported currencies (airports are `GET /api/airports`, owned by Youssef).
@@ -388,9 +388,9 @@ Common to **every** member, for their own module(s):
 - Moderation hooks for Habashi: `isHidden` on posts and comments with `hide/unhide/delete` service methods
 - Keep `AI_PROMPTS.txt`, `README.md` and `docs/api/` current; collect everyone's endpoints into `docs/api/` before submission
 
-**Milestone 2 (frontend)**
-- **Shared shell and design system first (target 23/11):** layout, navigation per role, theme tokens (colors, typography, spacing), shared components (forms with field-level errors, tables with pagination, confirm dialog, empty state, loading and error states, toasts), API client with cookie auth, auth context from `/api/auth/me`. This is GEN-14..17; everyone builds on it. Also set up Next.js metadata/SEO helpers for public pages.
-- Blog listing/search (dynamic SSR), published post page (ISR), editor with drafts, author page (ISR), comments and likes (client components), report button, tag pages
+**Milestone 2 (frontend)** — the shared shell is Habashi's; build your pages on it.
+- Blog listing/search (dynamic SSR), published post page (ISR + metadata), editor with drafts, author page (ISR), comments and likes (client components), tag pages
+- The shared **report button** component (reused by reviews and public itineraries) and the **public itinerary pages** (search + detail, ISR), per the Milestone 2 plan
 
 ---
 
@@ -508,7 +508,7 @@ The app must **not** use one rendering strategy; each member justifies theirs in
 
 | Dates | Focus |
 |---|---|
-| Sat 21/11 to Mon 23/11 | Ahmed ships the shared shell, design tokens, API client and auth context. Habashi: auth pages. Everyone scaffolds their routes on the shell. |
+| Sat 21/11 to Mon 23/11 | Habashi ships the shared shell, design tokens, API client and auth context, plus the auth pages. Everyone scaffolds their routes on the shell. (See `docs/milestone-2-plan.md` for the current M2 dates and task split.) |
 | Tue 24/11 to Wed 2/12 | Core workflows per module: search, booking, payment, itinerary editor, blog. Deployment rehearsal (section 15). Bonus backends once your own mandatory issues are merged. |
 | Thu 3/12 to Wed 9/12 | Moderator and admin dashboards, cancel/refund flows, responsiveness, empty/loading/error states, SEO metadata, rendering strategies. Bonus cutoff and deployment go/no-go on Sat 5/12, code freeze Wed 9/12 (section 15). |
 | Thu 10/12 | Final integration, all-roles walkthrough, final README, `AI_PROMPTS.txt` |
@@ -561,7 +561,7 @@ Per member, the thing evaluators will probe hardest:
 | **Abdelrahman** | Moderator limited to own hotel; non-overlapping availability ranges; blocking rejected over Confirmed/Pending reservations; room status Available/Booked/Blocked; deactivated hotel hidden |
 | **Noureldin** | Search by destination/dates/guests/rooms with combined occupancy; a held-but-unpaid room is not free; filters and sorting; deactivated hotel hidden; moderator sees only own hotel's reservations |
 | **Amina** | No overlapping reservations under concurrency; multi-room booking is all-or-nothing; hold expiry; guests per room and occupancy limits; review only after a completed stay (one per reservation); whole-reservation cancellation refund by policy |
-| **Ahmed Ismail** | Draft vs published visibility; author-only edit/delete; one like per user per post; search ordering by interaction score; tag and author pages; one report per user per item; seed script reproduces the official reference data and IDs; upload validation (type, size, counts); shared shell consistency |
+| **Ahmed Ismail** | Draft vs published visibility; author-only edit/delete; one like per user per post; search ordering by interaction score; tag and author pages; one report per user per item; seed script reproduces the official reference data and IDs; upload validation (type, size, counts); M2 report button and public itinerary pages |
 
 ---
 
@@ -645,7 +645,7 @@ The PDF says teams applying for the deployment bonus are evaluated **only on the
 | PAY | **Ziad:** 01, 02, 03, 04 |
 | ITN | **Habashi:** 01, 03, 05, 07, 08, 09, 10, 12, 20, 21, 25. **Youssef:** 14, 16, 18, 26 |
 | BLG | **Ahmed:** 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 12 |
-| GEN | 01 **Ziad**; 02, 03, 04, 16 **everyone (UI)**; 05 **Habashi** helper, everyone uses; 06 **Youssef + Yahia**; 07 **Habashi**; 08 **Ahmed**; 09 **Ahmed** (submit) + **Habashi** (admin); 10 **Habashi**; 11 **Ziad** enum, **Yahia + Amina** apply; 12 **Ahmed**; 13 **Habashi** + everyone; 14, 15, 17 **Ahmed** shell, everyone follows |
+| GEN | 01 **Ziad**; 02, 03, 04, 16 **everyone (UI)**; 05 **Habashi** helper, everyone uses; 06 **Youssef + Yahia**; 07 **Habashi**; 08 **Ahmed**; 09 **Ahmed** (submit) + **Habashi** (admin); 10 **Habashi**; 11 **Ziad** enum, **Yahia + Amina** apply; 12 **Ahmed**; 13 **Habashi** + everyone; 14, 15, 17 **Habashi** shell, everyone follows |
 
 ## Appendix B: Optional Bonuses (we are doing all of them, only after each member's mandatory work)
 

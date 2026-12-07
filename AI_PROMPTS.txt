@@ -954,6 +954,18 @@ Claude compared origin/develop and origin/main (identical trees; main only adds 
 
 ================================================
 Date: 2026-12-07
+Student: Habashi
+Tool: Claude Code
+Related Requirement: GEN-14, GEN-15, GEN-16, GEN-17
+Prompt:
+Reconcile shell ownership across the docs: the shared frontend shell / design system (issue 51) is Habashi's, not Ahmed's. Make every doc match the Milestone 2 plan.
+
+How the output was used:
+Updated docs/issues.md (issue 51 owner -> Habashi, due Mon 7/12) and PROJECT_BREAKDOWN.md (work-split table, GEN-14..17 row, styling-library owner, the M2 schedule row, and Ahmed's and Habashi's briefs) so the shared shell is owned by Habashi everywhere, matching docs/milestone-2-plan.md. Ahmed's M2 frontend scope is now blog UI, the shared report button and the public itinerary pages. Docs only; no code changed. I reviewed the diff.
+================================================
+
+================================================
+Date: 2026-12-07
 Student: Yahia Tarek
 Tool: Claude Code
 Related Requirement: GEN-13 to GEN-17, ACC-19 (Milestone 2 frontend rules)
