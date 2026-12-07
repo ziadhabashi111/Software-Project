@@ -417,7 +417,7 @@ Index: Habashi 1-10 | Youssef 11-17 | Yahia 18-23 | Ziad 24-30 | Abdelrahman 31-
 - [ ] Check each member has `AI_PROMPTS.txt` entries and requirement IDs in commits
 
 ## Issue 51: M2: shared frontend shell and design system (GEN-14, 15, 16, 17)
-**Owner:** Ahmed Ismail | **Milestone:** M2 | **Due:** **Mon 23/11**, blocks everyone's UI
+**Owner:** Habashi | **Milestone:** M2 | **Due:** **Mon 7/12 midday**, blocks everyone's UI
 - [ ] Layout, role-based navigation, theme tokens (colors, typography, spacing)
 - [ ] Shared components: forms with field-level errors, tables with pagination, confirm dialog, empty/loading/error states, toasts
 - [ ] API client with cookie auth; auth context from `GET /api/auth/me`

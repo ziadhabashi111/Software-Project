@@ -36,6 +36,18 @@ Instructions for AI coding agents (Claude Code, Copilot, Codex, etc.) and for hu
 - Consistent error responses; meaningful loading, error and empty states in the UI.
 - Justify Next.js rendering choices (ISR for published posts/public itineraries, dynamic SSR for search/dashboards/bookings, client components for likes/comments).
 
+## Frontend (Milestone 2)
+Full rules: `docs/frontend-architecture.md`. Ownership, dates and priorities: `docs/milestone-2-plan.md` (it overrides `PROJECT_BREAKDOWN.md` and `docs/issues.md` where they differ).
+- Work only in your own route folder and `components/<module>/`. `components/ui/` and `lib/` belong to the shell (Habashi): use them, do not fork or restyle them.
+- Call the backend only through `lib/api.ts` (browser) and `lib/api.server.ts` (server components, GET only). No direct `fetch` in components, no second wrapper, no route handlers under `app/api/`.
+- Session refresh happens in one place inside `api()`. Never call `/auth/refresh` yourself, and never from the server (a second refresh revokes the session).
+- Rendering follows the table in the architecture doc. Do not put `'use client'` at the top of a `page.tsx`; an ISR page never reads cookies. State the strategy and the reason in the PR.
+- Check every request and response in Swagger before typing it. Branch on the error `code`, never on message text; show `errors[]` next to the fields.
+- Loading, error and empty are three separate states. Every mutation shows success or failure. Confirm before destructive actions. Paginate, sort and filter on the server.
+- Design tokens only: no raw hex, no arbitrary Tailwind values. One formatter set in `lib/format.ts` for money, dates, airport-local times and status labels.
+- No new packages beyond Tailwind (Habashi) and the two Stripe packages (Ziad). No frontend test runner: verify with lint, `tsc`, `node scripts/check-rules.mjs`, `npm run build` and a manual walkthrough as each role at phone width.
+- The backend is frozen: do not change an existing endpoint to suit a page. Real bugs go in a separate `fix/` PR agreed with the module owner; the only new backend work is the three bonus backends in the plan.
+
 ## Commands (once scaffolded)
 Backend:
 ```bash
@@ -50,6 +62,8 @@ Frontend:
 cd frontend
 npm run dev
 npm run lint
+npx tsc --noEmit
+node scripts/check-rules.mjs
 npm run build
 ```
 
