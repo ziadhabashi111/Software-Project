@@ -1,4 +1,4 @@
-import { api } from '@/lib/api';
+import { api, API_URL, ApiRequestError, type ApiError } from '@/lib/api';
 import type {
   BookableFlight,
   BookingGroup,
@@ -73,4 +73,25 @@ export function acceptFlightBookingPolicies(
   id: string,
 ): Promise<{ bookingType: 'flight'; bookingId: string; acceptedAt: string }> {
   return api(`/bookings/flight/${id}/accept-policies`, { method: 'POST' });
+}
+
+/**
+ * FLT-23: the e-ticket PDF of a Confirmed or Completed booking.
+ * Fetched here because `api()` only returns JSON; move to the shell's file
+ * download helper when it lands.
+ */
+export async function downloadFlightETicket(
+  id: string,
+): Promise<{ blob: Blob; filename: string }> {
+  const res = await fetch(`${API_URL}/flight-bookings/${id}/e-ticket`, {
+    credentials: 'include',
+  });
+  if (!res.ok) {
+    const body = (await res.json().catch(() => null)) as ApiError | null;
+    throw new ApiRequestError(res.status, body);
+  }
+  const named = /filename="([^"]+)"/.exec(
+    res.headers.get('Content-Disposition') ?? '',
+  );
+  return { blob: await res.blob(), filename: named?.[1] ?? 'e-ticket.pdf' };
 }
