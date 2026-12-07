@@ -1,0 +1,4 @@
+# Everyone appends entries to the end of the AI prompt log, so two branches
+# always touch the same lines. Union merge keeps both entries instead of
+# reporting a conflict.
+AI_PROMPTS.txt merge=union
