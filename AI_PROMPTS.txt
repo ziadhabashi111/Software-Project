@@ -975,3 +975,15 @@ Look at the M2 plan Habashi did and at Milestone 2 in the project description, a
 How the output was used:
 Used the comparison of the plan, the project description and the backend's HTTP contract to write docs/frontend-architecture.md, a Frontend section in AGENTS.md, a pointer in CLAUDE.md, the add-frontend-page skill, frontend checks in the reviewer agent and PR template, frontend CODEOWNERS paths and a small rule-check script. Docs and tooling only; no application code changed. The parts that describe the shared shell are proposals for the team leader to confirm. I reviewed the full diff.
 ================================================
+
+================================================
+Date: 2026-12-07
+Student: Habashi
+Tool: Claude Code
+Related Requirement: GEN-14, GEN-15, GEN-16, GEN-17, ACC-10, ACC-19
+Prompt:
+Build the shared frontend shell and design system (issue 51) per docs/milestone-2-plan.md and docs/frontend-architecture.md: Tailwind theme tokens, the components/ui primitives, the API client with cookie auth and single-refresh, server API helper, auth context, SEO and formatting helpers, role-based nav, and a team usage guide.
+
+How the output was used:
+Installed Tailwind v4 and defined design tokens in app/globals.css (brand, surface, status colours, type, radius). Added lib/api.ts (FormData-aware, 204 -> undefined, single shared refresh path, blob downloads, code/field errors), lib/api.server.ts (GET with cookie forwarding), lib/auth.tsx (AuthProvider/useAuth/RequireRole, loads /auth/me in the browser so ISR pages stay static), lib/auth.server.ts (getCurrentUser/requireRole), lib/seo.ts, lib/format.ts (money, dates, airport-local times, status badges), lib/revalidate.ts, lib/types/common.ts (Role, BookingStatus, Paginated, CurrentUser). Added components/ui (Button, FormField, DataTable + Pagination, ConfirmDialog, EmptyState, Loading, ErrorState, Badge, Toast) and a role-based SiteNav in the root layout. Wired lint/typecheck/check-rules scripts and added docs/frontend-shell.md. Verified: lint clean, tsc 0 errors, rule gate ok, production build passes (home static, Yahia's booking pages dynamic), Tailwind utilities emitted. I reviewed the diff.
+================================================
