@@ -50,7 +50,9 @@ export function PassengerFields({
   const id = (field: string) => `passenger-${index}-${field}`;
   const error = (field: string) => errors[`passengers.${index}.${field}`];
   const describe = (field: string) =>
-    error(field) ? { 'aria-invalid': true, 'aria-describedby': `${id(field)}-error` } : {};
+    error(field)
+      ? { 'aria-invalid': true, 'aria-describedby': `${id(field)}-error` }
+      : {};
   const message = (field: string) =>
     error(field) && (
       <span id={`${id(field)}-error`} role="alert">
@@ -64,7 +66,9 @@ export function PassengerFields({
       <legend>Passenger {index + 1}</legend>
 
       <p>
-        <label htmlFor={id('fullName')}>Full name (as on the passport or ID)</label>
+        <label htmlFor={id('fullName')}>
+          Full name (as on the passport or ID)
+        </label>
         <br />
         <input
           id={id('fullName')}
@@ -151,7 +155,9 @@ export function PassengerFields({
               max={maxExtraBags}
               step={1}
               value={value.extraBags}
-              onChange={(e) => onChange({ ...value, extraBags: e.target.value })}
+              onChange={(e) =>
+                onChange({ ...value, extraBags: e.target.value })
+              }
               {...describe('extraBags')}
             />{' '}
             {message('extraBags')}

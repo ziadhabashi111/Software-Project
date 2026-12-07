@@ -57,10 +57,10 @@ function validate(
 
   passengers.forEach((p, i) => {
     const at = (field: string) => `passengers.${i}.${field}`;
-    if (p.fullName.trim() === '') errors[at('fullName')] = 'Enter the full name';
+    if (p.fullName.trim() === '')
+      errors[at('fullName')] = 'Enter the full name';
     if (!DOCUMENT_PATTERN.test(p.documentNumber.trim())) {
-      errors[at('documentNumber')] =
-        'Use 3 to 30 letters, digits or dashes';
+      errors[at('documentNumber')] = 'Use 3 to 30 letters, digits or dashes';
     }
     if (p.dateOfBirth === '') {
       errors[at('dateOfBirth')] = 'Enter the date of birth';
@@ -198,7 +198,12 @@ export function BookingFlow({
 
   async function showSummary(event: React.FormEvent) {
     event.preventDefault();
-    const found = validate(passengers, travelDate, maxExtraBags, maxBagWeightKg);
+    const found = validate(
+      passengers,
+      travelDate,
+      maxExtraBags,
+      maxBagWeightKg,
+    );
     setErrors(found);
     if (Object.keys(found).length > 0) {
       setProblem({ message: 'Please fix the highlighted fields.' });
@@ -243,9 +248,7 @@ export function BookingFlow({
           Log in
         </Link>
       )}
-      {problem.action === 'search' && (
-        <Link href="/flights">Search again</Link>
-      )}
+      {problem.action === 'search' && <Link href="/flights">Search again</Link>}
     </p>
   );
 

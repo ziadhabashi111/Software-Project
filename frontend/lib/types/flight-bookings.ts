@@ -5,11 +5,7 @@
  */
 
 export type BookingStatus =
-  | 'PENDING_PAYMENT'
-  | 'CONFIRMED'
-  | 'COMPLETED'
-  | 'EXPIRED'
-  | 'CANCELLED';
+  'PENDING_PAYMENT' | 'CONFIRMED' | 'COMPLETED' | 'EXPIRED' | 'CANCELLED';
 
 export type CabinClass = 'Economy' | 'Premium Economy' | 'Business' | 'First';
 export const CABIN_CLASSES: CabinClass[] = [

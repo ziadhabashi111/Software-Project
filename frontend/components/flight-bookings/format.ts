@@ -24,7 +24,9 @@ const STATUS_TEXT: Record<string, string> = {
 /** Payment and refund statuses as the user reads them; unknown or missing is a dash. */
 export function moneyStatus(status: string | null | undefined): string {
   if (!status) return '-';
-  return STATUS_TEXT[status] ?? status.charAt(0) + status.slice(1).toLowerCase();
+  return (
+    STATUS_TEXT[status] ?? status.charAt(0) + status.slice(1).toLowerCase()
+  );
 }
 
 /** An ISO instant in the viewer's own zone (for "paid on", "cancelled on"). */

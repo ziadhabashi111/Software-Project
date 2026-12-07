@@ -17,6 +17,10 @@ import {
   SegmentCard,
 } from './BookingParts';
 import { HoldCountdown } from './HoldCountdown';
+import { PaymentSlot } from './PaymentSlot';
+
+const CONFIRM_EVERY_MS = 2000;
+const CONFIRM_TRIES = 30;
 
 type Load =
   | { state: 'loading' }
@@ -35,6 +39,8 @@ export function Checkout({ bookingId }: { bookingId: string }) {
   const [busy, setBusy] = useState(false);
   const [acceptError, setAcceptError] = useState<string | null>(null);
   const [expired, setExpired] = useState(false);
+  /** After Stripe succeeds in the browser: waiting for the backend to confirm (FLT-23). */
+  const [confirming, setConfirming] = useState<'no' | 'waiting' | 'slow'>('no');
 
   useEffect(() => {
     let cancelled = false;
@@ -61,6 +67,40 @@ export function Checkout({ bookingId }: { bookingId: string }) {
   }, [bookingId, attempt, router]);
 
   const onExpired = useCallback(() => setExpired(true), []);
+
+  // Only the backend's verified webhook confirms a booking, so poll until it does.
+  useEffect(() => {
+    if (confirming !== 'waiting') return;
+    let cancelled = false;
+    let tries = 0;
+    const timer = setInterval(() => {
+      tries += 1;
+      getFlightBooking(bookingId)
+        .then((booking) => {
+          if (cancelled) return;
+          if (
+            booking.status === 'CONFIRMED' ||
+            booking.status === 'COMPLETED'
+          ) {
+            router.replace(`/flights/bookings/${booking.id}`);
+          } else if (booking.status !== 'PENDING_PAYMENT') {
+            setConfirming('no');
+            setExpired(true);
+          } else if (tries >= CONFIRM_TRIES) {
+            setConfirming('slow');
+          }
+        })
+        .catch(() => {
+          if (!cancelled && tries >= CONFIRM_TRIES) setConfirming('slow');
+        });
+    }, CONFIRM_EVERY_MS);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [confirming, bookingId, router]);
+
+  const onPaid = useCallback(() => setConfirming('waiting'), []);
 
   async function accept() {
     setBusy(true);
@@ -117,6 +157,28 @@ export function Checkout({ bookingId }: { bookingId: string }) {
   }
 
   const { booking, accepted } = load;
+
+  if (confirming !== 'no') {
+    return (
+      <section aria-labelledby="confirming-title">
+        <h2 id="confirming-title">Confirming your booking</h2>
+        {confirming === 'waiting' ? (
+          <p aria-busy="true" role="status">
+            Your payment went through. We are confirming your booking; this
+            usually takes a few seconds. Please keep this page open.
+          </p>
+        ) : (
+          <p role="status">
+            Your payment went through, but the confirmation is taking longer
+            than usual. You do not need to pay again.{' '}
+            <Link href={`/flights/bookings/${booking.id}`}>
+              Check your booking
+            </Link>
+          </p>
+        )}
+      </section>
+    );
+  }
   const holdOver =
     expired || booking.status !== 'PENDING_PAYMENT' || !booking.holdExpiresAt;
 
@@ -162,10 +224,11 @@ export function Checkout({ bookingId }: { bookingId: string }) {
       {accepted ? (
         <>
           <p>You accepted the airline policies.</p>
-          {/* Ziad's <PaymentStep bookingType="flight" bookingId onSuccess onExpired /> mounts here (PAY-01). */}
-          <p role="status">
-            Payment is not available yet: the payment step is being added.
-          </p>
+          <PaymentSlot
+            bookingId={booking.id}
+            onSuccess={onPaid}
+            onExpired={onExpired}
+          />
         </>
       ) : (
         <>

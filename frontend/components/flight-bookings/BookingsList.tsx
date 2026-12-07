@@ -2,10 +2,8 @@
 
 import Link from 'next/link';
 import { listMyFlightBookings } from '@/lib/api/flight-bookings';
-import type {
-  BookingGroup,
-  FlightBooking,
-} from '@/lib/types/flight-bookings';
+import type { BookingGroup, FlightBooking } from '@/lib/types/flight-bookings';
+import { TableScroll } from './BookingParts';
 import { LoadProblem } from './LoadProblem';
 import { useLoad } from './useLoad';
 
@@ -86,58 +84,60 @@ export function BookingsList({
 
       {result.state === 'ready' && result.data.items.length > 0 && (
         <>
-          <table>
-            <caption>{current.label} flight bookings</caption>
-            <thead>
-              <tr>
-                <th scope="col">Reference</th>
-                <th scope="col">Flight</th>
-                <th scope="col">Date</th>
-                <th scope="col">Passengers</th>
-                <th scope="col">Cabin</th>
-                <th scope="col">Status</th>
-                <th scope="col">
-                  <span>Details</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {result.data.items.map((booking) => (
-                <tr key={booking.id}>
-                  <td>{booking.reference ?? 'Not issued yet'}</td>
-                  <td>
-                    {booking.segments.map((s) => (
-                      <div key={s.flightId}>
-                        {s.airline.name} {s.flightNumber},{' '}
-                        {s.departure.airport.iataCode} to{' '}
-                        {s.arrival.airport.iataCode}
-                      </div>
-                    ))}
-                  </td>
-                  <td>
-                    {booking.segments.map((s) => (
-                      <div key={s.flightId}>
-                        {s.departure.localDate} {s.departure.localTime}
-                      </div>
-                    ))}
-                  </td>
-                  <td>{passengerSummary(booking)}</td>
-                  <td>
-                    {[...new Set(booking.segments.map((s) => s.cabinClass))].join(
-                      ', ',
-                    )}
-                  </td>
-                  <td>{booking.statusLabel}</td>
-                  <td>
-                    <Link href={`/flights/bookings/${booking.id}`}>
-                      View
-                      <span> booking {booking.reference ?? ''}</span>
-                    </Link>
-                  </td>
+          <TableScroll label={`${current.label} flight bookings`}>
+            <table>
+              <caption>{current.label} flight bookings</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Reference</th>
+                  <th scope="col">Flight</th>
+                  <th scope="col">Date</th>
+                  <th scope="col">Passengers</th>
+                  <th scope="col">Cabin</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">
+                    <span>Details</span>
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {result.data.items.map((booking) => (
+                  <tr key={booking.id}>
+                    <td>{booking.reference ?? 'Not issued yet'}</td>
+                    <td>
+                      {booking.segments.map((s) => (
+                        <div key={s.flightId}>
+                          {s.airline.name} {s.flightNumber},{' '}
+                          {s.departure.airport.iataCode} to{' '}
+                          {s.arrival.airport.iataCode}
+                        </div>
+                      ))}
+                    </td>
+                    <td>
+                      {booking.segments.map((s) => (
+                        <div key={s.flightId}>
+                          {s.departure.localDate} {s.departure.localTime}
+                        </div>
+                      ))}
+                    </td>
+                    <td>{passengerSummary(booking)}</td>
+                    <td>
+                      {[
+                        ...new Set(booking.segments.map((s) => s.cabinClass)),
+                      ].join(', ')}
+                    </td>
+                    <td>{booking.statusLabel}</td>
+                    <td>
+                      <Link href={`/flights/bookings/${booking.id}`}>
+                        View
+                        <span> booking {booking.reference ?? ''}</span>
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </TableScroll>
           <Pager
             group={group}
             page={result.data.page}

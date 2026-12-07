@@ -38,9 +38,6 @@ export function useLoad<T>(key: string, load: () => Promise<T>) {
     setResult({ state: 'loading' });
     setAttempt((n) => n + 1);
   }, []);
-  const set = useCallback(
-    (data: T) => setResult({ state: 'ready', data }),
-    [],
-  );
+  const set = useCallback((data: T) => setResult({ state: 'ready', data }), []);
   return { result, reload, set };
 }

@@ -4,7 +4,7 @@ import {
   BookingFlow,
   type FlightChoice,
 } from '@/components/flight-bookings/BookingFlow';
-import { ApiRequestError } from '@/lib/api';
+import { readApiError } from '@/components/flight-bookings/api-error';
 import { getBookableFlight } from '@/lib/api/flight-bookings';
 import {
   CABIN_CLASSES,
@@ -50,9 +50,9 @@ async function loadChoice(
   cabin: string | undefined,
 ): Promise<FlightChoice | string> {
   const cabinClass = CABIN_CLASSES.find((c) => c === cabin) as
-    | CabinClass
-    | undefined;
-  if (!cabinClass) return 'Choose a cabin for this flight from the search results.';
+    CabinClass | undefined;
+  if (!cabinClass)
+    return 'Choose a cabin for this flight from the search results.';
   try {
     const flight = await getBookableFlight(flightId);
     if (flight.status !== 'Scheduled') {
@@ -63,7 +63,8 @@ async function loadChoice(
     }
     return { flight, cabinClass };
   } catch (error) {
-    if (error instanceof ApiRequestError && error.status < 500) {
+    const { status } = readApiError(error);
+    if (status >= 400 && status < 500) {
       return 'This flight is not available. It may have been removed.';
     }
     throw error;
@@ -83,7 +84,9 @@ export default async function BookFlightPage({
   const outboundId = first(params.outbound);
   const returnId = first(params.return);
   if (!outboundId) {
-    return <Unavailable message="Choose a flight from the search results first." />;
+    return (
+      <Unavailable message="Choose a flight from the search results first." />
+    );
   }
 
   const [outbound, returning] = await Promise.all([

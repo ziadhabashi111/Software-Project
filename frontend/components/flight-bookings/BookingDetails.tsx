@@ -13,6 +13,7 @@ import {
   PolicyList,
   PriceBreakdown,
   SegmentCard,
+  TableScroll,
 } from './BookingParts';
 import { CancelBooking } from './CancelBooking';
 import { dateTime, money, moneyStatus } from './format';
@@ -89,7 +90,9 @@ function StatusNote({ booking }: { booking: FlightBooking }) {
           {booking.cancelledBy === 'airline'
             ? 'The airline cancelled this flight.'
             : 'You cancelled this booking.'}{' '}
-          {booking.cancelledAt ? `Cancelled on ${dateTime(booking.cancelledAt)}.` : ''}
+          {booking.cancelledAt
+            ? `Cancelled on ${dateTime(booking.cancelledAt)}.`
+            : ''}
         </p>
       );
   }
@@ -126,9 +129,7 @@ export function BookingDetails({ bookingId }: { bookingId: string }) {
   return (
     <article aria-labelledby="booking-title">
       <h2 id="booking-title">
-        {booking.reference
-          ? `Booking ${booking.reference}`
-          : 'Flight booking'}
+        {booking.reference ? `Booking ${booking.reference}` : 'Flight booking'}
       </h2>
       <p>
         Status: <strong>{booking.statusLabel}</strong>
@@ -146,43 +147,45 @@ export function BookingDetails({ bookingId }: { bookingId: string }) {
         />
       ))}
 
-      <table>
-        <caption>Passengers</caption>
-        <thead>
-          <tr>
-            <th scope="col">Name</th>
-            <th scope="col">Type</th>
-            <th scope="col">Date of birth</th>
-            <th scope="col">Passport or ID</th>
-            <th scope="col">Extra bags</th>
-            <th scope="col">Seat</th>
-            <th scope="col">Fare</th>
-            <th scope="col">Baggage fee</th>
-          </tr>
-        </thead>
-        <tbody>
-          {booking.passengers.map((p, i) => (
-            <tr key={i}>
-              <td>{p.fullName}</td>
-              <td>{passengerTypeLabel(p.type)}</td>
-              <td>{p.dateOfBirth}</td>
-              <td>{p.documentNumber}</td>
-              <td>
-                {p.extraBags > 0
-                  ? `${p.extraBags} x ${p.extraBagWeightKg ?? '-'} kg`
-                  : 'None'}
-              </td>
-              <td>
-                {p.type === 'infant'
-                  ? 'No seat'
-                  : p.seats.map((seat) => seat ?? 'Not chosen').join(' / ')}
-              </td>
-              <td>{money(p.fare, booking.currency)}</td>
-              <td>{money(p.baggageFee, booking.currency)}</td>
+      <TableScroll label="Passengers">
+        <table>
+          <caption>Passengers</caption>
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Type</th>
+              <th scope="col">Date of birth</th>
+              <th scope="col">Passport or ID</th>
+              <th scope="col">Extra bags</th>
+              <th scope="col">Seat</th>
+              <th scope="col">Fare</th>
+              <th scope="col">Baggage fee</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {booking.passengers.map((p, i) => (
+              <tr key={i}>
+                <td>{p.fullName}</td>
+                <td>{passengerTypeLabel(p.type)}</td>
+                <td>{p.dateOfBirth}</td>
+                <td>{p.documentNumber}</td>
+                <td>
+                  {p.extraBags > 0
+                    ? `${p.extraBags} x ${p.extraBagWeightKg ?? '-'} kg`
+                    : 'None'}
+                </td>
+                <td>
+                  {p.type === 'infant'
+                    ? 'No seat'
+                    : p.seats.map((seat) => seat ?? 'Not chosen').join(' / ')}
+                </td>
+                <td>{money(p.fare, booking.currency)}</td>
+                <td>{money(p.baggageFee, booking.currency)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </TableScroll>
 
       <PriceBreakdown price={booking.price} currency={booking.currency} />
 
@@ -190,7 +193,9 @@ export function BookingDetails({ bookingId }: { bookingId: string }) {
         <h3 id="payment-title">Payment and refund</h3>
         <dl>
           <dt>Payment status</dt>
-          <dd>{booking.payment ? moneyStatus(booking.payment.status) : 'Not paid'}</dd>
+          <dd>
+            {booking.payment ? moneyStatus(booking.payment.status) : 'Not paid'}
+          </dd>
           {booking.payment && (
             <>
               <dt>Amount paid</dt>

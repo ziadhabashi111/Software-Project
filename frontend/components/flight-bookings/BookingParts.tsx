@@ -12,6 +12,29 @@ const TYPE_LABEL: Record<PassengerType, string> = {
   infant: 'Infant',
 };
 
+/**
+ * Lets a wide table scroll sideways inside itself on a phone instead of
+ * being cut off. Layout only; the shell's DataTable replaces this.
+ */
+export function TableScroll({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      role="region"
+      aria-label={label}
+      tabIndex={0}
+      style={{ overflowX: 'auto', maxWidth: '100%' }}
+    >
+      {children}
+    </div>
+  );
+}
+
 export function passengerTypeLabel(type: PassengerType): string {
   return TYPE_LABEL[type];
 }
@@ -73,33 +96,35 @@ export function PassengerTable({
   currency: string;
 }) {
   return (
-    <table>
-      <caption>Passengers</caption>
-      <thead>
-        <tr>
-          <th scope="col">Name</th>
-          <th scope="col">Type</th>
-          <th scope="col">Extra bags</th>
-          <th scope="col">Fare</th>
-          <th scope="col">Baggage fee</th>
-        </tr>
-      </thead>
-      <tbody>
-        {passengers.map((p, i) => (
-          <tr key={i}>
-            <td>{p.fullName}</td>
-            <td>{passengerTypeLabel(p.type)}</td>
-            <td>
-              {p.extraBags > 0
-                ? `${p.extraBags} x ${p.extraBagWeightKg ?? '-'} kg`
-                : 'None'}
-            </td>
-            <td>{money(p.fare, currency)}</td>
-            <td>{money(p.baggageFee, currency)}</td>
+    <TableScroll label="Passengers">
+      <table>
+        <caption>Passengers</caption>
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Type</th>
+            <th scope="col">Extra bags</th>
+            <th scope="col">Fare</th>
+            <th scope="col">Baggage fee</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {passengers.map((p, i) => (
+            <tr key={i}>
+              <td>{p.fullName}</td>
+              <td>{passengerTypeLabel(p.type)}</td>
+              <td>
+                {p.extraBags > 0
+                  ? `${p.extraBags} x ${p.extraBagWeightKg ?? '-'} kg`
+                  : 'None'}
+              </td>
+              <td>{money(p.fare, currency)}</td>
+              <td>{money(p.baggageFee, currency)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </TableScroll>
   );
 }
 
