@@ -1059,3 +1059,15 @@ Milestone 2, my part: build the budget panel and the "search flights from this i
 How the output was used:
 components/budget/ (BudgetPanel, forms, summary, ItineraryFlightSearch) and shared components/flights/ (search fields, flight card, results with the one-way and round-trip handoff to /flights/book). Types and API calls written from my own backend DTOs; Yahia's flight types are imported, not redeclared. Checked with lint, tsc, the rule gate and the build; not run against the backend. Reviewed the diff.
 ================================================
+
+================================================
+Date: 2026-12-09
+Student: Youssef Wahby
+Tool: Claude Code
+Related Requirement: FLT-11, FLT-12, FLT-15, FLT-17, GEN-06
+Prompt:
+Milestone 2, my part: build the flight search page and the flight details page for guests and users, using the shared shell and the add-frontend-page skill.
+
+How the output was used:
+/flights (dynamic SSR, filters in the URL, form pushes the URL, results with a one-way Book link or a round-trip selection) and /flights/[id] (details with local times, cabins, baggage and cancellation policies). I ran them against the real backend on an in-memory database with seeded test flights: local times, sorting, round trip, the min-above-max error, a missing flight and 375 px width. That run found a page-size mistake (limit 100, the API allows 10) which I fixed with a small page-by-page helper. Reviewed the diff.
+================================================
