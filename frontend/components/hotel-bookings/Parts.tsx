@@ -11,8 +11,6 @@ import type {
 export const linkClassName = 'text-brand-700 hover:underline';
 export const pageTitleClassName = 'text-2xl font-semibold text-ink';
 export const sectionTitleClassName = 'text-lg font-semibold text-ink';
-export const inputClassName =
-  'w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-ink';
 
 const NOTICE_TONES: Record<Tone, string> = {
   success: 'border-success/30 bg-success-bg text-success',

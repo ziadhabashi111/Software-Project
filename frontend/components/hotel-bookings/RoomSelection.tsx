@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
-import { FormField } from '@/components/ui/FormField';
+import { fieldInputClassName, FormField } from '@/components/ui/FormField';
 import { ApiRequestError } from '@/lib/api';
 import { holdHotelRooms } from '@/lib/api/hotel-bookings';
 import { useAuth } from '@/lib/auth';
@@ -21,7 +21,6 @@ import { errorCode, errorMessage, fieldMessages } from './api-error';
 import {
   CancellationPolicy,
   guestsLabel,
-  inputClassName,
   linkClassName,
   nightsLabel,
   Notice,
@@ -277,7 +276,7 @@ export function RoomSelection({
                     <FormField label="Adults" htmlFor={id('adults')} required>
                       <select
                         id={id('adults')}
-                        className={inputClassName}
+                        className={fieldInputClassName}
                         value={draft.adults}
                         disabled={busy}
                         onChange={(e) => {
@@ -305,7 +304,7 @@ export function RoomSelection({
                     >
                       <select
                         id={id('children')}
-                        className={inputClassName}
+                        className={fieldInputClassName}
                         value={draft.childrenAges.length}
                         disabled={busy || maxChildren <= 0}
                         onChange={(e) =>
@@ -328,7 +327,7 @@ export function RoomSelection({
                       >
                         <select
                           id={id(`age-${i}`)}
-                          className={inputClassName}
+                          className={fieldInputClassName}
                           value={age}
                           disabled={busy}
                           onChange={(e) =>
