@@ -1,5 +1,7 @@
 'use client';
 
+import { Notice } from './BookingParts';
+
 /**
  * Where the shared payment step mounts (PAY-01). This is the only file to
  * change when it lands: render
@@ -16,8 +18,8 @@ export interface PaymentSlotProps {
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function PaymentSlot(_props: PaymentSlotProps) {
   return (
-    <p role="status">
+    <Notice tone="neutral">
       Payment is not available yet: the payment step is being added.
-    </p>
+    </Notice>
   );
 }

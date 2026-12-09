@@ -16,8 +16,8 @@ import type { CurrentUser, Role } from './types/common';
 interface AuthState {
   user: CurrentUser | null;
   loading: boolean;
-  /** Re-read `/auth/me` (after login, profile edit, etc.). */
-  refresh: () => Promise<void>;
+  /** Re-read `/auth/me` (after login, profile edit, etc.). Returns the user, or null. */
+  refresh: () => Promise<CurrentUser | null>;
   /** Log out on the backend and clear the local user. */
   logout: () => Promise<void>;
 }
@@ -34,7 +34,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<CurrentUser | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (): Promise<CurrentUser | null> => {
     try {
       // redirect:false — a guest on a public page must not be bounced to login.
       const me = await api<CurrentUser>(
@@ -43,8 +43,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         { retryOn401: true, redirect: false },
       );
       setUser(me);
+      return me;
     } catch {
       setUser(null);
+      return null;
     } finally {
       setLoading(false);
     }

@@ -1,24 +1,20 @@
-import { api, API_URL, ApiRequestError, type ApiError } from '@/lib/api';
+import { api, apiBlob } from '@/lib/api';
 import type {
-  BookableFlight,
-  BookingGroup,
   BookingQuote,
   BookingRequest,
   CancellationResult,
   FlightBooking,
-  FlightPoliciesView,
-  Paginated,
 } from '@/lib/types/flight-bookings';
+
+/**
+ * Flight booking calls made from the browser (mutations, polling, download).
+ * Page loads are in `flight-bookings.server.ts`.
+ */
 
 const json = (body: unknown): RequestInit => ({
   method: 'POST',
   body: JSON.stringify(body),
 });
-
-/** FLT-17 (public): the flight, its cabins and the airline's policies. */
-export function getBookableFlight(flightId: string): Promise<BookableFlight> {
-  return api<BookableFlight>(`/flights/${flightId}`, { cache: 'no-store' });
-}
 
 /** FLT-19, FLT-21: price and validate the booking. Nothing is stored or held. */
 export function quoteFlightBooking(
@@ -34,15 +30,7 @@ export function holdFlightBooking(
   return api<FlightBooking>('/flight-bookings/hold', json(request));
 }
 
-/** FLT-25: one group of my bookings, 10 per page. */
-export function listMyFlightBookings(
-  group: BookingGroup,
-  page = 1,
-): Promise<Paginated<FlightBooking>> {
-  const query = new URLSearchParams({ group, page: String(page) });
-  return api<Paginated<FlightBooking>>(`/flight-bookings?${query}`);
-}
-
+/** FLT-23: re-read a booking while waiting for the backend to confirm it. */
 export function getFlightBooking(id: string): Promise<FlightBooking> {
   return api<FlightBooking>(`/flight-bookings/${id}`);
 }
@@ -62,36 +50,24 @@ export function cancelFlightBooking(id: string): Promise<CancellationResult> {
   );
 }
 
-/** PAY-02: the airline policies of a booking and whether I accepted them. */
-export function getFlightBookingPolicies(
-  id: string,
-): Promise<FlightPoliciesView> {
-  return api<FlightPoliciesView>(`/bookings/flight/${id}/policies`);
-}
-
+/** PAY-02: record that I accepted the airline policies of this booking. */
 export function acceptFlightBookingPolicies(
   id: string,
 ): Promise<{ bookingType: 'flight'; bookingId: string; acceptedAt: string }> {
   return api(`/bookings/flight/${id}/accept-policies`, { method: 'POST' });
 }
 
-/**
- * FLT-23: the e-ticket PDF of a Confirmed or Completed booking.
- * Fetched here because `api()` only returns JSON; move to the shell's file
- * download helper when it lands.
- */
-export async function downloadFlightETicket(
+/** FLT-23: the e-ticket PDF of a Confirmed or Completed booking. */
+export function downloadFlightETicket(
   id: string,
 ): Promise<{ blob: Blob; filename: string }> {
-  const res = await fetch(`${API_URL}/flight-bookings/${id}/e-ticket`, {
-    credentials: 'include',
-  });
-  if (!res.ok) {
-    const body = (await res.json().catch(() => null)) as ApiError | null;
-    throw new ApiRequestError(res.status, body);
-  }
-  const named = /filename="([^"]+)"/.exec(
-    res.headers.get('Content-Disposition') ?? '',
-  );
-  return { blob: await res.blob(), filename: named?.[1] ?? 'e-ticket.pdf' };
+  return apiBlob(`/flight-bookings/${id}/e-ticket`);
+}
+
+/**
+ * Renews an expired access token: any call through `api()` refreshes once on
+ * a 401, and sends a logged-out visitor to login.
+ */
+export function renewSession(): Promise<unknown> {
+  return api('/auth/me');
 }

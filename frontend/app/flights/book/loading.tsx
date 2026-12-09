@@ -1,7 +1,9 @@
-export default function Loading() {
+import { Loading } from '@/components/ui/Loading';
+
+export default function BookingLoading() {
   return (
     <main>
-      <p aria-busy="true">Loading your flight...</p>
+      <Loading label="Loading your flight…" />
     </main>
   );
 }
