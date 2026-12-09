@@ -7,6 +7,7 @@ import {
   Post,
   Put,
   Query,
+  UploadedFiles,
 } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
@@ -23,6 +24,7 @@ import type { AuthUser } from '../auth/auth.types';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Public } from '../auth/decorators/public.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
+import { ImageUpload } from '../uploads/image-upload.decorator';
 import { ParseObjectIdPipe } from '../common/pipes/parse-object-id.pipe';
 import { ApiReq } from '../common/swagger/api-req.decorator';
 import type { AirlineView } from './airline-view';
@@ -97,7 +99,7 @@ export class AirlinesController {
   @ApiReq(
     'FLT-01',
     'Edit own airline profile (moderator)',
-    'Edits name, code or logo of the moderator’s own airline. The logo is the URL returned by the upload helper (one logo, JPG or PNG up to 5 MB).',
+    'Edits name, code or logo of the moderator’s own airline. `logoUrl` must be a logo this moderator uploaded through POST /api/uploads/images?kind=airlineLogo and not used elsewhere (GEN-08); any other URL is refused with a 400 on that field. POST /api/airlines/:id/logo does both steps at once.',
   )
   @ApiOkResponse({ schema: { example: AIRLINE_EXAMPLE } })
   @ApiBadRequestResponse({ description: 'Invalid name, code or logo URL' })
@@ -112,6 +114,40 @@ export class AirlinesController {
     @Body() dto: UpdateAirlineDto,
   ): Promise<AirlineView> {
     return this.airlines.update(id, user, dto);
+  }
+
+  @Post(':id/logo')
+  @Roles(Role.AIRLINE_MODERATOR, Role.ADMIN)
+  @ApiCookieAuth()
+  @ImageUpload('images', 1)
+  @ApiReq(
+    ['FLT-01', 'GEN-08'],
+    'Upload the airline logo (own moderator or admin)',
+    'Multipart field "images" with ONE file: JPG or PNG (the real file format is checked, not the name), up to 5 MB. Stored through the shared upload helper. An airline has one logo: a new upload replaces the old one and deletes its file. Nothing is stored if the file breaks a rule.',
+  )
+  @ApiCreatedResponse({
+    schema: {
+      example: {
+        ...AIRLINE_EXAMPLE,
+        logoUrl:
+          'http://localhost:3000/uploads/3f1c2a9b-1e8a-4b12-9c3d-5e6f7a8b9c0d.png',
+      },
+    },
+  })
+  @ApiBadRequestResponse({
+    description:
+      'No file, more than one file, not a JPG or PNG, or over 5 MB (field "images")',
+  })
+  @ApiForbiddenResponse({
+    description: 'Not this airline’s moderator or an admin',
+  })
+  @ApiNotFoundResponse({ description: 'Airline not found' })
+  uploadLogo(
+    @Param('id', ParseObjectIdPipe) id: string,
+    @CurrentUser() user: AuthUser,
+    @UploadedFiles() files: Express.Multer.File[] | undefined,
+  ): Promise<AirlineView> {
+    return this.airlines.uploadLogo(id, user, files);
   }
 
   @Put(':id/baggage-policy')
