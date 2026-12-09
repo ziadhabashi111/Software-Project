@@ -1,4 +1,5 @@
 import { api } from '@/lib/api';
+import { allPages } from '@/lib/api/all-pages';
 import type { Paginated } from '@/lib/types/common';
 import type {
   BudgetEntry,
@@ -92,12 +93,15 @@ export function deleteTransportCost(id: string): Promise<void> {
 
 /** Supported currency codes (GEN-12), for the selectors. */
 export async function listCurrencyCodes(): Promise<string[]> {
-  const page = await api<Paginated<{ code: string }>>('/currencies?limit=100');
-  return page.items.map((currency) => currency.code).sort();
+  const currencies = await allPages((page) =>
+    api<Paginated<{ code: string }>>(`/currencies?page=${page}&limit=10`),
+  );
+  return currencies.map((currency) => currency.code).sort();
 }
 
 /** The predefined cities (GEN-12), for the transport form's from/to selectors. */
-export async function listCities(): Promise<CityOption[]> {
-  const page = await api<Paginated<CityOption>>('/cities?limit=100');
-  return page.items;
+export function listCities(): Promise<CityOption[]> {
+  return allPages((page) =>
+    api<Paginated<CityOption>>(`/cities?page=${page}&limit=10`),
+  );
 }

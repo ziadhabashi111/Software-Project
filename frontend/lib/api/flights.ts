@@ -1,4 +1,5 @@
 import { api } from '@/lib/api';
+import { allPages } from '@/lib/api/all-pages';
 import type { Paginated } from '@/lib/types/common';
 import type {
   Airport,
@@ -32,9 +33,10 @@ export function buildSearchQuery(params: FlightSearchParams): string {
 }
 
 /** The read-only airport list (FLT-02), for the origin and destination selectors. */
-export async function listAirports(): Promise<Airport[]> {
-  const page = await api<Paginated<Airport>>('/airports?limit=100');
-  return page.items;
+export function listAirports(): Promise<Airport[]> {
+  return allPages((page) =>
+    api<Paginated<Airport>>(`/airports?page=${page}&limit=10`),
+  );
 }
 
 /** ITN-26: flights to the city of the itinerary's first day. */
