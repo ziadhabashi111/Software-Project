@@ -1035,3 +1035,15 @@ Email must be verified to book, so make email verification actually work end to 
 How the output was used:
 Audited the existing flow first: the backend already issues the link, sends the email (written to the log when no SMTP is set), verifies it once within 24 hours, resends, and blocks POST /flight-bookings/hold and POST /hotel-bookings with EMAIL_NOT_VERIFIED when EMAIL_VERIFICATION_REQUIRED=true. The frontend had nothing, so a user could never complete verification. Added the /verify-email page that the emailed link opens (uses the token once, guards React's double effect, handles invalid, expired and already-used links), a banner under the nav for unverified travellers with Resend link and I have verified, a shared resend button, the two API calls, and made refresh() in lib/auth return the user. The register toast now tells the user to check their inbox. Recorded the policy and the three settings it needs (EMAIL_VERIFICATION_REQUIRED, SMTP, FRONTEND_URL) as section 10 of docs/milestone-2-plan.md. Verified: lint, tsc, rule gate and build pass; ran the real backend against an in-memory database with verification required and no SMTP, registered a user, saw the booking refused with 403 EMAIL_NOT_VERIFIED, opened the emailed link, saw the verified message, and saw the same booking call pass the verification gate. Also checked a used link, a bad link as a guest, resend (a second email sent), the not-yet-verified check, and the banner at 375 px. No real email was sent and no real database was touched. I reviewed the diff.
 ================================================
+
+================================================
+Date: 2026-12-07
+Student: Yahia Tarek
+Tool: Claude Code
+Related Requirement: FLT-19, FLT-21, FLT-22, FLT-23, FLT-25, FLT-26, PAY-02, GEN-02, GEN-03, GEN-05, GEN-06, GEN-16, GEN-17 (flight booking UI on the shared shell)
+Prompt:
+"Check if any new changes are made", as part of my earlier request to do all my P1 work that does not depend on others without causing merge conflicts. The shared shell had just been merged, so the next step was to move my flight booking pages onto it.
+
+How the output was used:
+Used the rewrite of my flight booking pages on the shell: the shell's Button, FormField, DataTable and Pagination, ConfirmDialog, EmptyState, Loading, ErrorState, Badge and toasts, its theme tokens, formatters and error fields in place of my temporary helpers. My bookings, booking details and the checkout now load on the server through serverApi (dynamic SSR); when the server gets a 401 a small component in my folder refreshes the session in the browser and re-renders. The e-ticket uses apiBlob. Only my own folders changed. I checked it in the browser against a local backend at desktop and 375 px width: guest notice and login link, field errors, round-trip summary, hold, policy acceptance, confirmation after payment, e-ticket, cancel dialog with refund preview, empty states and a booking that is not mine. Lint, typecheck, the rule gate and the build pass. I reviewed the full diff.
+================================================
