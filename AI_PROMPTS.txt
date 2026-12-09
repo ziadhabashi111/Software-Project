@@ -987,3 +987,15 @@ Build the shared frontend shell and design system (issue 51) per docs/milestone-
 How the output was used:
 Installed Tailwind v4 and defined design tokens in app/globals.css (brand, surface, status colours, type, radius). Added lib/api.ts (FormData-aware, 204 -> undefined, single shared refresh path, blob downloads, code/field errors), lib/api.server.ts (GET with cookie forwarding), lib/auth.tsx (AuthProvider/useAuth/RequireRole, loads /auth/me in the browser so ISR pages stay static), lib/auth.server.ts (getCurrentUser/requireRole), lib/seo.ts, lib/format.ts (money, dates, airport-local times, status badges), lib/revalidate.ts, lib/types/common.ts (Role, BookingStatus, Paginated, CurrentUser). Added components/ui (Button, FormField, DataTable + Pagination, ConfirmDialog, EmptyState, Loading, ErrorState, Badge, Toast) and a role-based SiteNav in the root layout. Wired lint/typecheck/check-rules scripts and added docs/frontend-shell.md. Verified: lint clean, tsc 0 errors, rule gate ok, production build passes (home static, Yahia's booking pages dynamic), Tailwind utilities emitted. I reviewed the diff.
 ================================================
+
+================================================
+Date: 2026-12-09
+Student: Habashi
+Tool: Claude Code
+Related Requirement: ACC-01, ACC-04, ACC-05, ACC-10, ACC-19
+Prompt:
+Build the login and register pages (issue 9) on the shell: register with name/email/password/consent and inline field errors, login with the generic/suspended/locked messages and ACC-10 return-to-action, both using lib/api, components/ui and the auth context.
+
+How the output was used:
+Added app/(auth)/register and app/(auth)/login (thin server pages, noindex; login reads ?next), client RegisterForm and LoginForm in components/auth, plus lib/api/auth.ts and lib/types/auth.ts. Register shows field errors from errors[] and a 409 email-taken message, then auto-logs the new user in; login shows the backend's generic 401 / suspended 403 / locked 429 message, honours mustChangePassword (-> /account/change-password) and a safe ?next (ACC-10) else the role home. Verified: lint clean, tsc 0 errors, rule gate ok, build passes (/register static, /login dynamic), and both pages render correctly in the browser with the shell styling. I reviewed the diff.
+================================================
