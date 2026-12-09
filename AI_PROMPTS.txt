@@ -1059,3 +1059,15 @@ Prompt:
 How the output was used:
 Used the hotel booking pages, built the same way as the flight booking pages on the shared shell. /hotels/book reads the hotel and its free rooms on the server and lets the user pick rooms and put adults and children (with ages) in each, shows the summary, policies and total, and holds every room in one all-or-nothing request. /hotels/book/[id] shows the hold countdown from the backend's holdExpiresAt, the hotel policies with the acceptance checkbox, a placeholder where Ziad's PaymentStep will mount, and waits for the backend to confirm after payment. /hotels/bookings lists my bookings by Upcoming, Past and Cancelled with server paging, and /hotels/bookings/[id] shows the details, payment and refund status, and a cancel flow that previews the refund before confirming. All four routes are dynamic SSR. Only my own folders and my lib/types and lib/api files were added. Lint, typecheck, the rule gate and the build pass; the backend could not start on this machine (no local .env), so the walkthrough against real data is still to do by hand. I reviewed the diff.
 ================================================
+
+================================================
+Date: 2026-12-09
+Student: Amina Samer
+Tool: Claude Code
+Related Requirement: HTL-23, HTL-24, GEN-03, GEN-05, GEN-09 (hotel review UI, Milestone 2 P2)
+Prompt:
+"yes" (start P2 of my M2 tasks: the review form and review list on completed stays)
+
+How the output was used:
+Used the review page /hotels/bookings/[id]/review (dynamic SSR, my own reservation read with my cookies). On a completed stay it shows a form to rate 1 to 5 with optional text (up to 1000 characters), and once posted lets me edit it or delete it after a confirmation. Below it is the hotel's average rating and its reviews, paged by the server, with the hotel's replies, a "Hidden by moderators" mark on my own hidden review, and a placeholder report button where Ahmed's ReportButton will mount. A stay that is not completed gets an explanation instead of the form. The booking details page links to the review once the stay is completed. Errors are handled by code (REVIEW_EXISTS, STAY_NOT_COMPLETED) and field errors show next to the field. Also switched my room form to the shell's field input style instead of a copy. Lint, typecheck, the rule gate and the build pass; the walkthrough against a running backend is still to do by hand. I reviewed the diff.
+================================================
