@@ -1143,3 +1143,15 @@ No notifications can be created from the frontend, so marking a real notificatio
 not been tested with real data.
 ================================================
 ================================================
+
+================================================
+Date: 2026-12-10
+Student: Ahmed Ismail
+Tool: Claude
+Related Requirement: GEN-09, GEN-10, BLG-01..10, BLG-12, BLG-13, ITN-21 (blog UI, report button, admin reports queue, public itineraries)
+Prompt:
+Open the M2 plan and do all of my issues (Ahmed Ismail): the shared report button, the blog pages and editor, likes and comments, public itinerary search and detail with clone, the admin reports queue and the BLG-13 itinerary picker.
+
+How the output was used:
+Built my M2 rows of docs/milestone-2-plan.md on the shell, only in my own folders: <ReportButton type id /> in components/report (guest -> login and back, ALREADY_REPORTED handled, own-content 400 shown); /blog listing and keyword search (dynamic SSR, URL state), /blog/[id] published post (ISR 60s, generateMetadata, likes/comments/edit/report as client islands, never reads cookies), /blog/authors/[id] (ISR, further pages load in a client island), /blog/tags/[tag] (dynamic SSR), /blog/mine with draft/published filter and delete confirmation, /blog/new and /blog/mine/[id] editor (drafts, publish, move to drafts, tags, images with client JPG/PNG/5 MB/5-image checks, leave-without-saving confirmation, BLG-13 picker of my public itineraries); /itineraries/public search (dynamic SSR) and /itineraries/public/[id] (ISR) with the clone button and budget; /admin/reports queue with dismiss/hide/delete confirmations, 409 handled, revalidatePublic after hide/delete. Types in lib/types/blog.ts and lib/types/public-itineraries.ts, calls in lib/api/blog*.ts, lib/api/public-itineraries.ts and lib/api/public-content.ts (anonymous ISR fetch). Verified: lint, tsc, rule gate and build pass (blog/[id], authors/[id], itineraries/public/[id] are ISR; lists, search, editor and admin are dynamic), and every page rendered against a mock backend returning the Swagger examples (404 -> not-found page, 400 filter error, guest redirected to login from /blog/mine and /admin/reports, no cookies sent from ISR pages). Still to do by hand with the real backend: the full flows as user and admin and the 375 px check. I reviewed the diff.
+================================================
