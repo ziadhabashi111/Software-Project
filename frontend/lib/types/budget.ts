@@ -5,6 +5,8 @@
  * used.
  */
 
+import type { Paginated } from './common';
+
 export type BudgetCategory =
   | 'food'
   | 'accommodation'
@@ -56,9 +58,13 @@ export interface TransportCost {
   currency: string;
 }
 
+/**
+ * GET /itineraries/:id/budgets: one page of each list (GEN-05, 10 per page).
+ * The same page number applies to both; each reports its own total.
+ */
 export interface BudgetList {
-  entries: BudgetEntry[];
-  transportCosts: TransportCost[];
+  entries: Paginated<BudgetEntry>;
+  transportCosts: Paginated<TransportCost>;
 }
 
 /** Transport between cities is its own line in the summary (ITN-14). */

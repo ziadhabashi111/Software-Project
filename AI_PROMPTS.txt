@@ -1083,3 +1083,15 @@ Milestone 2, my part: build the airline moderator dashboard: profile, flights li
 How the output was used:
 /airline (profile), /airline/flights (list, status filter, pagination), /airline/flights/new and /airline/flights/[id] (edit, cabins, cancel), all dynamic SSR behind the airline-moderator role with the ownership check, and client islands for the forms and the cancel dialog. Times are sent as the local wall time typed. I tried it in the browser against the real backend with test accounts: a guest redirect and return, create, a field error, add cabin, cancel with its dialog, another airline's moderator and a traveller. Reviewed the diff.
 ================================================
+
+================================================
+Date: 2026-12-09
+Student: Youssef Wahby
+Tool: Claude Code
+Related Requirement: ITN-14, ITN-16, ITN-18, ITN-26, GEN-05
+Prompt:
+Check the budget panel and itinerary flight search in the browser against the real backend, and fix what breaks.
+
+How the output was used:
+Mounted both components on a temporary page (not committed) against the real backend on an in-memory database with the reference data seeded. The panel crashed: the budget list is now paginated on develop (GEN-05), but my types were written from the Milestone 1 shape. I re-read the current backend views, made the list paginated in the types and the panel (one page number for both lists), and checked again: add an entry in EUR, totals converted to USD with the rate date, switch the totals to EUR, delete after confirming, and the itinerary flight search with its default dates.
+================================================

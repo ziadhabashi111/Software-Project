@@ -85,18 +85,19 @@ export function BudgetPanel({ itineraryId }: { itineraryId: string }) {
   const [form, setForm] = useState<FormState>(null);
   const [toDelete, setToDelete] = useState<Row | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [page, setPage] = useState(1);
 
   const loadCore = useCallback(async () => {
     try {
       const [days, list] = await Promise.all([
         getItineraryDays(itineraryId),
-        listBudget(itineraryId),
+        listBudget(itineraryId, page),
       ]);
       setCore({ status: 'ready', days, list });
     } catch (error) {
       setCore({ status: 'error', message: errorMessage(error) });
     }
-  }, [itineraryId]);
+  }, [itineraryId, page]);
 
   const loadSummary = useCallback(async () => {
     try {
@@ -138,8 +139,10 @@ export function BudgetPanel({ itineraryId }: { itineraryId: string }) {
   const rows: Row[] = useMemo(() => {
     if (core.status !== 'ready') return [];
     return [
-      ...core.list.entries.map((entry): Row => ({ kind: 'entry', entry })),
-      ...core.list.transportCosts.map((cost): Row => ({ kind: 'transport', cost })),
+      ...core.list.entries.items.map((entry): Row => ({ kind: 'entry', entry })),
+      ...core.list.transportCosts.items.map(
+        (cost): Row => ({ kind: 'transport', cost }),
+      ),
     ];
   }, [core]);
 
@@ -173,7 +176,13 @@ export function BudgetPanel({ itineraryId }: { itineraryId: string }) {
     );
   }
 
-  const { days } = core;
+  const { days, list } = core;
+  // Both lists share the page number; show as many pages as the longer one has.
+  const lastPage = Math.max(
+    1,
+    Math.ceil(list.entries.total / list.entries.limit),
+    Math.ceil(list.transportCosts.total / list.transportCosts.limit),
+  );
   const defaultCurrency =
     summary.status === 'ready' ? summary.summary.currency : 'USD';
   const dayLabel = (dayId: string) => {
@@ -337,6 +346,30 @@ export function BudgetPanel({ itineraryId }: { itineraryId: string }) {
               />
             }
           />
+        )}
+        {lastPage > 1 && (
+          <nav
+            aria-label="Budget entries pages"
+            className="mt-3 flex items-center justify-between text-sm"
+          >
+            <Button
+              variant="secondary"
+              disabled={page <= 1}
+              onClick={() => setPage((p) => p - 1)}
+            >
+              Previous
+            </Button>
+            <span className="text-ink-muted">
+              Page {page} of {lastPage}
+            </span>
+            <Button
+              variant="secondary"
+              disabled={page >= lastPage}
+              onClick={() => setPage((p) => p + 1)}
+            >
+              Next
+            </Button>
+          </nav>
         )}
       </div>
 
