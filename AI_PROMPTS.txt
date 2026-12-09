@@ -1047,3 +1047,14 @@ Prompt:
 How the output was used:
 Used the rewrite of my flight booking pages on the shell: the shell's Button, FormField, DataTable and Pagination, ConfirmDialog, EmptyState, Loading, ErrorState, Badge and toasts, its theme tokens, formatters and error fields in place of my temporary helpers. My bookings, booking details and the checkout now load on the server through serverApi (dynamic SSR); when the server gets a 401 a small component in my folder refreshes the session in the browser and re-renders. The e-ticket uses apiBlob. Only my own folders changed. I checked it in the browser against a local backend at desktop and 375 px width: guest notice and login link, field errors, round-trip summary, hold, policy acceptance, confirmation after payment, e-ticket, cancel dialog with refund preview, empty states and a booking that is not mine. Lint, typecheck, the rule gate and the build pass. I reviewed the full diff.
 ================================================
+======================================
+Date: 2026-12-09
+Student: Ziad Habashi
+Tool: Claude Code
+Related Requirement: ACC-13, ACC-14, ACC-15, ACC-16, ACC-17, ACC-07a (admin accounts page)
+Prompt:
+"finish and open pr for account pages then start with the next issue". The next issue in my plan was the admin accounts screen: list with search, role and status filters and pagination, create a moderator, suspend and reactivate users and moderators, deactivate and reactivate a hotel or airline, and set a temporary password.
+
+How the output was used:
+Used the admin accounts pages (/admin/accounts and /admin/accounts/new) on the shell. The list is dynamic SSR with filters and the page number in the URL, so the server does the filtering and paging. The actions are client components that confirm first and then re-render the list. I also added two small shell pieces so every later dashboard handles an expired access token the same way: requireRole now returns an "expired" result (the page renders a client component that refreshes the session in the browser) instead of sending a logged-in user to login, and loadForPage turns 401, 403 and 404 into states. Checked in the browser against a throwaway local backend with an in-memory database: filters from the URL, suspend, create a moderator with a field error then a valid one, deactivate an airline, reset a password with a field error then a valid one, a guest, a traveller (sent home, and the API answers 403), an expired token (refreshed, stayed on the page) and 375 px width. Lint, typecheck, the rule gate and the build pass. I reviewed the full diff.
+======================================
