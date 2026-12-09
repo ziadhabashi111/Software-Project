@@ -34,9 +34,12 @@ export async function getItineraryDays(
   }));
 }
 
-/** Every budget entry and transport cost, as entered (original currency). */
-export function listBudget(itineraryId: string): Promise<BudgetList> {
-  return api<BudgetList>(`/itineraries/${itineraryId}/budgets`);
+/** One page of the budget entries and of the transport costs, as entered (original currency). */
+export function listBudget(
+  itineraryId: string,
+  page = 1,
+): Promise<BudgetList> {
+  return api<BudgetList>(`/itineraries/${itineraryId}/budgets?page=${page}`);
 }
 
 /** Totals by category and by day, converted. Without `currency`, the user's preferred one. */

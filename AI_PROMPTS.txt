@@ -1095,3 +1095,15 @@ Milestone 2, my part (P2): baggage policy and cancellation tier forms, bookings 
 How the output was used:
 /airline/policies (two client forms; tiers validated for unique days and 0 to 100 refunds) and /airline/flights/[id]/bookings (dynamic SSR, paginated, seats remaining per cabin, CSV through apiBlob). I tried both in the browser against the real backend: field errors, saving and reloading the tiers, and the CSV download. That showed the browser cannot read the backend's Content-Disposition across origins, so I added a fallback filename. Reviewed the diff.
 ================================================
+
+================================================
+Date: 2026-12-09
+Student: Youssef Wahby
+Tool: Claude Code
+Related Requirement: ITN-14, ITN-16, ITN-18, ITN-26, GEN-05
+Prompt:
+Check the budget panel and itinerary flight search in the browser against the real backend, and fix what breaks.
+
+How the output was used:
+Mounted both components on a temporary page (not committed) against the real backend on an in-memory database with the reference data seeded. The panel crashed: the budget list is now paginated on develop (GEN-05), but my types were written from the Milestone 1 shape. I re-read the current backend views, made the list paginated in the types and the panel (one page number for both lists), and checked again: add an entry in EUR, totals converted to USD with the rate date, switch the totals to EUR, delete after confirming, and the itinerary flight search with its default dates.
+================================================
