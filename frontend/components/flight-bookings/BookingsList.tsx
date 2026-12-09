@@ -1,11 +1,13 @@
-'use client';
-
 import Link from 'next/link';
-import { listMyFlightBookings } from '@/lib/api/flight-bookings';
+import { Badge } from '@/components/ui/Badge';
+import { DataTable, Pagination, type Column } from '@/components/ui/DataTable';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { cn } from '@/lib/cn';
+import { bookingStatusBadge } from '@/lib/format';
+import type { Paginated } from '@/lib/types/common';
 import type { BookingGroup, FlightBooking } from '@/lib/types/flight-bookings';
-import { TableScroll } from './BookingParts';
-import { LoadProblem } from './LoadProblem';
-import { useLoad } from './useLoad';
+import { linkClassName } from './BookingParts';
+import { airportTime } from './format';
 
 const GROUPS: { key: BookingGroup; label: string; empty: string }[] = [
   {
@@ -21,161 +23,130 @@ const GROUPS: { key: BookingGroup; label: string; empty: string }[] = [
   },
 ];
 
-const href = (group: BookingGroup, page = 1) =>
+export const bookingsHref = (group: BookingGroup, page = 1) =>
   `/flights/bookings?group=${group}${page > 1 ? `&page=${page}` : ''}`;
 
-function passengerSummary(booking: FlightBooking): string {
-  const count = booking.passengers.length;
-  return `${count} passenger${count === 1 ? '' : 's'}`;
+const COLUMNS: Column<FlightBooking>[] = [
+  {
+    header: 'Reference',
+    cell: (b) => b.reference ?? 'Not issued yet',
+    className: 'whitespace-nowrap',
+  },
+  {
+    header: 'Flight',
+    cell: (b) =>
+      b.segments.map((s) => (
+        <div key={s.flightId} className="whitespace-nowrap">
+          {s.airline.name} {s.flightNumber}, {s.departure.airport.iataCode} to{' '}
+          {s.arrival.airport.iataCode}
+        </div>
+      )),
+  },
+  {
+    header: 'Departs (airport time)',
+    cell: (b) =>
+      b.segments.map((s) => (
+        <div key={s.flightId} className="whitespace-nowrap">
+          {airportTime(s.departure)}
+        </div>
+      )),
+  },
+  { header: 'Passengers', cell: (b) => String(b.passengers.length) },
+  {
+    header: 'Cabin',
+    cell: (b) => [...new Set(b.segments.map((s) => s.cabinClass))].join(', '),
+  },
+  {
+    header: 'Status',
+    cell: (b) => {
+      const { label, tone } = bookingStatusBadge(b.status);
+      return <Badge tone={tone}>{label}</Badge>;
+    },
+  },
+  {
+    header: 'Details',
+    cell: (b) => (
+      <Link
+        href={`/flights/bookings/${b.id}`}
+        className={linkClassName}
+        aria-label={`View booking ${b.reference ?? ''}`}
+      >
+        View
+      </Link>
+    ),
+  },
+];
+
+/** The Upcoming / Past / Cancelled switch. Links, so the group lives in the URL. */
+export function BookingGroupTabs({ group }: { group: BookingGroup }) {
+  return (
+    <nav aria-label="Booking groups" className="mt-4 border-b border-border">
+      <ul className="m-0 flex list-none gap-1 p-0">
+        {GROUPS.map((g) => (
+          <li key={g.key}>
+            <Link
+              href={bookingsHref(g.key)}
+              aria-current={g.key === group ? 'page' : undefined}
+              className={cn(
+                'inline-block border-b-2 px-3 py-2 text-sm font-medium',
+                g.key === group
+                  ? 'border-brand-600 text-brand-700'
+                  : 'border-transparent text-ink-muted hover:text-ink',
+              )}
+            >
+              {g.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
 }
 
-/** FLT-25: my flight bookings, one group at a time, 10 per page. */
+/** FLT-25: one group of my flight bookings, paginated by the server (GEN-05). */
 export function BookingsList({
   group,
-  page,
+  data,
 }: {
   group: BookingGroup;
-  page: number;
+  data: Paginated<FlightBooking>;
 }) {
-  const { result, reload } = useLoad(`${group}:${page}`, () =>
-    listMyFlightBookings(group, page),
-  );
   const current = GROUPS.find((g) => g.key === group) ?? GROUPS[0];
+  const beyondLastPage = data.page > 1;
 
   return (
-    <>
-      <nav aria-label="Booking groups">
-        <ul>
-          {GROUPS.map((g) => (
-            <li key={g.key}>
-              <Link
-                href={href(g.key)}
-                aria-current={g.key === group ? 'page' : undefined}
-              >
-                {g.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
-
-      {result.state === 'loading' && (
-        <p aria-busy="true">Loading your bookings...</p>
-      )}
-
-      {result.state === 'error' && (
-        <LoadProblem
-          error={result.error}
-          returnTo={href(group, page)}
-          onRetry={reload}
-        />
-      )}
-
-      {result.state === 'ready' && result.data.items.length === 0 && (
-        <p>
-          {page > 1 ? 'There are no bookings on this page.' : current.empty}{' '}
-          {page > 1 ? (
-            <Link href={href(group)}>Back to the first page</Link>
-          ) : (
-            <Link href="/flights">Search flights</Link>
-          )}
-        </p>
-      )}
-
-      {result.state === 'ready' && result.data.items.length > 0 && (
-        <>
-          <TableScroll label={`${current.label} flight bookings`}>
-            <table>
-              <caption>{current.label} flight bookings</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Reference</th>
-                  <th scope="col">Flight</th>
-                  <th scope="col">Date</th>
-                  <th scope="col">Passengers</th>
-                  <th scope="col">Cabin</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">
-                    <span>Details</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {result.data.items.map((booking) => (
-                  <tr key={booking.id}>
-                    <td>{booking.reference ?? 'Not issued yet'}</td>
-                    <td>
-                      {booking.segments.map((s) => (
-                        <div key={s.flightId}>
-                          {s.airline.name} {s.flightNumber},{' '}
-                          {s.departure.airport.iataCode} to{' '}
-                          {s.arrival.airport.iataCode}
-                        </div>
-                      ))}
-                    </td>
-                    <td>
-                      {booking.segments.map((s) => (
-                        <div key={s.flightId}>
-                          {s.departure.localDate} {s.departure.localTime}
-                        </div>
-                      ))}
-                    </td>
-                    <td>{passengerSummary(booking)}</td>
-                    <td>
-                      {[
-                        ...new Set(booking.segments.map((s) => s.cabinClass)),
-                      ].join(', ')}
-                    </td>
-                    <td>{booking.statusLabel}</td>
-                    <td>
-                      <Link href={`/flights/bookings/${booking.id}`}>
-                        View
-                        <span> booking {booking.reference ?? ''}</span>
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </TableScroll>
-          <Pager
-            group={group}
-            page={result.data.page}
-            total={result.data.total}
-            limit={result.data.limit}
+    <div className="mt-4">
+      <DataTable
+        columns={COLUMNS}
+        rows={data.items}
+        keyFor={(b) => b.id}
+        empty={
+          <EmptyState
+            title={
+              beyondLastPage
+                ? 'There are no bookings on this page.'
+                : current.empty
+            }
+            action={
+              beyondLastPage ? (
+                <Link href={bookingsHref(group)} className={linkClassName}>
+                  Back to the first page
+                </Link>
+              ) : (
+                <Link href="/flights" className={linkClassName}>
+                  Search flights
+                </Link>
+              )
+            }
           />
-        </>
-      )}
-    </>
-  );
-}
-
-function Pager({
-  group,
-  page,
-  total,
-  limit,
-}: {
-  group: BookingGroup;
-  page: number;
-  total: number;
-  limit: number;
-}) {
-  const pages = Math.max(1, Math.ceil(total / limit));
-  if (pages <= 1) return null;
-  return (
-    <nav aria-label="Pages">
-      {page > 1 ? (
-        <Link href={href(group, page - 1)}>Previous</Link>
-      ) : (
-        <span aria-disabled="true">Previous</span>
-      )}{' '}
-      Page {page} of {pages}{' '}
-      {page < pages ? (
-        <Link href={href(group, page + 1)}>Next</Link>
-      ) : (
-        <span aria-disabled="true">Next</span>
-      )}
-    </nav>
+        }
+      />
+      <Pagination
+        page={data.page}
+        total={data.total}
+        limit={data.limit}
+        hrefForPage={(page) => bookingsHref(group, page)}
+      />
+    </div>
   );
 }

@@ -1,21 +1,28 @@
-import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
   BookingFlow,
   type FlightChoice,
 } from '@/components/flight-bookings/BookingFlow';
-import { readApiError } from '@/components/flight-bookings/api-error';
-import { getBookableFlight } from '@/lib/api/flight-bookings';
+import {
+  linkClassName,
+  pageTitleClassName,
+  Panel,
+} from '@/components/flight-bookings/BookingParts';
+import { airportTime } from '@/components/flight-bookings/format';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { ApiRequestError } from '@/lib/api';
+import { getBookableFlight } from '@/lib/api/flight-bookings.server';
+import { pageMetadata } from '@/lib/seo';
 import {
   CABIN_CLASSES,
   type CabinClass,
   type PassengerType,
 } from '@/lib/types/flight-bookings';
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: 'Book your flight',
-  robots: { index: false },
-};
+  noindex: true,
+});
 
 // Dynamic SSR: seats and prices change per request, so the flights are fetched fresh.
 export const dynamic = 'force-dynamic';
@@ -35,11 +42,18 @@ function count(value: string | undefined, fallback: number): number {
 function Unavailable({ message }: { message: string }) {
   return (
     <main>
-      <h1>Book your flight</h1>
-      <p role="alert">{message}</p>
-      <p>
-        <Link href="/flights">Search flights</Link>
-      </p>
+      <h1 className={pageTitleClassName}>Book your flight</h1>
+      <div className="mt-4">
+        <EmptyState
+          title="This flight cannot be booked"
+          message={message}
+          action={
+            <Link href="/flights" className={linkClassName}>
+              Search flights
+            </Link>
+          }
+        />
+      </div>
     </main>
   );
 }
@@ -63,8 +77,11 @@ async function loadChoice(
     }
     return { flight, cabinClass };
   } catch (error) {
-    const { status } = readApiError(error);
-    if (status >= 400 && status < 500) {
+    if (
+      error instanceof ApiRequestError &&
+      error.status >= 400 &&
+      error.status < 500
+    ) {
       return 'This flight is not available. It may have been removed.';
     }
     throw error;
@@ -107,26 +124,32 @@ export default async function BookFlightPage({
     ...Array<PassengerType>(infants).fill('infant'),
   ].slice(0, 9);
 
-  const route = (choice: FlightChoice) =>
-    `${choice.flight.departure.airport.iataCode} to ${choice.flight.arrival.airport.iataCode}, ${choice.flight.departure.localDate} ${choice.flight.departure.localTime}, ${choice.cabinClass}`;
+  const returnTo = `/flights/book?${new URLSearchParams(
+    Object.entries(params).flatMap(([key, value]) => {
+      const one = first(value);
+      return one === undefined ? [] : [[key, one]];
+    }),
+  )}`;
+
+  const chosen = (title: string, { flight, cabinClass }: FlightChoice) => (
+    <Panel title={`${title}: ${flight.airline.name} ${flight.flightNumber}`}>
+      {flight.departure.airport.iataCode} to {flight.arrival.airport.iataCode},{' '}
+      {airportTime(flight.departure)}, {cabinClass}
+    </Panel>
+  );
 
   return (
     <main>
-      <h1>Book your flight</h1>
-      <p>
-        Outbound: {outbound.flight.airline.name} {outbound.flight.flightNumber},{' '}
-        {route(outbound)}
-      </p>
-      {returning && (
-        <p>
-          Return: {returning.flight.airline.name}{' '}
-          {returning.flight.flightNumber}, {route(returning)}
-        </p>
-      )}
+      <h1 className={pageTitleClassName}>Book your flight</h1>
+      <div className="mt-4 space-y-3">
+        {chosen('Outbound', outbound)}
+        {returning && chosen('Return', returning)}
+      </div>
       <BookingFlow
         outbound={outbound}
         returning={returning}
         initialTypes={initialTypes}
+        returnTo={returnTo}
       />
     </main>
   );

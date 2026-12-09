@@ -4,8 +4,7 @@
  * major units. Flight times come ready in each airport's local time (GEN-06).
  */
 
-export type BookingStatus =
-  'PENDING_PAYMENT' | 'CONFIRMED' | 'COMPLETED' | 'EXPIRED' | 'CANCELLED';
+import type { BookingStatus } from './common';
 
 export type CabinClass = 'Economy' | 'Premium Economy' | 'Business' | 'First';
 export const CABIN_CLASSES: CabinClass[] = [
@@ -18,13 +17,6 @@ export const CABIN_CLASSES: CabinClass[] = [
 export type PassengerType = 'adult' | 'child' | 'infant';
 export type TripType = 'one-way' | 'round-trip';
 export type BookingGroup = 'upcoming' | 'past' | 'cancelled';
-
-export interface Paginated<T> {
-  items: T[];
-  total: number;
-  page: number;
-  limit: number;
-}
 
 /** One end of a flight, in its airport's local time. */
 export interface FlightEnd {

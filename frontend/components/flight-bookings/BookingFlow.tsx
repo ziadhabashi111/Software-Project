@@ -14,11 +14,19 @@ import type {
   CabinClass,
   PassengerType,
 } from '@/lib/types/flight-bookings';
-import { loginHref, readApiError } from './api-error';
+import { Button } from '@/components/ui/Button';
+import { ApiRequestError } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
+import { formatDate } from '@/lib/format';
+import { loginHref } from '@/lib/routes';
+import { errorMessage, fieldMessages } from './api-error';
 import {
+  linkClassName,
+  Notice,
   PassengerTable,
   PolicyList,
   PriceBreakdown,
+  sectionTitleClassName,
   SegmentCard,
 } from './BookingParts';
 import {
@@ -139,12 +147,16 @@ export function BookingFlow({
   outbound,
   returning,
   initialTypes,
+  returnTo,
 }: {
   outbound: FlightChoice;
   returning: FlightChoice | null;
   initialTypes: PassengerType[];
+  /** This page's own URL, to come back to after logging in (ACC-10). */
+  returnTo: string;
 }) {
   const router = useRouter();
+  const { user, loading: authLoading } = useAuth();
   const [passengers, setPassengers] = useState<PassengerDraft[]>(() =>
     initialTypes.map(emptyPassenger),
   );
@@ -171,28 +183,30 @@ export function BookingFlow({
   }
 
   function fail(error: unknown) {
-    const read = readApiError(error);
-    setErrors(read.fields);
-    if (read.status === 401) {
+    const fields = fieldMessages(error);
+    const status = error instanceof ApiRequestError ? error.status : 0;
+    const code = error instanceof ApiRequestError ? error.code : undefined;
+    setErrors(fields);
+    if (status === 401) {
       setProblem({ message: 'Log in to book this flight.', action: 'login' });
-    } else if (read.code === 'EMAIL_NOT_VERIFIED') {
+    } else if (code === 'EMAIL_NOT_VERIFIED') {
       setProblem({
         message:
           'Verify your email address before booking. Check your inbox for the link.',
       });
-    } else if (read.status === 403) {
-      setProblem({ message: 'Only registered users can book flights.' });
-    } else if (read.code === 'SEATS_UNAVAILABLE') {
+    } else if (status === 403) {
+      setProblem({ message: 'Only traveller accounts can book flights.' });
+    } else if (code === 'SEATS_UNAVAILABLE') {
       setProblem({
         message:
           'There are not enough seats left on this flight for your passengers.',
         action: 'search',
       });
-    } else if (Object.keys(read.fields).length > 0) {
+    } else if (Object.keys(fields).length > 0) {
       setQuote(null);
       setProblem({ message: 'Please fix the highlighted fields.' });
     } else {
-      setProblem({ message: read.message });
+      setProblem({ message: errorMessage(error) });
     }
   }
 
@@ -236,26 +250,45 @@ export function BookingFlow({
     }
   }
 
-  const alert = problem && (
-    <p role="alert">
-      {problem.message}{' '}
-      {problem.action === 'login' && (
-        <Link
-          href={loginHref(
-            `${window.location.pathname}${window.location.search}`,
-          )}
-        >
-          Log in
-        </Link>
-      )}
-      {problem.action === 'search' && <Link href="/flights">Search again</Link>}
-    </p>
+  // Said up front, so nobody fills in the form only to be stopped at the end.
+  const blocked: Problem | null = authLoading
+    ? null
+    : !user
+      ? { message: 'Log in to book this flight.', action: 'login' }
+      : user.role !== 'user'
+        ? { message: 'Only traveller accounts can book flights.' }
+        : !user.emailVerified
+          ? {
+              message:
+                'Verify your email address before booking. Check your inbox for the link.',
+            }
+          : null;
+
+  const say = (p: Problem, tone: 'danger' | 'warning') => (
+    <div className="my-4">
+      <Notice tone={tone}>
+        {p.message}{' '}
+        {p.action === 'login' && (
+          <Link href={loginHref(returnTo)} className="underline">
+            Log in
+          </Link>
+        )}
+        {p.action === 'search' && (
+          <Link href="/flights" className="underline">
+            Search again
+          </Link>
+        )}
+      </Notice>
+    </div>
   );
+  const alert = problem && say(problem, 'danger');
 
   if (quote) {
     return (
-      <section aria-labelledby="summary-title">
-        <h2 id="summary-title">Booking summary</h2>
+      <section aria-labelledby="summary-title" className="mt-6 space-y-4">
+        <h2 id="summary-title" className={sectionTitleClassName}>
+          Booking summary
+        </h2>
         {quote.segments.map((segment, i) => (
           <SegmentCard
             key={segment.flightId}
@@ -270,29 +303,43 @@ export function BookingFlow({
         />
         <PriceBreakdown price={quote.price} currency={quote.currency} />
         <PolicyList policies={quote.policies} currency={quote.currency} />
-        <p>
+        <p className="text-sm text-ink-muted">
           Continuing holds your {quote.seats} seat(s) for 10 minutes while you
           accept the policies and pay.
         </p>
         {alert}
-        <button type="button" onClick={() => setQuote(null)} disabled={busy}>
-          Edit passengers
-        </button>{' '}
-        <button type="button" onClick={proceedToPayment} disabled={busy}>
-          {busy ? 'Holding your seats...' : 'Continue to payment'}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="secondary"
+            onClick={() => setQuote(null)}
+            disabled={busy}
+          >
+            Edit passengers
+          </Button>
+          <Button onClick={proceedToPayment} busy={busy}>
+            Continue to payment
+          </Button>
+        </div>
       </section>
     );
   }
 
   return (
-    <form onSubmit={showSummary} noValidate aria-labelledby="passengers-title">
-      <h2 id="passengers-title">Passengers and baggage</h2>
-      <p>
+    <form
+      onSubmit={showSummary}
+      noValidate
+      aria-labelledby="passengers-title"
+      className="mt-6"
+    >
+      <h2 id="passengers-title" className={sectionTitleClassName}>
+        Passengers and baggage
+      </h2>
+      <p className="mb-4 mt-1 text-sm text-ink-muted">
         Passenger type is checked against the date of birth on the outbound
-        departure date ({travelDate}): adult 12+, child 2-11, infant under 2.
-        Infants pay 10% of the fare and have no seat.
+        departure date ({formatDate(travelDate)}): adult 12+, child 2-11, infant
+        under 2. Infants pay 10% of the fare and have no seat.
       </p>
+      {blocked && say(blocked, 'warning')}
       {passengers.map((passenger, i) => (
         <PassengerFields
           key={i}
@@ -310,23 +357,29 @@ export function BookingFlow({
           }
         />
       ))}
-      {errors.passengers && <p role="alert">{errors.passengers}</p>}
-      <button
-        type="button"
+      {errors.passengers && (
+        <div className="mb-4">
+          <Notice tone="danger">{errors.passengers}</Notice>
+        </div>
+      )}
+      <Button
+        variant="secondary"
         disabled={busy || passengers.length >= MAX_PASSENGERS}
         onClick={() =>
           setPassengers((list) => [...list, emptyPassenger('adult')])
         }
       >
         Add passenger
-      </button>
+      </Button>
       {alert}
-      <p>
-        <Link href="/flights">Cancel</Link>{' '}
-        <button type="submit" disabled={busy}>
-          {busy ? 'Checking...' : 'Review booking'}
-        </button>
-      </p>
+      <div className="mt-6 flex flex-wrap items-center gap-4">
+        <Button type="submit" busy={busy} disabled={blocked !== null}>
+          Review booking
+        </Button>
+        <Link href="/flights" className={linkClassName}>
+          Cancel
+        </Link>
+      </div>
     </form>
   );
 }
