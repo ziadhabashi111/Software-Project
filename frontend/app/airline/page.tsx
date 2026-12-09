@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { AirlineLoadFailed } from '@/components/airline/AirlineLoadFailed';
 import { AirlineProfileForm } from '@/components/airline/AirlineProfileForm';
+import { LogoUpload } from '@/components/airline/LogoUpload';
 import { getAirline } from '@/lib/api/airline.server';
 import { loadForPage } from '@/lib/api/flight-bookings.server';
 import { requireRole } from '@/lib/auth.server';
@@ -27,6 +28,11 @@ export default async function AirlinePage() {
             <h2 id="profile-heading" className="text-lg font-semibold text-ink">
               Profile
             </h2>
+            <LogoUpload
+              airlineId={loaded.data.id}
+              airlineName={loaded.data.name}
+              logoUrl={loaded.data.logoUrl}
+            />
             <AirlineProfileForm airline={loaded.data} />
           </section>
           <section aria-labelledby="work-heading" className="space-y-2">
