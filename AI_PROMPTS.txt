@@ -1047,3 +1047,15 @@ Prompt:
 How the output was used:
 Used the rewrite of my flight booking pages on the shell: the shell's Button, FormField, DataTable and Pagination, ConfirmDialog, EmptyState, Loading, ErrorState, Badge and toasts, its theme tokens, formatters and error fields in place of my temporary helpers. My bookings, booking details and the checkout now load on the server through serverApi (dynamic SSR); when the server gets a 401 a small component in my folder refreshes the session in the browser and re-renders. The e-ticket uses apiBlob. Only my own folders changed. I checked it in the browser against a local backend at desktop and 375 px width: guest notice and login link, field errors, round-trip summary, hold, policy acceptance, confirmation after payment, e-ticket, cancel dialog with refund preview, empty states and a booking that is not mine. Lint, typecheck, the rule gate and the build pass. I reviewed the full diff.
 ================================================
+
+================================================
+Date: 2026-12-09
+Student: Amina Samer
+Tool: Claude Code
+Related Requirement: HTL-16, HTL-17, HTL-18, HTL-20, HTL-21, PAY-02, GEN-02, GEN-03, GEN-05 (hotel booking UI, Milestone 2 P1)
+Prompt:
+"do my part of m2"
+
+How the output was used:
+Used the hotel booking pages, built the same way as the flight booking pages on the shared shell. /hotels/book reads the hotel and its free rooms on the server and lets the user pick rooms and put adults and children (with ages) in each, shows the summary, policies and total, and holds every room in one all-or-nothing request. /hotels/book/[id] shows the hold countdown from the backend's holdExpiresAt, the hotel policies with the acceptance checkbox, a placeholder where Ziad's PaymentStep will mount, and waits for the backend to confirm after payment. /hotels/bookings lists my bookings by Upcoming, Past and Cancelled with server paging, and /hotels/bookings/[id] shows the details, payment and refund status, and a cancel flow that previews the refund before confirming. All four routes are dynamic SSR. Only my own folders and my lib/types and lib/api files were added. Lint, typecheck, the rule gate and the build pass; the backend could not start on this machine (no local .env), so the walkthrough against real data is still to do by hand. I reviewed the diff.
+================================================
