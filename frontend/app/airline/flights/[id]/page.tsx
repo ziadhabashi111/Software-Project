@@ -44,6 +44,11 @@ export default async function ManageFlightPage({
         </h1>
       </div>
       <FlightCard flight={flight} hideDetailsLink />
+      <p className="text-sm">
+        <Link href={`/airline/flights/${flight.id}/bookings`} className="text-brand-700 hover:underline">
+          See the bookings and export the passenger list
+        </Link>
+      </p>
       <CabinManager flightId={flight.id} cabins={flight.cabins} editable={editable} />
       {editable ? (
         <section aria-labelledby="edit-heading" className="space-y-3">

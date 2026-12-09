@@ -2,6 +2,7 @@ import { serverApi } from '@/lib/api.server';
 import type { Paginated } from '@/lib/types/common';
 import type {
   AirlineView,
+  FlightBookingsView,
   FlightStatus,
   FlightView,
 } from '@/lib/types/flights';
@@ -21,5 +22,15 @@ export function listAirlineFlights(
   if (options.status) query.set('status', options.status);
   return serverApi<Paginated<FlightView>>(
     `/airlines/${airlineId}/flights?${query.toString()}`,
+  );
+}
+
+/** FLT-29: the bookings of one of my flights, 10 per page, with seats remaining per cabin. */
+export function getFlightBookings(
+  flightId: string,
+  page: number,
+): Promise<FlightBookingsView> {
+  return serverApi<FlightBookingsView>(
+    `/flights/${flightId}/bookings?page=${page}`,
   );
 }

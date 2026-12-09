@@ -143,3 +143,25 @@ export interface CancelFlightResult {
   cancelledBookings: number;
   notifiedPassengers: number;
 }
+
+/** One booking on a flight as the airline's moderator sees it (FLT-29). */
+export interface FlightBookingRow {
+  reference: string;
+  passengerNames: string[];
+  cabinClass: CabinClass;
+  seats: number;
+  status: 'Confirmed' | 'Cancelled';
+}
+
+/** GET /flights/:id/bookings (FLT-29): bookings and seats remaining per cabin. */
+export interface FlightBookingsView {
+  flight: { id: string; flightNumber: string; status: FlightStatus };
+  cabins: { cabinClass: CabinClass; totalSeats: number; seatsRemaining: number }[];
+  bookings: Paginated<FlightBookingRow>;
+}
+
+/** PUT /airlines/:id/baggage-policy (FLT-08). */
+export interface BaggagePolicyInput {
+  extraBagPrice: number;
+  maxExtraBags: number;
+}
