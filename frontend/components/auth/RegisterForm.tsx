@@ -67,7 +67,10 @@ export function RegisterForm() {
         password: form.password,
       });
       await refresh();
-      toast.show('Welcome! Your account is ready.', 'success');
+      toast.show(
+        'Account created. Check your inbox for a link to verify your email.',
+        'success',
+      );
       router.replace(
         mustChangePassword ? '/account/change-password' : homeForRole(user.role),
       );

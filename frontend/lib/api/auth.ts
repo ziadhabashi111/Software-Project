@@ -21,3 +21,19 @@ export function login(body: LoginRequest): Promise<LoginResult> {
     body: JSON.stringify(body),
   });
 }
+
+/**
+ * ACC-02: use the link from the verification email. The link works once and
+ * expires after 24 hours; an invalid, expired or used link is a 400 on `token`.
+ */
+export function verifyEmail(token: string): Promise<{ message: string }> {
+  const query = new URLSearchParams({ token });
+  return api<{ message: string }>(`/auth/verify-email?${query}`);
+}
+
+/** ACC-02: email a new verification link to the logged-in user. */
+export function resendVerification(): Promise<{ message: string }> {
+  return api<{ message: string }>('/auth/resend-verification', {
+    method: 'POST',
+  });
+}
