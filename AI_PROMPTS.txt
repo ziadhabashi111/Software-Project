@@ -999,3 +999,27 @@ Set up my Milestone 2 branch and start my flight booking pages with the types an
 How the output was used:
 Used the generated types and API functions (written from my flight-bookings DTOs and views), the passenger and baggage form with date-of-birth type checks, the booking summary, the seat hold step and the policy acceptance page with the hold countdown. Plain HTML until the shell lands; the payment step is a placeholder for Ziad's component. In a follow-up prompt ("continue") I also used the generated my-bookings list (Upcoming, Past, Cancelled with pagination), the booking details and confirmation page, the cancel dialog with the refund preview and the e-ticket download. I checked it in the browser against a local backend: field errors, guest redirect link, round-trip pricing with an infant, the hold, sold-out seats, policy acceptance, pagination, a 50% refund cancellation, the PDF download and another user's booking answering not found. A later prompt asked to finish everything that does not depend on teammates without causing merge conflicts: I used the confirmation polling after payment, the single payment slot file for the shared payment step, and the phone fix for wide tables, and re-checked against the real payments module (policy endpoints, hold expiry, a failed refund, a 375 px screen). I reviewed the full diff.
 ================================================
+
+================================================
+Date: 2026-12-09
+Student: Habashi
+Tool: Claude Code
+Related Requirement: ACC-01, ACC-04, ACC-05, ACC-10, ACC-19
+Prompt:
+Build the login and register pages (issue 9) on the shell: register with name/email/password/consent and inline field errors, login with the generic/suspended/locked messages and ACC-10 return-to-action, both using lib/api, components/ui and the auth context.
+
+How the output was used:
+Added app/(auth)/register and app/(auth)/login (thin server pages, noindex; login reads ?next), client RegisterForm and LoginForm in components/auth, plus lib/api/auth.ts and lib/types/auth.ts. Register shows field errors from errors[] and a 409 email-taken message, then auto-logs the new user in; login shows the backend's generic 401 / suspended 403 / locked 429 message, honours mustChangePassword (-> /account/change-password) and a safe ?next (ACC-10) else the role home. Verified: lint clean, tsc 0 errors, rule gate ok, build passes (/register static, /login dynamic), and both pages render correctly in the browser with the shell styling. I reviewed the diff.
+================================================
+
+================================================
+Date: 2026-12-09
+Student: Habashi
+Tool: Claude Code
+Related Requirement: GEN-14, GEN-15, GEN-17
+Prompt:
+Record in the Milestone 2 plan that we finish the basics (all mandatory flows) first and do visual polish / how it looks as a last pass.
+
+How the output was used:
+Added section 9 "Look and feel - polish comes after the basics" to docs/milestone-2-plan.md: build every mandatory flow correctly on the shell's tokens and components first; refining the look is a deliberate last pass once the basics and chosen bonuses are done and merged, kept cheap by using shared tokens and components/ui. Docs only. I reviewed the diff.
+================================================

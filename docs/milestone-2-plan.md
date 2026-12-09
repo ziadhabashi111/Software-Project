@@ -196,3 +196,18 @@ Deployment is done **only after everything else is finished, verified and merged
 - Loading, error and empty states exist; destructive actions ask first; the layout works on a phone.
 - Field-level errors from the backend are shown next to the field.
 - `AI_PROMPTS.txt` has your entry, and you can explain every line you submit.
+
+## 9. Look and feel — polish comes after the basics
+
+Functionality first. We build every mandatory flow correctly — working, validated,
+role-gated, with loading/error/empty states — on the shell's design tokens and
+components, which already give a clean, consistent look. We do **not** stop to
+hand-tune spacing, colours, animations or custom visuals while the basics are
+unfinished.
+
+Visual polish (refining the look, layout and overall design) is a deliberate
+**last pass**, once all mandatory flows and the chosen bonuses are done, verified
+and merged — and before (or alongside) the final walkthrough. Because everything
+uses the shared tokens and `components/ui/*`, a later restyle is mostly changing
+the tokens and the shared components in one place, not every page. Keep raw hex
+and arbitrary values out of pages now so that stays true.
