@@ -999,3 +999,15 @@ Build the login and register pages (issue 9) on the shell: register with name/em
 How the output was used:
 Added app/(auth)/register and app/(auth)/login (thin server pages, noindex; login reads ?next), client RegisterForm and LoginForm in components/auth, plus lib/api/auth.ts and lib/types/auth.ts. Register shows field errors from errors[] and a 409 email-taken message, then auto-logs the new user in; login shows the backend's generic 401 / suspended 403 / locked 429 message, honours mustChangePassword (-> /account/change-password) and a safe ?next (ACC-10) else the role home. Verified: lint clean, tsc 0 errors, rule gate ok, build passes (/register static, /login dynamic), and both pages render correctly in the browser with the shell styling. I reviewed the diff.
 ================================================
+
+================================================
+Date: 2026-12-09
+Student: Habashi
+Tool: Claude Code
+Related Requirement: GEN-14, GEN-15, GEN-17
+Prompt:
+Record in the Milestone 2 plan that we finish the basics (all mandatory flows) first and do visual polish / how it looks as a last pass.
+
+How the output was used:
+Added section 9 "Look and feel - polish comes after the basics" to docs/milestone-2-plan.md: build every mandatory flow correctly on the shell's tokens and components first; refining the look is a deliberate last pass once the basics and chosen bonuses are done and merged, kept cheap by using shared tokens and components/ui. Docs only. I reviewed the diff.
+================================================
