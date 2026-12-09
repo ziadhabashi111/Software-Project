@@ -85,7 +85,7 @@ Every mandatory requirement ID below is from `docs/requirements/REQUIREMENTS.md`
 | P1 | Admin accounts: list with search, filter and pagination; create moderator; suspend and reactivate; deactivate and reactivate a provider | `app/admin/accounts/` | ACC-13, 14, 15, 16, 17 |
 | P1 | My itineraries (create, edit, delete with confirmation) and the editor: days, city groups with subtotals, activities, images, reorder, visibility toggle. **Waits on:** Youssef's budget panel + flight search, Noureldin's hotel suggestions (mount with placeholders until they land) | `app/itineraries/` | ITN-01, 03, 05, 07, 08, 09, 10, 12, 20 |
 | P2 | Admin audit logs (list with filters and pagination) | `app/admin/audit-logs/` | GEN-07 |
-| P3 | Verify-email banner with resend; forgot-password and reset-password pages | `app/(auth)/` | ACC-02, ACC-07 |
+| P3 | Verify-email page and banner with resend (**done, now required for booking: section 10**); forgot-password and reset-password pages | `app/(auth)/` | ACC-02, ACC-07 |
 | P3 | Linked-bookings panel in the editor (attach a confirmed flight or hotel booking to a day) | `app/itineraries/` | ITN-27 |
 | P3 | **Bonus to finish — GEN-01-B email notifications (backend).** Send the booking-confirmation, cancellation, refund, flight-schedule-change and account/provider-suspension notifications, and moderator invitations, by email through `MailService`. Verification and reset emails already work; wire the rest into `NotificationService` so in-app notifications keep working if email fails | `backend/src/notifications`, `backend/src/mail` | GEN-01-B |
 | Release | Merge `develop` into `main`, fresh-clone check, final zip (11/12) | | |
@@ -168,7 +168,7 @@ Eight bonuses have a finished, merged backend and need only their UI. Three stil
 
 | Bonus | Backend status | What is left | Owner | Priority |
 |---|---|---|---|---|
-| ACC-02 email verification | Done | Verify-email banner + resend UI | Habashi | P3 |
+| ACC-02 email verification | Done | Frontend done (page, banner, resend). Booking now requires it: set up SMTP and the switch, see section 10 | Habashi | P3 |
 | ACC-07 forgot / reset password | Done | Forgot and reset pages | Habashi | P3 |
 | ITN-27 link bookings to itinerary days | Done | Linked-bookings panel in the editor | Habashi | P3 |
 | ITN-28 itinerary PDF export | Done | Download-as-PDF button | Noureldin | P3 |
@@ -211,3 +211,36 @@ and merged — and before (or alongside) the final walkthrough. Because everythi
 uses the shared tokens and `components/ui/*`, a later restyle is mostly changing
 the tokens and the shared components in one place, not every page. Keep raw hex
 and arbitrary values out of pages now so that stays true.
+
+## 10. Email verification is required to book (ACC-02)
+
+**Decision:** a new user must verify their email before booking a flight or hotel.
+The backend already enforces this on the steps that hold inventory,
+`POST /flight-bookings/hold` and `POST /hotel-bookings`, when it runs with
+`EMAIL_VERIFICATION_REQUIRED=true` (error `EMAIL_NOT_VERIFIED`, HTTP 403); the UI
+explains it up front and offers the fix, so a user is never stopped only at the
+last step.
+
+**What the frontend does** (`components/auth/`, `app/(auth)/verify-email/`):
+- `/verify-email?token=…` is the page the emailed link opens. It uses the link
+  once, refreshes the session, and handles an invalid, expired or used link by
+  offering a new one.
+- A banner under the nav tells a logged-in traveller with an unverified email why
+  booking is blocked, with **Resend link** and **I have verified**.
+- The booking forms (Yahia's, Noureldin's) read `user.emailVerified` from
+  `useAuth()` and tell the user before they fill the form in.
+
+**What must be configured for it to work for real** (environment only, never
+committed; `.env.example` lists the names):
+1. `EMAIL_VERIFICATION_REQUIRED=true` on the backend. It is off by default, so
+   nothing is enforced until this is set.
+2. A working SMTP server (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`,
+   `SMTP_SECURE`, `MAIL_FROM`). With no `SMTP_HOST`, the email is only written to
+   the backend log, which is fine for development and useless for a grader.
+3. `FRONTEND_URL` set to the exact address of the frontend, because the link in
+   the email is built from it.
+
+**Before the final walkthrough:** register a fresh user, receive the real email,
+open the link, and book. If real email cannot be made reliable, seeded users are
+already verified, so the booking flows can still be demonstrated; say so in the
+submission rather than leaving verification half-working.
