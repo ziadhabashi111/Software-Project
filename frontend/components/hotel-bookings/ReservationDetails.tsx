@@ -38,7 +38,17 @@ function StatusNote({ reservation }: { reservation: HotelReservation }) {
         </Notice>
       );
     case 'COMPLETED':
-      return <Notice tone="info">This stay is completed.</Notice>;
+      return (
+        <Notice tone="info">
+          This stay is completed.{' '}
+          <Link
+            href={`/hotels/bookings/${reservation.id}/review`}
+            className="underline"
+          >
+            Review your stay
+          </Link>
+        </Notice>
+      );
     case 'EXPIRED':
       return (
         <Notice tone="neutral">
