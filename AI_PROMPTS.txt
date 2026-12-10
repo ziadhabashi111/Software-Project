@@ -1095,3 +1095,15 @@ How the output was used:
 Mounted both components on a temporary page (not committed) against the real backend on an in-memory database with the reference data seeded. The panel crashed: the budget list is now paginated on develop (GEN-05), but my types were written from the Milestone 1 shape. I re-read the current backend views, made the list paginated in the types and the panel (one page number for both lists), and checked again: add an entry in EUR, totals converted to USD with the rate date, switch the totals to EUR, delete after confirming, and the itinerary flight search with its default dates.
 ================================================
 ================================================
+================================================
+Date: 2026-12-09
+Student: Amina Samer
+Tool: Claude Code
+Related Requirement: HTL-16, HTL-17, HTL-18, HTL-20, HTL-21, PAY-02, GEN-02, GEN-03, GEN-05 (hotel booking UI, Milestone 2 P1)
+Prompt:
+"do my part of m2"
+
+How the output was used:
+Used the hotel booking pages, built the same way as the flight booking pages on the shared shell. /hotels/book reads the hotel and its free rooms on the server and lets the user pick rooms and put adults and children (with ages) in each, shows the summary, policies and total, and holds every room in one all-or-nothing request. /hotels/book/[id] shows the hold countdown from the backend's holdExpiresAt, the hotel policies with the acceptance checkbox, a placeholder where Ziad's PaymentStep will mount, and waits for the backend to confirm after payment. /hotels/bookings lists my bookings by Upcoming, Past and Cancelled with server paging, and /hotels/bookings/[id] shows the details, payment and refund status, and a cancel flow that previews the refund before confirming. All four routes are dynamic SSR. Only my own folders and my lib/types and lib/api files were added. Lint, typecheck, the rule gate and the build pass; the backend could not start on this machine (no local .env), so the walkthrough against real data is still to do by hand. I reviewed the diff.
+================================================
+================================================
