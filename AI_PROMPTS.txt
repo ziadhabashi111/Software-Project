@@ -1119,3 +1119,27 @@ How the output was used:
 Used the review page /hotels/bookings/[id]/review (dynamic SSR, my own reservation read with my cookies). On a completed stay it shows a form to rate 1 to 5 with optional text (up to 1000 characters), and once posted lets me edit it or delete it after a confirmation. Below it is the hotel's average rating and its reviews, paged by the server, with the hotel's replies, a "Hidden by moderators" mark on my own hidden review, and a placeholder report button where Ahmed's ReportButton will mount. A stay that is not completed gets an explanation instead of the form. The booking details page links to the review once the stay is completed. Errors are handled by code (REVIEW_EXISTS, STAY_NOT_COMPLETED) and field errors show next to the field. Also switched my room form to the shell's field input style instead of a copy. Lint, typecheck, the rule gate and the build pass; the walkthrough against a running backend is still to do by hand. I reviewed the diff.
 ================================================
 ================================================
+================================================
+================================================
+Date: 2026-12-10
+Student: Ziad Mohannad
+Tool: Claude
+Related Requirement: GEN-01 (notification bell, Milestone 2)
+Prompt:
+Walk through step by step how to build the notification bell in the frontend: the API functions
+for the notifications endpoints, a bell in the navigation bar with the unread count, and a
+dropdown that lists notifications and lets me mark them as read.
+
+How the output was used:
+I wrote the four API functions in notifications.ts myself after Claude explained the response
+types and endpoint addresses from the backend controller. I also wrote the bell component's
+state, the effects that load the count and the list, and the list display myself, with Claude
+explaining each idea first and correcting my mistakes (for example a wrong way of passing the
+page number and a placeholder type name). For the last part, Claude gave me the finished code
+for the error message, the empty message, the mark as read buttons, the mark all button, the
+unread badge, the dropdown styling and the bell icon. I tested the list with a temporary fake 
+notification and removed it afterwards.
+No notifications can be created from the frontend, so marking a real notification as read has
+not been tested with real data.
+================================================
+================================================

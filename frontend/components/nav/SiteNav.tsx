@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/lib/auth';
 import type { Role } from '@/lib/types/common';
+import { NotificationBell } from '@/components/notifications/NotificationBell';
 
 interface NavLink {
   href: string;
@@ -77,6 +78,7 @@ export function SiteNav() {
               >
                 {user.name}
               </Link>
+              <NotificationBell />
               <Button variant="ghost" onClick={onLogout}>
                 Log out
               </Button>
