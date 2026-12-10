@@ -1071,3 +1071,27 @@ How the output was used:
 Used the admin accounts pages (/admin/accounts and /admin/accounts/new) on the shell. The list is dynamic SSR with filters and the page number in the URL, so the server does the filtering and paging. The actions are client components that confirm first and then re-render the list. I also added two small shell pieces so every later dashboard handles an expired access token the same way: requireRole now returns an "expired" result (the page renders a client component that refreshes the session in the browser) instead of sending a logged-in user to login, and loadForPage turns 401, 403 and 404 into states. Checked in the browser against a throwaway local backend with an in-memory database: filters from the URL, suspend, create a moderator with a field error then a valid one, deactivate an airline, reset a password with a field error then a valid one, a guest, a traveller (sent home, and the API answers 403), an expired token (refreshed, stayed on the page) and 375 px width. Lint, typecheck, the rule gate and the build pass. I reviewed the full diff.
 ================================================
 ================================================
+================================================
+Date: 2026-12-09
+Student: Youssef Wahby
+Tool: Claude Code
+Related Requirement: ITN-14, ITN-16, ITN-18, ITN-26, FLT-11, FLT-12, FLT-15
+Prompt:
+Milestone 2, my part: build the budget panel and the "search flights from this itinerary" components that Habashi mounts in the itinerary editor, following docs/milestone-2-plan.md, docs/frontend-architecture.md and the add-frontend-page skill.
+
+How the output was used:
+components/budget/ (BudgetPanel, forms, summary, ItineraryFlightSearch) and shared components/flights/ (search fields, flight card, results with the one-way and round-trip handoff to /flights/book). Types and API calls written from my own backend DTOs; Yahia's flight types are imported, not redeclared. Checked with lint, tsc, the rule gate and the build; not run against the backend. Reviewed the diff.
+================================================
+
+================================================
+Date: 2026-12-09
+Student: Youssef Wahby
+Tool: Claude Code
+Related Requirement: ITN-14, ITN-16, ITN-18, ITN-26, GEN-05
+Prompt:
+Check the budget panel and itinerary flight search in the browser against the real backend, and fix what breaks.
+
+How the output was used:
+Mounted both components on a temporary page (not committed) against the real backend on an in-memory database with the reference data seeded. The panel crashed: the budget list is now paginated on develop (GEN-05), but my types were written from the Milestone 1 shape. I re-read the current backend views, made the list paginated in the types and the panel (one page number for both lists), and checked again: add an entry in EUR, totals converted to USD with the rate date, switch the totals to EUR, delete after confirming, and the itinerary flight search with its default dates.
+================================================
+================================================
