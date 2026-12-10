@@ -1143,3 +1143,20 @@ No notifications can be created from the frontend, so marking a real notificatio
 not been tested with real data.
 ================================================
 ================================================
+
+Date: 2026-12-10
+Student: Ziad Mohannad
+Tool: Claude
+Related Requirement: PAY-01, PAY-03 (payment step and payment and refund status views, Milestone 2)
+Prompt:
+I asked Claude to give me the code for the payment step and to walk me through it
+(PaymentStep with Stripe's card fields), the payment and refund status pages, and where
+to put each file.
+
+How the output was used:
+Claude gave me the finished code for the Stripe card form, the PaymentStep component, the
+API functions and types for payments and refunds, the payment status page, the refund status
+page (which updates by itself while the refund is pending), and the two PaymentSlot files that
+plug the payment step into the flight and hotel checkout. I created the files and folders myself
+and ran lint, tsc, check-rules and build. The Stripe CLI is blocked on my computer, so I could not
+test the webhook that confirms a booking. I did not test the payment against real Stripe test cards yet.
