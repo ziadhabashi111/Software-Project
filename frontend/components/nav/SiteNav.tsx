@@ -26,7 +26,7 @@ const ROLE_LINKS: Record<Role, NavLink[]> = {
     { href: '/itineraries/mine', label: 'My itineraries' },
     { href: '/notifications', label: 'Notifications' },
   ],
-  admin: [{ href: '/admin', label: 'Admin' }],
+  admin: [{ href: '/admin/accounts', label: 'Accounts' }],
   airline_moderator: [{ href: '/airline', label: 'My airline' }],
   hotel_moderator: [{ href: '/hotel-moderator', label: 'My hotel' }],
 };
@@ -71,7 +71,12 @@ export function SiteNav() {
         <div className="ml-auto flex items-center gap-3 text-sm">
           {loading ? null : user ? (
             <>
-              <span className="text-ink-muted">{user.name}</span>
+              <Link
+                href="/account"
+                className="text-ink-muted hover:text-brand-700"
+              >
+                {user.name}
+              </Link>
               <Button variant="ghost" onClick={onLogout}>
                 Log out
               </Button>

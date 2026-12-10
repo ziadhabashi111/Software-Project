@@ -9,7 +9,8 @@ export function loginHref(returnTo: string): string {
 export function homeForRole(role: string): string {
   switch (role) {
     case 'admin':
-      return '/admin';
+      // No admin dashboard page yet; accounts is the first admin screen.
+      return '/admin/accounts';
     case 'airline_moderator':
       return '/airline';
     case 'hotel_moderator':
