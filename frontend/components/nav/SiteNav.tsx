@@ -71,7 +71,12 @@ export function SiteNav() {
         <div className="ml-auto flex items-center gap-3 text-sm">
           {loading ? null : user ? (
             <>
-              <span className="text-ink-muted">{user.name}</span>
+              <Link
+                href="/account"
+                className="text-ink-muted hover:text-brand-700"
+              >
+                {user.name}
+              </Link>
               <Button variant="ghost" onClick={onLogout}>
                 Log out
               </Button>
