@@ -39,6 +39,20 @@ export function formatDate(value: string | null | undefined): string {
   }).format(date);
 }
 
+/** A full timestamp (date + time) in the viewer's zone, for audit-style logs. */
+export function formatDateTime(value: string | null | undefined): string {
+  if (!value) return DASH;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return DASH;
+  return new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(date);
+}
+
 /**
  * A flight time in ITS airport's zone (GEN-06). Pass the airport's IANA zone,
  * never the viewer's: `new Date(x).toLocaleString()` would use the browser's zone.
