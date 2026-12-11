@@ -1560,4 +1560,19 @@ added the refresh after the visibility toggle, after saving a public itinerary's
 deleting an itinerary (it was only called from the admin reports queue). Lint, tsc, check-rules and
 build pass; the build shows /itineraries/public/[id] as the ISR route. I reviewed the diff.
 
+Date: 2026-12-11
+Student: Ziad Habashi
+Tool: Claude
+Related Requirement: ACC-02 (email verification no longer required to book)
+Prompt:
+I asked Claude to remove email verification. We agreed to keep the verification email, the
+verify-email page and resend (ACC-02 is graded) and only stop requiring it before booking.
+
+How the output was used:
+Claude removed the two up-front checks that blocked unverified travellers in the flight booking
+form and the hotel room selection, and removed the verify-email banner from the root layout.
+The backend already only enforces it when EMAIL_VERIFICATION_REQUIRED=true (off by default), so
+nothing changed there; I leave that variable out of my .env. The EMAIL_NOT_VERIFIED error is still
+handled in the forms, so turning the switch back on still shows a clear message. I ran lint, tsc,
+check-rules and build.
 
