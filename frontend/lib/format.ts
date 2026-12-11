@@ -1,4 +1,4 @@
-import type { BookingStatus } from './types/common';
+import type { BookingStatus, Role, UserStatus } from './types/common';
 
 const DASH = '—';
 
@@ -75,6 +75,39 @@ export function bookingStatusBadge(status: BookingStatus): {
       return { label: 'Expired', tone: 'neutral' };
     case 'CANCELLED':
       return { label: 'Cancelled', tone: 'danger' };
+    default:
+      return { label: status, tone: 'neutral' };
+  }
+}
+
+/** The label for a role. One map, used by every admin and profile view. */
+export function roleLabel(role: Role): string {
+  switch (role) {
+    case 'user':
+      return 'Traveller';
+    case 'admin':
+      return 'Admin';
+    case 'airline_moderator':
+      return 'Airline moderator';
+    case 'hotel_moderator':
+      return 'Hotel moderator';
+    default:
+      return role;
+  }
+}
+
+/** The label and colour tone for an account status (ACC-12, ACC-16). */
+export function accountStatusBadge(status: UserStatus): {
+  label: string;
+  tone: Tone;
+} {
+  switch (status) {
+    case 'active':
+      return { label: 'Active', tone: 'success' };
+    case 'suspended':
+      return { label: 'Suspended', tone: 'warning' };
+    case 'deactivated':
+      return { label: 'Deactivated', tone: 'neutral' };
     default:
       return { label: status, tone: 'neutral' };
   }
