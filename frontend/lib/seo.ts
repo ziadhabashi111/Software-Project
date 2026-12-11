@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-const SITE = 'Travel Planning and Booking Platform';
+const SITE = 'Safar';
 
 /**
  * Builds page metadata the same way everywhere (shell). Use it in

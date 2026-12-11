@@ -23,6 +23,7 @@ import {
 import { DayCard } from './DayCard';
 import { DeleteItineraryButton } from './DeleteItineraryButton';
 import { HotelSuggestionsPlaceholder } from './HotelSuggestionsPlaceholder';
+import { LinkedBookingsPanel } from './LinkedBookingsPanel';
 import { ItineraryDetails } from './ItineraryDetails';
 import { CitySelect, cityName } from './pickers';
 
@@ -138,6 +139,8 @@ export function ItineraryEditor({ initial }: { initial: ItineraryView }) {
           )}
         </div>
       </section>
+
+      <LinkedBookingsPanel itineraryId={view.id} days={view.days} />
 
       <section>
         <h2 className="mb-3 text-lg font-semibold text-ink">Budget</h2>
