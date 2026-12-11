@@ -68,7 +68,9 @@ export function FlightCard({
           </h3>
           <span className="flex items-center gap-3 text-sm">
             {flight.status !== 'Scheduled' && (
-              <Badge tone={flight.status === 'Cancelled' ? 'danger' : 'neutral'}>
+              <Badge
+                tone={flight.status === 'Cancelled' ? 'danger' : 'neutral'}
+              >
                 {flight.status}
               </Badge>
             )}
@@ -78,7 +80,10 @@ export function FlightCard({
                 className="text-brand-700 hover:underline"
               >
                 Details
-                <span className="sr-only"> of flight {flight.flightNumber}</span>
+                <span className="sr-only">
+                  {' '}
+                  of flight {flight.flightNumber}
+                </span>
               </Link>
             )}
           </span>
@@ -124,8 +129,9 @@ export function FlightCard({
                     {cabin.seatsRemaining}{' '}
                     {cabin.seatsRemaining === 1 ? 'seat' : 'seats'} left
                   </span>
-                  , {cabin.freeBags} free {cabin.freeBags === 1 ? 'bag' : 'bags'} up
-                  to {cabin.maxBagWeightKg}&nbsp;kg
+                  , {cabin.freeBags} free{' '}
+                  {cabin.freeBags === 1 ? 'bag' : 'bags'} up to{' '}
+                  {cabin.maxBagWeightKg}&nbsp;kg
                 </p>
               </div>
               <div className="ml-auto flex items-center gap-4">

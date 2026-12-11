@@ -8,7 +8,11 @@ const LENGTH = 3;
 export function FlapCode({ code }: { code: string }) {
   const letters = code.padEnd(LENGTH).slice(0, LENGTH).split('');
   return (
-    <span aria-hidden="true" translate="no" className="inline-flex gap-1 perspective-near">
+    <span
+      aria-hidden="true"
+      translate="no"
+      className="inline-flex gap-1 perspective-near"
+    >
       {letters.map((letter, index) => (
         <span
           key={`${index}${letter}`}

@@ -1,15 +1,8 @@
 'use client';
 
 import { FormField, fieldInputClassName } from '@/components/ui/FormField';
-import {
-  CABIN_CLASSES,
-  type CabinClass,
-} from '@/lib/types/flight-bookings';
-import type {
-  Airport,
-  FlightSortBy,
-  SortOrder,
-} from '@/lib/types/flights';
+import { CABIN_CLASSES, type CabinClass } from '@/lib/types/flight-bookings';
+import type { Airport, FlightSortBy, SortOrder } from '@/lib/types/flights';
 
 /** Everything the search form edits, as plain strings the inputs can hold. */
 export interface SearchFilters {
@@ -73,7 +66,7 @@ function AirportSelect({
       <option value="">Choose an airport</option>
       {airports.map((airport) => (
         <option key={airport.iataCode} value={airport.iataCode}>
-          {airport.iataCode} · {airport.name}
+          {airport.iataCode}, {airport.name}
         </option>
       ))}
     </select>
@@ -108,7 +101,12 @@ export function FlightSearchFields({
     label: string,
     hint: string,
   ) => (
-    <FormField label={label} htmlFor={id(name)} hint={hint} error={errors[name]}>
+    <FormField
+      label={label}
+      htmlFor={id(name)}
+      hint={hint}
+      error={errors[name]}
+    >
       <input
         id={id(name)}
         className={fieldInputClassName}
@@ -147,7 +145,12 @@ export function FlightSearchFields({
       </fieldset>
 
       <div className="grid gap-x-4 sm:grid-cols-2">
-        <FormField label="From" htmlFor={id('from')} required error={errors.from}>
+        <FormField
+          label="From"
+          htmlFor={id('from')}
+          required
+          error={errors.from}
+        >
           <AirportSelect
             id={id('from')}
             value={filters.from}
@@ -190,7 +193,11 @@ export function FlightSearchFields({
             htmlFor={id('returnDate')}
             required={!itinerary}
             error={errors.returnDate}
-            hint={itinerary ? 'Leave empty to use the date of the last day.' : undefined}
+            hint={
+              itinerary
+                ? 'Leave empty to use the date of the last day.'
+                : undefined
+            }
           >
             <input
               id={id('returnDate')}
@@ -203,31 +210,41 @@ export function FlightSearchFields({
         )}
       </div>
 
-      <div className="grid gap-x-4 sm:grid-cols-3">
+      <div className="grid grid-cols-3 gap-x-3 sm:gap-x-4">
         {count('adults', 'Adults', '12 and over')}
         {count('children', 'Children', '2 to 11')}
         {count('infants', 'Infants', 'Under 2, no seat')}
       </div>
 
-      <div className="grid gap-x-4 sm:grid-cols-2 lg:grid-cols-4">
-        <FormField label="Cabin" htmlFor={id('cabin')} error={errors.cabinClass}>
-          <select
-            id={id('cabin')}
-            className={fieldInputClassName}
-            value={filters.cabinClass}
-            onChange={(e) =>
-              onChange({ cabinClass: e.target.value as CabinClass | '' })
-            }
+      <div className="grid grid-cols-2 gap-x-3 sm:gap-x-4 lg:grid-cols-4">
+        <div className="col-span-2 lg:col-span-1">
+          <FormField
+            label="Cabin"
+            htmlFor={id('cabin')}
+            error={errors.cabinClass}
           >
-            <option value="">Any cabin</option>
-            {CABIN_CLASSES.map((cabin) => (
-              <option key={cabin} value={cabin}>
-                {cabin}
-              </option>
-            ))}
-          </select>
-        </FormField>
-        <FormField label="Lowest price" htmlFor={id('minPrice')} error={errors.minPrice}>
+            <select
+              id={id('cabin')}
+              className={fieldInputClassName}
+              value={filters.cabinClass}
+              onChange={(e) =>
+                onChange({ cabinClass: e.target.value as CabinClass | '' })
+              }
+            >
+              <option value="">Any cabin</option>
+              {CABIN_CLASSES.map((cabin) => (
+                <option key={cabin} value={cabin}>
+                  {cabin}
+                </option>
+              ))}
+            </select>
+          </FormField>
+        </div>
+        <FormField
+          label="Lowest price"
+          htmlFor={id('minPrice')}
+          error={errors.minPrice}
+        >
           <input
             id={id('minPrice')}
             className={fieldInputClassName}
@@ -238,7 +255,11 @@ export function FlightSearchFields({
             onChange={(e) => onChange({ minPrice: e.target.value })}
           />
         </FormField>
-        <FormField label="Highest price" htmlFor={id('maxPrice')} error={errors.maxPrice}>
+        <FormField
+          label="Highest price"
+          htmlFor={id('maxPrice')}
+          error={errors.maxPrice}
+        >
           <input
             id={id('maxPrice')}
             className={fieldInputClassName}
@@ -249,25 +270,27 @@ export function FlightSearchFields({
             onChange={(e) => onChange({ maxPrice: e.target.value })}
           />
         </FormField>
-        <FormField label="Sort by" htmlFor={id('sort')}>
-          <select
-            id={id('sort')}
-            className={fieldInputClassName}
-            value={`${filters.sortBy}:${filters.order}`}
-            onChange={(e) => {
-              const [sortBy, order] = e.target.value.split(':');
-              onChange({
-                sortBy: sortBy as FlightSortBy,
-                order: order as SortOrder,
-              });
-            }}
-          >
-            <option value="departure:asc">Departure, earliest first</option>
-            <option value="price:asc">Price, lowest first</option>
-            <option value="price:desc">Price, highest first</option>
-            <option value="duration:asc">Duration, shortest first</option>
-          </select>
-        </FormField>
+        <div className="col-span-2 lg:col-span-1">
+          <FormField label="Sort by" htmlFor={id('sort')}>
+            <select
+              id={id('sort')}
+              className={fieldInputClassName}
+              value={`${filters.sortBy}:${filters.order}`}
+              onChange={(e) => {
+                const [sortBy, order] = e.target.value.split(':');
+                onChange({
+                  sortBy: sortBy as FlightSortBy,
+                  order: order as SortOrder,
+                });
+              }}
+            >
+              <option value="departure:asc">Departure, earliest first</option>
+              <option value="price:asc">Price, lowest first</option>
+              <option value="price:desc">Price, highest first</option>
+              <option value="duration:asc">Duration, shortest first</option>
+            </select>
+          </FormField>
+        </div>
       </div>
     </div>
   );

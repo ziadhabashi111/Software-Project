@@ -7,9 +7,13 @@ const LYING =
 
 function KeyCard() {
   return (
-    <div className={`${LYING} relative h-28 w-44 rounded-lg bg-brand-600 p-4 text-white shadow-lift`}>
+    <div
+      className={`${LYING} relative h-28 w-44 rounded-lg bg-brand-600 p-4 text-white shadow-lift`}
+    >
       <div className="absolute inset-x-0 top-9 h-5 bg-brand-900" />
-      <p className="absolute bottom-3 left-4 font-display text-2xl font-bold">101</p>
+      <p className="absolute bottom-3 left-4 font-display text-2xl font-bold">
+        101
+      </p>
       <p className="absolute bottom-4 right-4 text-xs">Check in 14:00</p>
     </div>
   );
@@ -17,8 +21,12 @@ function KeyCard() {
 
 function DayPlan() {
   return (
-    <div className={`${LYING} relative h-36 w-28 rounded-md bg-surface p-3 text-ink shadow-lift`}>
-      <p className="border-b-4 border-signal pb-1 font-display text-sm font-bold">Day 2</p>
+    <div
+      className={`${LYING} relative h-36 w-28 rounded-md bg-surface p-3 text-ink shadow-lift`}
+    >
+      <p className="border-b-4 border-signal pb-1 font-display text-sm font-bold">
+        Day 2
+      </p>
       <ul className="mt-2 space-y-1.5 text-xs">
         <li>10:00 Museum</li>
         <li>12:30 Souk</li>
@@ -30,7 +38,9 @@ function DayPlan() {
 
 function Postcard() {
   return (
-    <div className={`${LYING} relative flex h-28 w-44 gap-3 rounded-md bg-surface p-3 shadow-lift`}>
+    <div
+      className={`${LYING} relative flex h-28 w-44 gap-3 rounded-md bg-surface p-3 shadow-lift`}
+    >
       <div className="flex-1 space-y-2.5 border-r border-border pr-3 pt-3">
         <div className="h-0.5 bg-brand-300" />
         <div className="h-0.5 w-10/12 bg-brand-300" />
@@ -46,7 +56,12 @@ function Postcard() {
   );
 }
 
-const OBJECTS: { href: string; title: string; text: string; object: ReactNode }[] = [
+const OBJECTS: {
+  href: string;
+  title: string;
+  text: string;
+  object: ReactNode;
+}[] = [
   {
     href: '/hotels',
     title: 'Book a room',

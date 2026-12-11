@@ -17,7 +17,8 @@ export function AirlineTabs() {
   const current = TABS.map((tab) => tab.href)
     .filter(
       (href) =>
-        pathname === href || (href !== '/airline' && pathname.startsWith(`${href}/`)),
+        pathname === href ||
+        (href !== '/airline' && pathname.startsWith(`${href}/`)),
     )
     .sort((a, b) => b.length - a.length)[0];
   return (

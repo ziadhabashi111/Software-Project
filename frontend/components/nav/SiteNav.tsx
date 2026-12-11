@@ -93,7 +93,9 @@ export function SiteNav() {
 
   const roleLinks = user ? ROLE_LINKS[user.role] : [];
   const barLinks =
-    user && user.role !== 'user' ? [...PUBLIC_LINKS, ...roleLinks] : PUBLIC_LINKS;
+    user && user.role !== 'user'
+      ? [...PUBLIC_LINKS, ...roleLinks]
+      : PUBLIC_LINKS;
   const accountLinks = [
     ...(user?.role === 'user' ? roleLinks : []),
     { href: '/account', label: 'My account' },
@@ -115,7 +117,10 @@ export function SiteNav() {
       (open === 'menu' ? menuButton : accountButton).current?.focus();
     };
     const onPointer = (event: PointerEvent) => {
-      if (event.target instanceof Node && !header.current?.contains(event.target)) {
+      if (
+        event.target instanceof Node &&
+        !header.current?.contains(event.target)
+      ) {
         setOpen(null);
       }
     };
@@ -212,7 +217,9 @@ export function SiteNav() {
                     className="absolute right-0 top-full mt-2 w-60 origin-top animate-tip-in rounded-lg border border-border bg-surface p-2 text-sm shadow-float"
                   >
                     <ul>{accountLinks.map(stacked)}</ul>
-                    <div className="mt-2 border-t border-border pt-2">{logoutButton}</div>
+                    <div className="mt-2 border-t border-border pt-2">
+                      {logoutButton}
+                    </div>
                   </div>
                 )}
               </div>
@@ -225,7 +232,10 @@ export function SiteNav() {
                   Log in
                 </Link>
               </span>
-              <Link href="/register" className={buttonClassName('primary', 'whitespace-nowrap')}>
+              <Link
+                href="/register"
+                className={buttonClassName('primary', 'whitespace-nowrap')}
+              >
                 Sign up
               </Link>
             </>

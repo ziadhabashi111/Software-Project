@@ -31,7 +31,7 @@ export default async function MyItinerariesPage({
   const loaded = await loadForPage(() => listMyItineraries(page));
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-6">
+    <main className="mx-auto max-w-3xl">
       <div className="mb-4 flex items-center justify-between">
         <h1 className="text-2xl font-semibold text-ink">My itineraries</h1>
         <NewItineraryDialog />

@@ -68,7 +68,8 @@ export function HotelCard({
           <div className="mt-auto flex flex-wrap items-end justify-between gap-2 border-t border-border pt-3">
             {hotel.freeRooms !== undefined && (
               <p className="text-sm text-ink">
-                {hotel.freeRooms} {hotel.freeRooms === 1 ? 'room' : 'rooms'} free
+                {hotel.freeRooms} {hotel.freeRooms === 1 ? 'room' : 'rooms'}{' '}
+                free
               </p>
             )}
             <p className="text-sm text-ink-muted">

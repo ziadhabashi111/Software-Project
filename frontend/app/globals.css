@@ -142,6 +142,15 @@
     cursor: pointer;
   }
 
+  /* Small text buttons still need to be easy to hit with a thumb. */
+  @media (pointer: coarse) {
+    button,
+    input[type='file'] {
+      min-width: 2rem;
+      min-height: 2.25rem;
+    }
+  }
+
   /* A visible focus ring everywhere, for keyboard users (accessibility). */
   :focus-visible {
     outline: 2px solid var(--color-brand-600);

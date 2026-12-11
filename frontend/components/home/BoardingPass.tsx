@@ -89,8 +89,14 @@ export function BoardingPass({ children }: { children: ReactNode }) {
       const box = currentTarget.getBoundingClientRect();
       const x = (clientX - box.left) / box.width - 0.5;
       const y = (clientY - box.top) / box.height - 0.5;
-      ticket.current?.style.setProperty('--ry', `${(x * 2 * MAX_TILT).toFixed(2)}deg`);
-      ticket.current?.style.setProperty('--rx', `${(-y * 2 * MAX_TILT).toFixed(2)}deg`);
+      ticket.current?.style.setProperty(
+        '--ry',
+        `${(x * 2 * MAX_TILT).toFixed(2)}deg`,
+      );
+      ticket.current?.style.setProperty(
+        '--rx',
+        `${(-y * 2 * MAX_TILT).toFixed(2)}deg`,
+      );
     });
   }
 
@@ -105,7 +111,8 @@ export function BoardingPass({ children }: { children: ReactNode }) {
     const missing: Partial<typeof trip> = {};
     if (!trip.from) missing.from = 'Choose the airport you fly from.';
     if (!trip.to) missing.to = 'Choose the airport you fly to.';
-    else if (trip.from === trip.to) missing.to = 'Choose two different airports.';
+    else if (trip.from === trip.to)
+      missing.to = 'Choose two different airports.';
     if (!trip.date) missing.date = 'Choose a departure date.';
     if (trip.returnDate && trip.date && trip.returnDate < trip.date) {
       missing.returnDate = 'Choose a date after you leave.';
@@ -148,7 +155,11 @@ export function BoardingPass({ children }: { children: ReactNode }) {
         onChange={(event) => set({ [name]: event.target.value })}
       >
         <option value="">
-          {airports ? 'Choose an airport' : failed ? 'Not available' : 'Loading airports…'}
+          {airports
+            ? 'Choose an airport'
+            : failed
+              ? 'Not available'
+              : 'Loading airports…'}
         </option>
         {airports?.map((airport) => (
           <option key={airport.iataCode} value={airport.iataCode}>
@@ -189,7 +200,10 @@ export function BoardingPass({ children }: { children: ReactNode }) {
               <div
                 key={depth}
                 aria-hidden="true"
-                className={cn('absolute inset-0 hidden grid-cols-3 lg:grid', depth)}
+                className={cn(
+                  'absolute inset-0 hidden grid-cols-3 lg:grid',
+                  depth,
+                )}
               >
                 <div className="cut-r col-span-2 rounded-lg bg-brand-300" />
                 <div className="cut-l rounded-lg bg-signal-deep" />
@@ -212,7 +226,9 @@ export function BoardingPass({ children }: { children: ReactNode }) {
                     <div className="absolute inset-y-0 left-0 right-6">
                       <div
                         className="h-full w-full transition-transform duration-700 ease-out"
-                        style={{ transform: `translateX(${Math.round((done / 3) * 100)}%)` }}
+                        style={{
+                          transform: `translateX(${Math.round((done / 3) * 100)}%)`,
+                        }}
                       >
                         <PlaneIcon className="size-6 rotate-90 bg-surface text-brand-600" />
                       </div>
@@ -240,9 +256,16 @@ export function BoardingPass({ children }: { children: ReactNode }) {
                   {airportField('to', 'To')}
                 </div>
                 {failed && (
-                  <p role="alert" className="relative translate-z-2 text-sm text-danger">
+                  <p
+                    role="alert"
+                    className="relative translate-z-2 text-sm text-danger"
+                  >
                     The airport list did not load.{' '}
-                    <button type="button" onClick={load} className="font-semibold underline">
+                    <button
+                      type="button"
+                      onClick={load}
+                      className="font-semibold underline"
+                    >
                       Try again
                     </button>
                   </p>
@@ -261,7 +284,11 @@ export function BoardingPass({ children }: { children: ReactNode }) {
                 />
                 <div className="relative translate-z-4">
                   <div className="grid grid-cols-2 gap-x-4">
-                    <FormField label="Depart" htmlFor="pass-date" error={problems.date}>
+                    <FormField
+                      label="Depart"
+                      htmlFor="pass-date"
+                      error={problems.date}
+                    >
                       <input
                         {...field('date')}
                         type="date"
@@ -278,7 +305,9 @@ export function BoardingPass({ children }: { children: ReactNode }) {
                         {...field('returnDate')}
                         type="date"
                         min={trip.date || minDate}
-                        onChange={(event) => set({ returnDate: event.target.value })}
+                        onChange={(event) =>
+                          set({ returnDate: event.target.value })
+                        }
                       />
                     </FormField>
                   </div>
@@ -294,7 +323,11 @@ export function BoardingPass({ children }: { children: ReactNode }) {
                       ))}
                     </select>
                   </FormField>
-                  <Button type="submit" busy={pending} className="w-full text-base">
+                  <Button
+                    type="submit"
+                    busy={pending}
+                    className="w-full text-base"
+                  >
                     Search flights
                   </Button>
                 </div>

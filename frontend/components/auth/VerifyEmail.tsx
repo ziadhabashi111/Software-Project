@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Button } from '@/components/ui/Button';
+import { buttonClassName } from '@/components/ui/button-styles';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { Loading } from '@/components/ui/Loading';
 import { useToast } from '@/components/ui/Toast';
@@ -95,12 +95,8 @@ export function VerifyEmail({ token }: { token?: string }) {
           You can now book flights and hotels.
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
-          <Link href="/flights">
-            <Button>Search flights</Button>
-          </Link>
-          <Link href="/hotels">
-            <Button variant="secondary">Search hotels</Button>
-          </Link>
+          <Link href="/flights" className={buttonClassName()}>Search flights</Link>
+          <Link href="/hotels" className={buttonClassName('secondary')}>Search hotels</Link>
         </div>
       </div>
     );

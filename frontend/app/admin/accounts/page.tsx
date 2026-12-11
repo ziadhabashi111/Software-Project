@@ -4,7 +4,7 @@ import {
   AccountsTable,
   type AccountRow,
 } from '@/components/admin/AccountsTable';
-import { Button } from '@/components/ui/Button';
+import { buttonClassName } from '@/components/ui/button-styles';
 import { Pagination } from '@/components/ui/DataTable';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { SessionRefresh } from '@/components/ui/SessionRefresh';
@@ -97,12 +97,8 @@ export default async function AdminAccountsPage({
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold text-ink">Accounts</h1>
         <div className="flex flex-wrap gap-2">
-          <Link href="/admin/providers/new">
-            <Button variant="secondary">Create airline or hotel</Button>
-          </Link>
-          <Link href="/admin/accounts/new">
-            <Button>Create moderator</Button>
-          </Link>
+          <Link href="/admin/providers/new" className={buttonClassName('secondary')}>Create airline or hotel</Link>
+          <Link href="/admin/accounts/new" className={buttonClassName()}>Create moderator</Link>
         </div>
       </div>
       <AccountFilters filters={{ search, role, status }} />

@@ -20,7 +20,7 @@ export default async function EditItineraryPage({
   const loaded = await loadForPage(() => getItinerary(id));
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-6">
+    <main className="mx-auto max-w-3xl">
       {loaded.ok ? (
         <ItineraryEditor initial={loaded.data} />
       ) : (
