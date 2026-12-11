@@ -1143,3 +1143,24 @@ No notifications can be created from the frontend, so marking a real notificatio
 not been tested with real data.
 ================================================
 ================================================
+================================================
+Date: 2026-12-11
+Student: Habashi
+Tool: Claude
+Related Requirement: ITN-01, ITN-03, ITN-05, ITN-07, ITN-08, ITN-09, ITN-10, ITN-12, ITN-20 (itinerary editor, Milestone 2)
+Prompt:
+Build the itinerary editor frontend: a My itineraries list with create and delete, and an editor
+for one itinerary covering the title/countries/start-date, days (add, city, notes, reorder, delete),
+city groups with budget subtotals, activities (add/edit/delete with cost and image upload/delete),
+and a public/private visibility toggle. Mount the budget panel and flight search, and placeholder
+the hotel-suggestions component until it lands. Read the backend itinerary controllers/DTOs first.
+
+How the output was used:
+Claude read the backend itinerary and activity controllers, the view types and DTOs, and the
+reference-data endpoints, then built lib/types/itineraries.ts, lib/api/itineraries.ts and
+itineraries.server.ts, the components under components/itineraries/ and the pages under
+app/itineraries/mine/. It followed the shell rules (lib/api wrappers only, design tokens,
+dynamic SSR, no new packages) and the shared component contracts from the architecture doc.
+Verified with lint, tsc, check-rules and a production build; a manual walkthrough is still to do
+once a backend with the reference dataset is running.
+================================================
