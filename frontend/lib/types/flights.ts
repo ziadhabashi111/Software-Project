@@ -101,3 +101,45 @@ export interface FlightSearchParams {
   order: SortOrder;
   page: number;
 }
+
+/** An airline as GET /airlines/:id returns it (FLT-01, FLT-08, FLT-09). */
+export interface AirlineView {
+  id: string;
+  name: string;
+  code: string;
+  logoUrl: string | null;
+  isActive: boolean;
+  baggagePolicy: BaggagePolicy | null;
+  cancellationPolicy: CancellationTier[];
+}
+
+/** POST /flights (FLT-03). Times are the LOCAL wall time at each airport; the API stores UTC. */
+export interface CreateFlightInput {
+  flightNumber: string;
+  departureAirport: string;
+  arrivalAirport: string;
+  departureTime: string;
+  arrivalTime: string;
+}
+
+/** PATCH /flights/:id (FLT-05). A changed airport needs its matching local time. */
+export type UpdateFlightInput = Partial<Omit<CreateFlightInput, 'flightNumber'>>;
+
+/** POST /flights/:id/cabins (FLT-04). */
+export interface CabinInput {
+  cabinClass: CabinClass;
+  seats: number;
+  price: number;
+  freeBags: number;
+  maxBagWeightKg: number;
+}
+
+/** PATCH /flights/:id/cabins/:cabinId (FLT-04, FLT-05). */
+export type UpdateCabinInput = Partial<Omit<CabinInput, 'cabinClass'>>;
+
+/** POST /flights/:id/cancel (FLT-06). */
+export interface CancelFlightResult {
+  flight: FlightView;
+  cancelledBookings: number;
+  notifiedPassengers: number;
+}
