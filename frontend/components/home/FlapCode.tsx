@@ -11,12 +11,12 @@ export function FlapCode({ code }: { code: string }) {
     <span
       aria-hidden="true"
       translate="no"
-      className="inline-flex gap-1 perspective-near"
+      className="flex w-2/5 gap-1 perspective-near sm:w-auto"
     >
       {letters.map((letter, index) => (
         <span
           key={`${index}${letter}`}
-          className="relative flex h-14 w-10 animate-flap items-center justify-center rounded-md bg-brand-900 font-display text-4xl font-bold text-white sm:h-20 sm:w-14 sm:text-5xl lg:h-24 lg:w-16 lg:text-6xl"
+          className="relative flex h-14 flex-1 animate-flap items-center justify-center rounded-md bg-brand-900 font-display text-3xl font-bold text-white sm:h-20 sm:w-14 sm:flex-none sm:text-5xl lg:h-24 lg:w-16 lg:text-6xl"
           style={{ animationDelay: `${index * 70}ms` }}
         >
           {letter}
