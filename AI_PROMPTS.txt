@@ -1446,3 +1446,4 @@ check-rules and build pass. Checked against a local backend with an in-memory da
 moderator sees their hotel's reviews (not the hidden one), pages 1 and 2, the empty page; reply,
 edit, empty reply (400 text), another hotel's review (403), hidden review (404), remove, remove
 again (404); a guest goes to login with next=, a user is turned away. I reviewed the diff.
+
