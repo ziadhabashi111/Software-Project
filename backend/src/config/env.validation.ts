@@ -1,4 +1,5 @@
 import { DURATION_PATTERN } from '../common/utils/duration';
+import { TRUST_PROXY_PATTERN } from './trust-proxy';
 
 const REQUIRED = ['MONGODB_URI', 'JWT_SECRET'] as const;
 
@@ -49,6 +50,17 @@ export function validateEnv(
   ) {
     problems.push(
       'FRONTEND_URL must be an http(s) URL such as http://localhost:3001',
+    );
+  }
+
+  const proxies = config.TRUST_PROXY;
+  if (
+    proxies !== undefined &&
+    proxies !== '' &&
+    (typeof proxies !== 'string' || !TRUST_PROXY_PATTERN.test(proxies))
+  ) {
+    problems.push(
+      'TRUST_PROXY must be true, false or the number of proxies (0 to 9)',
     );
   }
 

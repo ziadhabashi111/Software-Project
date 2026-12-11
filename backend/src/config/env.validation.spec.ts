@@ -77,6 +77,15 @@ describe('validateEnv', () => {
     ).toThrow(/FRONTEND_URL/);
   });
 
+  it('accepts TRUST_PROXY as true, false or a number of proxies only', () => {
+    for (const TRUST_PROXY of ['', 'true', 'false', '2']) {
+      expect(() => validateEnv({ ...ok, TRUST_PROXY })).not.toThrow();
+    }
+    expect(() => validateEnv({ ...ok, TRUST_PROXY: 'yes' })).toThrow(
+      /TRUST_PROXY/,
+    );
+  });
+
   it('rejects malformed token lifetimes', () => {
     expect(() => validateEnv({ ...ok, JWT_EXPIRES_IN: 'soon' })).toThrow(
       /JWT_EXPIRES_IN/,

@@ -39,6 +39,10 @@ describe('HTTP hardening (ACC-05, ACC-19, real HTTP)', () => {
       .set('Origin', 'https://evil.example')
       .expect(403);
     expect((res.body as { code?: string }).code).toBe('ORIGIN_NOT_ALLOWED');
+    // The other site is never named as allowed to read the answer.
+    expect(res.headers['access-control-allow-origin']).not.toBe(
+      'https://evil.example',
+    );
     await request(ctx.server)
       .post('/api/auth/logout')
       .set('Origin', 'http://localhost:3001')
@@ -47,9 +51,28 @@ describe('HTTP hardening (ACC-05, ACC-19, real HTTP)', () => {
 
   it('allows 10 logins per minute from one address, then answers 429', async () => {
     for (let i = 0; i < 10; i += 1) await login().expect(401);
-    const limited = await login().expect(429);
+    const limited = await login()
+      .set('Origin', 'http://localhost:3001')
+      .expect(429);
     expect((limited.body as { code?: string }).code).toBe('RATE_LIMITED');
     expect(limited.headers['retry-after']).toBeDefined();
+    // Without these the browser hides the answer from the login page, which
+    // then reports an unreachable server instead of "too many requests".
+    expect(limited.headers['access-control-allow-origin']).toBe(
+      'http://localhost:3001',
+    );
+    expect(limited.headers['access-control-allow-credentials']).toBe('true');
+  });
+
+  // Every page a guest opens asks once for a session. Those calls carry no
+  // cookie and cost nothing, so they must not use up the budget that people
+  // with a session share when they sit behind one address.
+  it('does not count refresh calls without a session cookie', async () => {
+    const refresh = () => request(ctx.server).post('/api/auth/refresh');
+    for (let i = 0; i < 35; i += 1) await refresh().expect(401);
+    const withCookie = () => refresh().set('Cookie', 'refresh_token=not-real');
+    for (let i = 0; i < 30; i += 1) await withCookie().expect(401);
+    await withCookie().expect(429);
   });
 
   // The reset endpoints send email and take guessable-looking tokens, so one
