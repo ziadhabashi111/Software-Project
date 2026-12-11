@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { FavouriteButton } from '@/components/favourites/FavouriteButton';
 import { HotelReviewsList } from '@/components/hotel-bookings/HotelReviewsList';
 import { fieldMessages } from '@/components/hotels/field-errors';
 import { FreeRooms } from '@/components/hotels/FreeRooms';
@@ -110,6 +111,7 @@ export default async function HotelPage({ params, searchParams }: Props) {
   return (
     <main className="space-y-8">
       <HotelProfileView hotel={hotel} />
+      {hotel.isActive && <FavouriteButton type="hotel" id={id} />}
       <FreeRooms
         hotelId={id}
         checkIn={checkIn}

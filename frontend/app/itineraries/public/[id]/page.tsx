@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { pageTitleClassName, sectionTitleClassName } from '@/components/blog/errors';
+import { FavouriteButton } from '@/components/favourites/FavouriteButton';
 import { CloneButton } from '@/components/itineraries/CloneButton';
 import {
   ItineraryBudget,
@@ -67,6 +68,7 @@ export default async function PublicItineraryPage({
       </p>
       <div className="mt-4 flex flex-wrap items-center gap-4">
         <CloneButton itineraryId={it.id} />
+        <FavouriteButton type="itinerary" id={it.id} />
         <ReportButton type="itinerary" id={it.id} />
       </div>
 

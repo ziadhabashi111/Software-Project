@@ -34,10 +34,13 @@ export function FlightCard({
   flight,
   action,
   highlightCabin,
+  hideDetailsLink = false,
 }: {
   flight: FlightView;
   action?: (cabin: FlightCabin) => ReactNode;
   highlightCabin?: string;
+  /** On the flight's own page the link would point to itself. */
+  hideDetailsLink?: boolean;
 }) {
   return (
     <article className="rounded-lg border border-border bg-surface p-4">
@@ -53,12 +56,14 @@ export function FlightCard({
               {flight.status}
             </Badge>
           )}
-          <Link
-            href={`/flights/${flight.id}`}
-            className="text-brand-700 hover:underline"
-          >
-            Details
-          </Link>
+          {!hideDetailsLink && (
+            <Link
+              href={`/flights/${flight.id}`}
+              className="text-brand-700 hover:underline"
+            >
+              Details
+            </Link>
+          )}
         </span>
       </header>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -78,7 +83,8 @@ export function FlightCard({
             <span>
               <span className="font-medium text-ink">{cabin.cabinClass}</span>
               <span className="ml-2 text-sm text-ink-muted">
-                {cabin.seatsRemaining} seats left · {cabin.freeBags} free{' '}
+                {cabin.seatsRemaining} {cabin.seatsRemaining === 1 ? 'seat' : 'seats'} left ·{' '}
+                {cabin.freeBags} free{' '}
                 {cabin.freeBags === 1 ? 'bag' : 'bags'} up to{' '}
                 {cabin.maxBagWeightKg} kg
               </span>

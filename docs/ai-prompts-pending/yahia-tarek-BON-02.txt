@@ -1,0 +1,21 @@
+================================================
+Date: 2026-12-11
+Student: Yahia Tarek
+Tool: Claude Code
+Related Requirement: BON-02, GEN-03, GEN-04, GEN-05, GEN-10, GEN-14 (favourites backend and UI, P3 bonus)
+Prompt:
+Branch feature/BON-02-favourites. Backend: a new favourites module (schema with user, type hotel or itinerary and targetId, unique on the three), POST /api/favourites { type, id }, DELETE /api/favourites/:type/:id, GET /api/favourites?type=&page= (10 per page, owner only), role user only; hidden or deactivated hotels and private or hidden itineraries drop off the list; class-validator DTOs, Swagger with BON-02, Jest tests for ownership, duplicates and items dropping off; register the module with a minimal change to app.module.ts. Frontend: app/favourites (dynamic SSR list with loading, error and empty states), a FavouriteButton client component for Noureldin's and Ahmed's pages to mount, and simple cards until their cards merge. Touch only my folders.
+
+How the output was used:
+Read how hotels and public itineraries decide visibility (hotel isActive, which an admin's provider deactivation sets; itinerary public, not hidden, owner not deactivated) and reused the same rules. Added backend/src/favourites (schema, DTOs, service, controller, module) plus GET /api/favourites/:type/:id so the button knows its first state; the list joins the targets and filters visibility inside the query, so paging and totals count only visible items; duplicates are refused by the unique index (409 ALREADY_FAVOURITE), also under parallel requests. Two lines in app.module.ts register it. Tests: a unit spec (scoping to the caller, 404 for invisible targets, duplicate key to 409, visibility filtered before paging) and an e2e spec on an in-memory database (guest 401, other roles 403, validation, save once, five parallel saves store one, private/hidden/inactive refused, other users cannot read or delete, a deactivated hotel and a private, hidden or deactivated-owner itinerary drop off and come back, paging and the type filter). Frontend: lib types and calls, app/favourites with filter, pagination and the three states, FavouriteButton, simple cards and a remove action with a confirm dialog. Verified: backend lint, all unit tests and the favourites, wiring and Swagger e2e suites pass; frontend prettier, lint, tsc, rule gate and build pass, /favourites builds as dynamic. Walked it in Chrome against a local in-memory backend (test file deleted afterwards): guest redirect and login link, list and pages, a hotel deactivated behind the page dropping off, remove with confirm, the button saving and unsaving and keeping its state after reload, a private itinerary refused, the type filter, a page past the end, an admin turned away and seeing no button, and 375 px. I reviewed the full diff.
+================================================
+Date: 2026-12-11
+Student: Yahia Tarek
+Tool: Claude Code
+Related Requirement: BON-02, HTL-11, HTL-24, ITN-21 (favourites: shared cards and the button on the hotel and public itinerary pages)
+Prompt:
+Do Noureldin's and Ahmed's part of the favourites work too, with zero merge conflicts: mount the favourite button on the hotel details and public itinerary pages, and use their HotelCard and PublicItineraryCard on the favourites page.
+
+How the output was used:
+Checked every remote branch first: none touches the two pages or the two cards. The favourites view now returns the same fields the cards take (hotel address, amenities, photo and the average rating from the exported HotelRatings, one query per page; itinerary updatedAt), so the page renders the shared cards with a remove button under each. Added one import and one line to each of the two pages (the hotel button only while the hotel is active), without reformatting their files. Tests: a new unit test for the one ratings call per page; the unit, e2e and Swagger suites pass; frontend lint, tsc, rule gate and build pass, and the public itinerary page stays ISR. Walked it in Chrome against a local in-memory backend (test file deleted afterwards): saved from both pages, the favourites page shows both cards with the real rating, 375 px with no horizontal scroll. Dry-run merges against develop and every other remote branch are clean. I reviewed the full diff.
+================================================
