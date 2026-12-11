@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/Button';
 import { FormField, fieldInputClassName } from '@/components/ui/FormField';
 import { useToast } from '@/components/ui/Toast';
@@ -32,14 +32,21 @@ const typeOf = (role: ModeratorRole): ProviderType =>
  * change it at first login. There is no list of providers in the API, so the
  * admin pastes the provider's id and the form shows its name before saving.
  */
-export function CreateModeratorForm() {
+export function CreateModeratorForm({
+  initialRole = 'hotel_moderator',
+  initialProviderId = '',
+}: {
+  /** From `/admin/providers/new`, which links here after creating a provider. */
+  initialRole?: ModeratorRole;
+  initialProviderId?: string;
+} = {}) {
   const router = useRouter();
   const toast = useToast();
   const [form, setForm] = useState({
     name: '',
     email: '',
-    role: 'hotel_moderator' as ModeratorRole,
-    providerId: '',
+    role: initialRole,
+    providerId: initialProviderId,
     temporaryPassword: '',
   });
   const [lookup, setLookup] = useState<Lookup>({ status: 'idle' });
@@ -73,6 +80,12 @@ export function CreateModeratorForm() {
       setLookup({ status: 'missing' });
     }
   }
+
+  // A provider id passed in the link is looked up once, so its name shows.
+  useEffect(() => {
+    if (initialProviderId) void check(initialRole, initialProviderId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only on first render
+  }, []);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
