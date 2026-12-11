@@ -96,9 +96,14 @@ export default async function AdminAccountsPage({
     <main>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold text-ink">Accounts</h1>
-        <Link href="/admin/accounts/new">
-          <Button>Create moderator</Button>
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/admin/providers/new">
+            <Button variant="secondary">Create airline or hotel</Button>
+          </Link>
+          <Link href="/admin/accounts/new">
+            <Button>Create moderator</Button>
+          </Link>
+        </div>
       </div>
       <AccountFilters filters={{ search, role, status }} />
       {loaded.ok ? (

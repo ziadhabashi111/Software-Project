@@ -19,8 +19,9 @@ export async function revalidatePublic(
       revalidatePath(`/blog/${id}`);
       break;
     case 'itinerary':
-      revalidatePath('/itineraries');
-      revalidatePath(`/itineraries/${id}`);
+      // The public search and detail pages (ITN-21) are the ISR ones.
+      revalidatePath('/itineraries/public');
+      revalidatePath(`/itineraries/public/${id}`);
       break;
     case 'author':
       revalidatePath(`/blog/authors/${id}`);
