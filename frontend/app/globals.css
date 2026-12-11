@@ -8,60 +8,247 @@
  * brand colour on purpose, so a "danger" button never shifts with the brand.
  */
 @theme {
-  /* Brand */
-  --color-brand-50: #eff6ff;
-  --color-brand-100: #dbeafe;
-  --color-brand-200: #bfdbfe;
-  --color-brand-300: #93c5fd;
-  --color-brand-400: #60a5fa;
-  --color-brand-500: #3b82f6;
-  --color-brand-600: #2563eb;
-  --color-brand-700: #1d4ed8;
-  --color-brand-800: #1e40af;
-  --color-brand-900: #1e3a8a;
+  /* Brand: petrol, the colour of the sky just after sunset at altitude */
+  --color-brand-50: #e8f4f5;
+  --color-brand-100: #cde6e9;
+  --color-brand-200: #a3d0d5;
+  --color-brand-300: #6db2ba;
+  --color-brand-400: #3a909b;
+  --color-brand-500: #1b7682;
+  --color-brand-600: #0f626e;
+  --color-brand-700: #0b505b;
+  --color-brand-800: #0a3d47;
+  --color-brand-900: #072c35;
+  --color-brand-950: #041e25;
+
+  /* Signal: airport wayfinding yellow. Always with ink text, used sparingly:
+     the ticket stub, the main search action, the current page. */
+  --color-signal: #ffc629;
+  --color-signal-deep: #d99a00;
 
   /* Neutrals (surfaces, borders, text) */
   --color-surface: #ffffff;
-  --color-surface-muted: #f8fafc;
-  --color-border: #e2e8f0;
-  --color-ink: #0f172a;
-  --color-ink-muted: #64748b;
+  --color-surface-muted: #eef3f4;
+  --color-border: #cfdbdd;
+  --color-field: #7d9398;
+  --color-ink: #0c2329;
+  --color-ink-muted: #4c646a;
 
   /* Status */
-  --color-success: #15803d;
-  --color-success-bg: #dcfce7;
-  --color-warning: #b45309;
-  --color-warning-bg: #fef3c7;
-  --color-danger: #b91c1c;
-  --color-danger-bg: #fee2e2;
-  --color-info: #1d4ed8;
-  --color-info-bg: #dbeafe;
+  --color-success: #176b3a;
+  --color-success-bg: #dcf3e4;
+  --color-warning: #8f4a00;
+  --color-warning-bg: #fdf0cf;
+  --color-danger: #b3261e;
+  --color-danger-bg: #fce4e1;
+  --color-info: #17548f;
+  --color-info-bg: #dfecf8;
 
-  /* Type and radius */
+  /* Type. B612 was drawn for cockpit displays; Figtree carries the text. */
   --font-sans:
-    system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    var(--font-figtree), system-ui, -apple-system, 'Segoe UI', Roboto, Arial,
+    sans-serif;
+  --font-display: var(--font-b612), var(--font-figtree), system-ui, sans-serif;
+  --text-2xl: 1.625rem;
+  --text-2xl--line-height: 1.2;
+
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
+
+  /* Depth. `key` is the edge of a button you can press; `lift` is a ticket or
+     photo card raised off the page; `float` is a menu or dialog above it. */
+  --shadow-key: inset 0 -2px 0 rgb(4 30 37 / 0.35);
+  --shadow-key-light: inset 0 -2px 0 rgb(4 30 37 / 0.1);
+  --shadow-lift: 0 1px 0 rgb(4 30 37 / 0.08), 0 14px 24px -16px rgb(4 30 37 / 0.45);
+  --shadow-float: 0 24px 48px -16px rgb(4 30 37 / 0.5);
+
+  --drop-shadow-ticket: 0 10px 12px rgb(4 30 37 / 0.14);
+
+  --animate-flap: flap 0.42s cubic-bezier(0.3, 0.7, 0.3, 1) both;
+  --animate-tip-in: tip-in 0.24s ease-out both;
+  --animate-toast-in: toast-in 0.22s ease-out both;
+  --animate-land: land 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+  @keyframes flap {
+    from {
+      transform: rotateX(-92deg);
+    }
+  }
+  @keyframes tip-in {
+    from {
+      opacity: 0;
+      transform: perspective(900px) rotateX(-10deg) translateY(12px);
+    }
+  }
+  @keyframes land {
+    from {
+      opacity: 0;
+      transform: perspective(75rem) translateY(-3rem) translateZ(-16rem)
+        rotateX(38deg) rotateZ(-4deg);
+    }
+  }
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
 }
 
-html,
-body {
-  max-width: 100vw;
+@layer base {
+  html {
+    max-width: 100vw;
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    max-width: 100vw;
+    margin: 0;
+    /* `clip`, not `hidden`: the sticky header keeps working. */
+    overflow-x: clip;
+    color: var(--color-ink);
+    background: var(--color-surface-muted);
+    font-family: var(--font-sans);
+    accent-color: var(--color-brand-600);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  /* B612 ships in 400 and 700, so the 600 used across the pages renders as 700. */
+  h1 {
+    letter-spacing: -0.015em;
+  }
+
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  summary,
+  label {
+    touch-action: manipulation;
+  }
+
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  /* A visible focus ring everywhere, for keyboard users (accessibility). */
+  :focus-visible {
+    outline: 2px solid var(--color-brand-600);
+    outline-offset: 2px;
+  }
+
+  /* On petrol, the petrol ring would disappear. */
+  .on-dark :focus-visible {
+    outline-color: var(--color-signal);
+  }
 }
 
-body {
-  margin: 0;
-  color: var(--color-ink);
-  background: var(--color-surface-muted);
-  font-family: var(--font-sans);
+/* A band that reaches both window edges from inside the centred page column. */
+@utility bleed {
+  margin-inline: calc(50% - 50vw);
 }
 
-* {
-  box-sizing: border-box;
+/* As tall as the window under the 4rem header, for a menu that can scroll. */
+@utility below-bar {
+  max-height: calc(100dvh - 4rem);
 }
 
-/* A visible focus ring everywhere, for keyboard users (accessibility). */
-:focus-visible {
-  outline: 2px solid var(--color-brand-600);
-  outline-offset: 2px;
+/*
+ * A paper ticket is two pieces that meet at a tear line. Each piece has half
+ * circles cut from the two corners on that line: `cut-r` + `cut-l` for a ticket
+ * read across, `cut-b` + `cut-t` for one read down. A mask hides borders and
+ * shadows, so put `drop-shadow-ticket` on the parent.
+ */
+@utility cut-r {
+  mask:
+    radial-gradient(circle 0.7rem at 100% 0, transparent 97%, black) top / 100% 51% no-repeat,
+    radial-gradient(circle 0.7rem at 100% 100%, transparent 97%, black) bottom / 100% 51% no-repeat;
+}
+@utility cut-l {
+  mask:
+    radial-gradient(circle 0.7rem at 0 0, transparent 97%, black) top / 100% 51% no-repeat,
+    radial-gradient(circle 0.7rem at 0 100%, transparent 97%, black) bottom / 100% 51% no-repeat;
+}
+@utility cut-b {
+  mask:
+    radial-gradient(circle 0.7rem at 0 100%, transparent 97%, black) left / 51% 100% no-repeat,
+    radial-gradient(circle 0.7rem at 100% 100%, transparent 97%, black) right / 51% 100% no-repeat;
+}
+@utility cut-t {
+  mask:
+    radial-gradient(circle 0.7rem at 0 0, transparent 97%, black) left / 51% 100% no-repeat,
+    radial-gradient(circle 0.7rem at 100% 0, transparent 97%, black) right / 51% 100% no-repeat;
+}
+
+/*
+ * The home page ticket. `--rx` and `--ry` follow the pointer (BoardingPass.tsx).
+ * It lies flat while someone fills it in, and on touch screens.
+ */
+@utility tilt {
+  --rest-x: 0deg;
+  --rest-y: 0deg;
+  transform: perspective(75rem) rotateX(var(--rx, var(--rest-x)))
+    rotateY(var(--ry, var(--rest-y)));
+  transform-style: preserve-3d;
+  transition: transform 0.3s ease-out;
+
+  @media (hover: hover) and (pointer: fine) and (min-width: 64rem) {
+    --rest-x: 9deg;
+    --rest-y: -7deg;
+  }
+  &:focus-within {
+    transform: perspective(75rem);
+  }
+}
+
+/*
+ * The runway under the ticket on the home page: a flat plane tipped away from
+ * the viewer, with a dashed centre line and edge lights. Decoration only.
+ */
+@layer components {
+  .runway {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 64rem;
+    height: 120rem;
+    margin-left: -32rem;
+    transform-origin: 50% 100%;
+    transform: perspective(44rem) rotateX(72deg);
+    background:
+      repeating-linear-gradient(
+          to bottom,
+          var(--color-brand-200) 0 6rem,
+          transparent 6rem 12rem
+        )
+        center / 0.75rem 100% no-repeat,
+      radial-gradient(circle, var(--color-signal) 0 0.28rem, transparent 0.34rem)
+        left / 2rem 4.5rem repeat-y,
+      radial-gradient(circle, var(--color-signal) 0 0.28rem, transparent 0.34rem)
+        right / 2rem 4.5rem repeat-y,
+      var(--color-brand-800);
+    mask-image: linear-gradient(to top, black 35%, transparent 100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

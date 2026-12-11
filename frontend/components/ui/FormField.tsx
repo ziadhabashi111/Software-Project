@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 /** Shared input styling so every field looks the same. Apply to inputs/selects. */
 export const fieldInputClassName =
-  'w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-ink focus-visible:border-brand-600';
+  'min-h-11 w-full rounded-md border border-field bg-surface px-3 py-2 text-base text-ink focus-visible:border-brand-600 sm:min-h-10 sm:text-sm';
 
 /**
  * A labelled field with hint and error slots (shell, GEN-02). Wrap any input,
@@ -42,7 +42,7 @@ export function FormField({
         <p className="mt-1 text-xs text-ink-muted">{hint}</p>
       )}
       {error && (
-        <p id={`${htmlFor}-error`} role="alert" className="mt-1 text-xs text-danger">
+        <p id={`${htmlFor}-error`} role="alert" className="mt-1 text-sm text-danger">
           {error}
         </p>
       )}

@@ -50,7 +50,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={{ show }}>
       {children}
       <div
-        className="fixed bottom-4 right-4 z-50 flex flex-col gap-2"
+        className="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex flex-col items-end gap-2"
         role="region"
         aria-label="Notifications"
       >
@@ -59,7 +59,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             key={t.id}
             role="status"
             className={cn(
-              'rounded-md px-4 py-2 text-sm shadow-lg',
+              'max-w-md animate-toast-in rounded-md px-4 py-3 text-sm font-medium shadow-float',
               TONE_CLASS[t.tone],
             )}
           >

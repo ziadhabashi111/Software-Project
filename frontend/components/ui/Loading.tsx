@@ -6,6 +6,10 @@ export function Loading({ label = 'Loading…' }: { label?: string }) {
       aria-busy="true"
       className="flex items-center gap-2 p-6 text-sm text-ink-muted"
     >
+      <span
+        aria-hidden="true"
+        className="size-4 shrink-0 animate-spin rounded-full border-2 border-brand-200 border-t-brand-600"
+      />
       {label}
     </p>
   );

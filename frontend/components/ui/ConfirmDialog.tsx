@@ -30,14 +30,36 @@ export function ConfirmDialog({
 }) {
   const dialogRef = useRef<HTMLDivElement>(null);
 
+  // Focus moves into the dialog, and back to what opened it on close.
   useEffect(() => {
-    if (open) dialogRef.current?.focus();
+    if (!open) return;
+    const opener = document.activeElement;
+    dialogRef.current?.focus();
+    return () => {
+      if (opener instanceof HTMLElement) opener.focus();
+    };
   }, [open]);
 
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !busy) onCancel();
+      if (e.key !== 'Tab' || !dialogRef.current) return;
+      // Keep Tab inside the dialog while it is open.
+      const stops = dialogRef.current.querySelectorAll<HTMLElement>(
+        'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled)',
+      );
+      const first = stops[0];
+      const last = stops[stops.length - 1];
+      const at = document.activeElement;
+      if (!first || !last) e.preventDefault();
+      else if (e.shiftKey && (at === first || at === dialogRef.current)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && at === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
@@ -47,7 +69,7 @@ export function ConfirmDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center overscroll-contain bg-brand-950/60 p-4"
       onMouseDown={() => {
         if (!busy) onCancel();
       }}
@@ -58,7 +80,7 @@ export function ConfirmDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"
-        className="w-full max-w-md rounded-lg bg-surface p-6 shadow-lg outline-none"
+        className="max-h-full w-full max-w-md animate-tip-in overflow-y-auto rounded-lg bg-surface p-6 shadow-float outline-none"
         onMouseDown={(e) => e.stopPropagation()}
       >
         <h2
@@ -68,7 +90,7 @@ export function ConfirmDialog({
           {title}
         </h2>
         {children && <div className="mt-2 text-sm text-ink-muted">{children}</div>}
-        <div className="mt-6 flex justify-end gap-2">
+        <div className="mt-6 flex flex-wrap justify-end gap-2">
           <Button variant="secondary" onClick={onCancel} disabled={busy}>
             Cancel
           </Button>
