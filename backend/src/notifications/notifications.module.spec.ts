@@ -3,6 +3,8 @@ import { getModelToken } from '@nestjs/mongoose';
 import { Test } from '@nestjs/testing';
 import { ADMIN_NOTIFIER } from '../admin/admin-notifier';
 import type { AdminNotifier } from '../admin/admin-notifier';
+import { MailService } from '../mail/mail.service';
+import { User } from '../users/schemas/user.schema';
 import { AdminNotifierAdapter } from './admin-notifier.adapter';
 import { NOTIFICATION_SERVICE } from './notification.service.interface';
 import type { NotificationService } from './notification.service.interface';
@@ -37,6 +39,10 @@ describe('NotificationsModule wiring (GEN-01, FLT-05, FLT-06, ACC-15)', () => {
     })
       .overrideProvider(getModelToken(Notification.name))
       .useValue({})
+      .overrideProvider(getModelToken(User.name))
+      .useValue({})
+      .overrideProvider(MailService)
+      .useValue({ send: jest.fn() })
       .compile();
 
     const consumer = moduleRef.get(Consumer);
