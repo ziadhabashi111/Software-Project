@@ -1248,3 +1248,21 @@ Add the airline logo through Ahmed's upload helper: POST /api/airlines/:id/logo 
 How the output was used:
 Wrote the e2e tests first and watched all 10 fail. Then POST /api/airlines/:id/logo on the helper's ImageUpload and saveImages (kind airlineLogo), deleting exactly the logo it replaced, and PATCH logoUrl claiming the moderator's own stand-alone upload with attach, as Ahmed's docs/api/uploads.md describes. A LogoUpload component on /airline. Checked in the browser against the real backend: a text file refused, a PNG uploaded and shown, a fake PNG refused by the backend with the old logo kept. Reviewed the diff.
 ================================================
+
+Date: 2026-12-11
+Student: Ziad Mohannad
+Tool: Claude
+Related Requirement: BON-01 (admin analytics, bonus)
+Prompt:
+I asked Claude for the code, where to put each
+file, and which commands to run: an admin-only endpoint that shows bookings and revenue per provider
+for a chosen period, and a dashboard page for it.
+
+How the output was used:
+Claude gave me the finished code for the backend and the frontend. The backend has a new service,
+controller and query validation in the admin folder, a small change to admin.module.ts, and unit
+tests. Revenue is defined as what travellers paid minus what was refunded, and this is written in the
+Swagger description. The frontend has the /admin/analytics page with a date filter, three summary boxes
+and a table of airlines and hotels, plus loading and error pages. I created the files myself and ran
+tsc, lint, the tests, check-rules and the build. I did not test the endpoint in Swagger or log in as
+an admin to see the page, because Habashi will check that. I reviewed the diff.
