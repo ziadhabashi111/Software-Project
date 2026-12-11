@@ -1,6 +1,9 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
+import { MailService } from '../mail/mail.service';
+import { User, UserDocument } from '../users/schemas/user.schema';
+import { emailSubjectForType } from './notification-email';
 import { NotificationService } from './notification.service.interface';
 import {
   Notification,
@@ -21,6 +24,9 @@ export class NotificationsService implements NotificationService {
   constructor(
     @InjectModel(Notification.name)
     private readonly model: Model<NotificationDocument>,
+    @InjectModel(User.name)
+    private readonly userModel: Model<UserDocument>,
+    private readonly mail: MailService,
   ) {}
 
   /** Called by other modules (bookings, payments) through NOTIFICATION_SERVICE. */
@@ -35,6 +41,34 @@ export class NotificationsService implements NotificationService {
       type,
       message,
     });
+    // GEN-01-B: also deliver it by email, best-effort. The in-app notification
+    // is already saved, so an email failure must never surface to the caller.
+    await this.emailNotification(userId, type, message);
+  }
+
+  /** GEN-01-B: email a copy of the notification. Swallows every error. */
+  private async emailNotification(
+    userId: string,
+    type: string,
+    message: string,
+  ): Promise<void> {
+    try {
+      const user = await this.userModel
+        .findById(userId)
+        .select('email name')
+        .lean()
+        .exec();
+      if (!user?.email) return;
+      await this.mail.send({
+        to: user.email,
+        subject: emailSubjectForType(type),
+        text: `${message}\n\nLog in to Safar to see more.`,
+      });
+    } catch (err) {
+      this.logger.warn(
+        `Could not email ${type} notification to ${userId}: ${String(err)}`,
+      );
+    }
   }
 
   /** One page of this user's notifications, newest first. */

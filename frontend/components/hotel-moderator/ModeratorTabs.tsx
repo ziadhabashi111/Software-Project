@@ -10,6 +10,7 @@ const TABS = [
   { href: '/hotel-moderator/availability', label: 'Availability' },
   { href: '/hotel-moderator/calendar', label: 'Room status' },
   { href: '/hotel-moderator/reservations', label: 'Reservations' },
+  { href: '/hotel-moderator/reviews', label: 'Reviews' },
 ];
 
 /** The hotel moderator's section links. Wraps on a phone instead of scrolling the page. */
