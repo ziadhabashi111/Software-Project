@@ -1284,6 +1284,61 @@ Wrote the e2e tests first and watched all 10 fail. Then POST /api/airlines/:id/l
 ================================================
 
 Date: 2026-12-11
+Student: Yahia Tarek
+Tool: Claude Code
+Related Requirement: FLT-27, FLT-28, PAY-01, GEN-03, GEN-04, GEN-14 (change flight and seat picker UI, P3 bonus)
+Prompt:
+Finish my P3 bonuses on one branch, feature/FLT-27-28-change-flight-and-seats. FLT-28: a seat picker page at /flights/bookings/[id]/seats?segment= (dynamic SSR, only for a Confirmed booking whose flight is Scheduled), a SeatPicker client component (choose a passenger, infants excluded; seat grid with taken seats disabled and this booking's seats marked; PATCH the seat, toast, refresh; on SEAT_TAKEN show the message and refresh). FLT-27: a change page at /flights/bookings/[id]/change?segment=&date= that finds other flights of the same airline through the public search, a ChangeFlight client component (preview, ConfirmDialog with current and new totals and pay/refund/none, confirm, then either go to the booking or show the hold countdown and a ChangePaymentSlot placeholder and poll until the change is applied), and Choose seats / Change flight links in the booking details. Check every shape in the backend source, touch only my folders, no new packages.
+
+How the output was used:
+Read the frozen backend first (seat map, pick seat, change-flight preview and confirm, the search DTO, the error codes). Added the types and calls to my lib files, the two pages with loading states, SeatPicker, ChangeFlight, ChangePaymentSlot (placeholder until the shared payment step merges) and ManageParts, and an optional children slot on my SegmentCard for the links. Errors branch on the code (SEAT_TAKEN, NOT_CONFIRMED, SEAT_CHANGE_CLOSED, PRICE_CHANGED, SEATS_UNAVAILABLE, NOT_CHANGEABLE, CHANGE_PENDING); field errors show their own message. Verified: prettier, lint, tsc, the rule gate and the build pass, and both routes build as dynamic. Ran the real flight and booking modules against an in-memory database (a local test file that was deleted afterwards) and walked the flows in Chrome at desktop and 375 px: picking seats for two passengers, a seat taken by someone else meanwhile, a cheaper change with refund, a dearer change with hold, the countdown and the wait for the change to be applied (payment simulated locally, because the payment step is not merged), a second change while one is pending, no flights on a date, a pending booking, someone else's booking and a guest. Fixed the seat grid to fit 375 px without scrolling. Not tested: a real Stripe payment for a dearer change (waits for the payment step). I reviewed the full diff.
+================================================
+
+Date: 2026-12-11
+Student: Yahia Tarek
+Tool: Claude Code
+Related Requirement: FLT-27, PAY-01 (the payment step for a dearer flight change)
+Prompt:
+#186 (the shared payment step) is merged: pull the latest develop into the branch and swap ChangePaymentSlot's placeholder for the real PaymentStep.
+
+How the output was used:
+Pulled the latest develop (no conflicts) and replaced the placeholder with <PaymentStep bookingType="flight-change" bookingId={changeId} onSuccess onExpired />. Checked that the backend takes the change's id for 'flight-change', and that the change page's callbacks are stable, since the payment step starts a new payment when they change. Verified: frontend lint, tsc, rule gate and build pass; the flight-change e2e suite (real app with a fake Stripe client, dearer change paid through the webhook) and the payments unit tests pass. In Chrome against a local backend with a fake Stripe client (test file deleted afterwards), "Hold seats and pay" mounts the payment step and it starts a $90.00 flight-change payment for the change; with no Stripe key on this machine it shows the "Payment is not set up" state, so a real test-card payment was not run. 375 px with no horizontal scroll. I reviewed the diff.
+================================================
+
+Date: 2026-12-11
+Student: Yahia Tarek
+Tool: Claude Code
+Related Requirement: BON-02, GEN-03, GEN-04, GEN-05, GEN-10, GEN-14 (favourites backend and UI, P3 bonus)
+Prompt:
+Branch feature/BON-02-favourites. Backend: a new favourites module (schema with user, type hotel or itinerary and targetId, unique on the three), POST /api/favourites { type, id }, DELETE /api/favourites/:type/:id, GET /api/favourites?type=&page= (10 per page, owner only), role user only; hidden or deactivated hotels and private or hidden itineraries drop off the list; class-validator DTOs, Swagger with BON-02, Jest tests for ownership, duplicates and items dropping off; register the module with a minimal change to app.module.ts. Frontend: app/favourites (dynamic SSR list with loading, error and empty states), a FavouriteButton client component for Noureldin's and Ahmed's pages to mount, and simple cards until their cards merge. Touch only my folders.
+
+How the output was used:
+Read how hotels and public itineraries decide visibility (hotel isActive, which an admin's provider deactivation sets; itinerary public, not hidden, owner not deactivated) and reused the same rules. Added backend/src/favourites (schema, DTOs, service, controller, module) plus GET /api/favourites/:type/:id so the button knows its first state; the list joins the targets and filters visibility inside the query, so paging and totals count only visible items; duplicates are refused by the unique index (409 ALREADY_FAVOURITE), also under parallel requests. Two lines in app.module.ts register it. Tests: a unit spec (scoping to the caller, 404 for invisible targets, duplicate key to 409, visibility filtered before paging) and an e2e spec on an in-memory database (guest 401, other roles 403, validation, save once, five parallel saves store one, private/hidden/inactive refused, other users cannot read or delete, a deactivated hotel and a private, hidden or deactivated-owner itinerary drop off and come back, paging and the type filter). Frontend: lib types and calls, app/favourites with filter, pagination and the three states, FavouriteButton, simple cards and a remove action with a confirm dialog. Verified: backend lint, all unit tests and the favourites, wiring and Swagger e2e suites pass; frontend prettier, lint, tsc, rule gate and build pass, /favourites builds as dynamic. Walked it in Chrome against a local in-memory backend (test file deleted afterwards): guest redirect and login link, list and pages, a hotel deactivated behind the page dropping off, remove with confirm, the button saving and unsaving and keeping its state after reload, a private itinerary refused, the type filter, a page past the end, an admin turned away and seeing no button, and 375 px. I reviewed the full diff.
+================================================
+
+Date: 2026-12-11
+Student: Yahia Tarek
+Tool: Claude Code
+Related Requirement: BON-02, HTL-11, HTL-24, ITN-21 (favourites: shared cards and the button on the hotel and public itinerary pages)
+Prompt:
+Do Noureldin's and Ahmed's part of the favourites work too, with zero merge conflicts: mount the favourite button on the hotel details and public itinerary pages, and use their HotelCard and PublicItineraryCard on the favourites page.
+
+How the output was used:
+Checked every remote branch first: none touches the two pages or the two cards. The favourites view now returns the same fields the cards take (hotel address, amenities, photo and the average rating from the exported HotelRatings, one query per page; itinerary updatedAt), so the page renders the shared cards with a remove button under each. Added one import and one line to each of the two pages (the hotel button only while the hotel is active), without reformatting their files. Tests: a new unit test for the one ratings call per page; the unit, e2e and Swagger suites pass; frontend lint, tsc, rule gate and build pass, and the public itinerary page stays ISR. Walked it in Chrome against a local in-memory backend (test file deleted afterwards): saved from both pages, the favourites page shows both cards with the real rating, 375 px with no horizontal scroll. Dry-run merges against develop and every other remote branch are clean. I reviewed the full diff.
+================================================
+
+Date: 2026-12-11
+Student: Yahia Tarek
+Tool: Claude Code
+Related Requirement: GEN-05, ACC-17 (Swagger documents page, limit and the admin bookings status filter as objects)
+Prompt:
+While checking the favourites endpoints in Swagger UI by hand, no paginated GET could be executed. Find the cause, fix it with the smallest change in a fix/ PR for the module owner, add a guard test, and make sure it adds no merge conflicts.
+
+How the output was used:
+Found that PaginationQueryDto's page and limit had no Swagger type, so they were inferred as Object and Swagger UI refused to send the request ("Could not parse parameter value string as JSON Object"); confirmed it on GET /api/countries and GET /api/favourites. Added type: Number to the two decorators; a new e2e test that builds the Swagger document then found the admin bookings status filter had the same problem, so added type: String there. Validation is unchanged. Verified: the new test fails on develop and passes with the fix; backend lint, tsc, all unit tests and the full e2e suite pass; in Swagger UI the favourites list then executed and returned 200. Kept the change to the decorator lines only; dry-run merges against every remote branch add no new conflict. I reviewed the diff.
+================================================
+
+Date: 2026-12-11
 Student: Ziad Habashi
 Tool: Claude
 Related Requirement: GEN-07, ITN-27, ACC-07 (admin audit logs, linked bookings, forgot/reset password - Milestone 2 frontend)
@@ -1344,6 +1399,22 @@ calling the API. Lint, tsc, check-rules and build pass (/admin/bookings is dynam
 against a local backend with an in-memory database: admin sees the rows, page 2, type, status and
 date filters, the empty state and the range error; a guest is sent to login with next=, a user is
 turned away. I reviewed the diff.
+
+Date: 2026-12-11
+Student: Ziad Habashi
+Tool: Claude
+Related Requirement: ITN-25 (hotel suggestions inside the itinerary editor)
+Prompt:
+I asked Claude whether hotel suggestions were finished. They were not: the editor still showed
+a placeholder although Noureldin's real HotelSuggestions component was already merged.
+
+How the output was used:
+Claude replaced the placeholder in the city groups section of the editor with the real
+HotelSuggestions component and removed the placeholder file. The real component takes the group
+number (counted from 1) instead of a city id, so the open state is now tracked per group, which
+also handles the same city appearing in two groups. I ran lint, tsc, check-rules and build.
+Still to do by hand with the real backend: open a city group in an itinerary and run a search.
+=======
 ================================================
 
 Date: 2026-12-11
@@ -1367,6 +1438,7 @@ check-rules and build pass. Checked against a local backend with an in-memory da
 moderator sees their hotel's reviews (not the hidden one), pages 1 and 2, the empty page; reply,
 edit, empty reply (400 text), another hotel's review (403), hidden review (404), remove, remove
 again (404); a guest goes to login with next=, a user is turned away. I reviewed the diff.
+
 Student: Ziad Mohannad
 Tool: Claude
 Related Requirement: BON-01 (admin analytics, bonus)
