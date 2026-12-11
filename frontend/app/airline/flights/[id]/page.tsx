@@ -20,13 +20,16 @@ export default async function ManageFlightPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const user = await requireRole(['airline_moderator'], `/airline/flights/${id}`);
+  const viewer = await requireRole(['airline_moderator'], `/airline/flights/${id}`);
+  if (viewer.status === 'expired') {
+    return <main><AirlineLoadFailed reason="session" /></main>;
+  }
   const loaded = await loadForPage(() => getFlightDetails(id));
   if (!loaded.ok) return <main><AirlineLoadFailed reason={loaded.reason} /></main>;
 
   const flight = loaded.data;
   // The backend refuses another airline's moderator; the page says so too.
-  if (flight.airline.id !== user.providerId) {
+  if (flight.airline.id !== viewer.user.providerId) {
     return <main><AirlineLoadFailed reason="forbidden" /></main>;
   }
   const airports = await getAirports();

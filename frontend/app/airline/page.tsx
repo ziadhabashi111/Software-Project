@@ -12,10 +12,13 @@ export const metadata = pageMetadata({ title: 'My airline', noindex: true });
 // Dynamic SSR: this is the moderator's own dashboard, read with their cookies
 // on every request. The form that edits the profile is a client island.
 export default async function AirlinePage() {
-  const user = await requireRole(['airline_moderator'], '/airline');
-  const loaded = user.providerId
-    ? await loadForPage(() => getAirline(user.providerId as string))
-    : ({ ok: false, reason: 'forbidden' } as const);
+  const viewer = await requireRole(['airline_moderator'], '/airline');
+  const loaded =
+    viewer.status === 'expired'
+      ? ({ ok: false, reason: 'session' } as const)
+      : viewer.user.providerId
+        ? await loadForPage(() => getAirline(viewer.user.providerId as string))
+        : ({ ok: false, reason: 'forbidden' } as const);
 
   return (
     <main className="space-y-6">

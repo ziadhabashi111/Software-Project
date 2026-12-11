@@ -64,11 +64,11 @@ export default async function AirlineFlightsPage({
   const parsed = Number(first(params.page));
   const page = Number.isInteger(parsed) && parsed > 0 ? parsed : 1;
 
-  const user = await requireRole(['airline_moderator'], '/airline/flights');
-  const airlineId = user.providerId;
+  const viewer = await requireRole(['airline_moderator'], '/airline/flights');
+  const airlineId = viewer.status === 'ok' ? viewer.user.providerId : undefined;
   const loaded = airlineId
     ? await loadForPage(() => listAirlineFlights(airlineId, { page, ...(status ? { status } : {}) }))
-    : ({ ok: false, reason: 'forbidden' } as const);
+    : ({ ok: false, reason: viewer.status === 'expired' ? 'session' : 'forbidden' } as const);
 
   const href = (s: FlightStatus | undefined, p = 1) => {
     const query = new URLSearchParams({ page: String(p) });
