@@ -1439,3 +1439,18 @@ moderator sees their hotel's reviews (not the hidden one), pages 1 and 2, the em
 edit, empty reply (400 text), another hotel's review (403), hidden review (404), remove, remove
 again (404); a guest goes to login with next=, a user is turned away. I reviewed the diff.
 
+
+================================================
+
+Date: 2026-12-11
+Student: Ziad Habashi
+Tool: Claude
+Related Requirement: ITN-28 (itinerary PDF export, bonus)
+Prompt:
+I asked Claude to mount the Download as PDF button. Noureldin built the component and the
+download call, but nothing used it.
+
+How the output was used:
+Claude added the button to the editor header next to Delete, and to the action row of the public
+itinerary page (still ISR, since the button is a client island). I ran lint, tsc, check-rules and
+build. Still to do by hand with the real backend: download a PDF as the owner and as a visitor.
