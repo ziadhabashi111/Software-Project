@@ -1,0 +1,11 @@
+================================================
+Date: 2026-12-11
+Student: Yahia Tarek
+Tool: Claude Code
+Related Requirement: GEN-05, ACC-17 (Swagger documents page, limit and the admin bookings status filter as objects)
+Prompt:
+While checking the favourites endpoints in Swagger UI by hand, no paginated GET could be executed. Find the cause, fix it with the smallest change in a fix/ PR for the module owner, add a guard test, and make sure it adds no merge conflicts.
+
+How the output was used:
+Found that PaginationQueryDto's page and limit had no Swagger type, so they were inferred as Object and Swagger UI refused to send the request ("Could not parse parameter value string as JSON Object"); confirmed it on GET /api/countries and GET /api/favourites. Added type: Number to the two decorators; a new e2e test that builds the Swagger document then found the admin bookings status filter had the same problem, so added type: String there. Validation is unchanged. Verified: the new test fails on develop and passes with the fix; backend lint, tsc, all unit tests and the full e2e suite pass; in Swagger UI the favourites list then executed and returned 200. Kept the change to the decorator lines only; dry-run merges against every remote branch add no new conflict. I reviewed the diff.
+================================================
