@@ -17,3 +17,21 @@ export function fieldMessages(error: unknown): Record<string, string> {
   }
   return fields;
 }
+
+/**
+ * One line for an action with no form: the first field message when the
+ * backend sent field errors (its `message` is then only "Validation failed"),
+ * otherwise the message.
+ */
+export function actionError(error: unknown): string {
+  if (error instanceof ApiRequestError) {
+    const first = error.fieldErrors.find((item) => item.messages.length > 0);
+    if (first) return first.messages[0];
+  }
+  return errorMessage(error);
+}
+
+/** The backend's machine-readable reason, if any. Branch on this, never on text. */
+export function errorCode(error: unknown): string | undefined {
+  return error instanceof ApiRequestError ? error.code : undefined;
+}

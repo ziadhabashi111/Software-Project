@@ -98,7 +98,8 @@ function paymentRows(booking: FlightBooking): [string, ReactNode][] {
 
 /**
  * FLT-23, FLT-25, FLT-26: one booking with its flights, passengers, price,
- * payment and refund status, the e-ticket and the cancel action. For a
+ * payment and refund status, the e-ticket and the cancel action, and links
+ * to choose seats (FLT-28) and change a flight (FLT-27). For a
  * Confirmed booking this is also the confirmation page. Rendered on the
  * server; only the e-ticket and cancel buttons run in the browser.
  */
@@ -155,7 +156,27 @@ export function BookingDetails({ booking }: { booking: FlightBooking }) {
           title={i === 0 ? 'Outbound' : 'Return'}
           segment={segment}
           currency={currency}
-        />
+        >
+          {booking.status === 'CONFIRMED' && (
+            <Link
+              href={`/flights/bookings/${booking.id}/seats?segment=${i}`}
+              aria-label={`Choose seats on flight ${segment.flightNumber}`}
+              className={linkClassName}
+            >
+              Choose seats
+            </Link>
+          )}
+          {booking.status === 'CONFIRMED' &&
+            segment.flightStatus === 'Scheduled' && (
+              <Link
+                href={`/flights/bookings/${booking.id}/change?segment=${i}`}
+                aria-label={`Change flight ${segment.flightNumber}`}
+                className={linkClassName}
+              >
+                Change flight
+              </Link>
+            )}
+        </SegmentCard>
       ))}
 
       <DataTable

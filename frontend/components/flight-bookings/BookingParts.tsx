@@ -97,10 +97,13 @@ export function SegmentCard({
   title,
   segment,
   currency,
+  children,
 }: {
   title: string;
   segment: Segment;
   currency: string;
+  /** Actions for this flight (choose seats, change flight), under the facts. */
+  children?: ReactNode;
 }) {
   const { departure, arrival } = segment;
   return (
@@ -126,6 +129,9 @@ export function SegmentCard({
           ],
         ]}
       />
+      {children && (
+        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">{children}</div>
+      )}
     </Panel>
   );
 }
