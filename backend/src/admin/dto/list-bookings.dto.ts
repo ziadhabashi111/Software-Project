@@ -22,6 +22,7 @@ export class ListBookingsQueryDto extends PaginationQueryDto {
   type?: 'flight' | 'hotel';
 
   @ApiPropertyOptional({
+    type: String,
     example: 'Confirmed',
     description:
       'Booking status (GEN-11): Pending Payment, Confirmed, Completed, Expired or Cancelled, in any letter case. Anything else is a 400.',
