@@ -1,13 +1,13 @@
 'use client';
 
-import { Notice } from './BookingParts';
+import { PaymentStep } from '@/components/payment/PaymentStep';
 
 /**
- * Where the shared payment step mounts for a dearer flight change (FLT-27,
- * PAY-01). This is the only file to change when it lands: render
- *   <PaymentStep bookingType="flight-change" bookingId={changeId} onSuccess={onSuccess} onExpired={onExpired} />
- * here. `onSuccess` means Stripe accepted the card in the browser; the change
- * page then waits for the backend's webhook to apply the change.
+ * The shared payment step for a dearer flight change (FLT-27, PAY-01). The id
+ * is the pending change's, not the booking's. `onSuccess` means Stripe
+ * accepted the card in the browser; the change page then waits for the
+ * backend's webhook to apply the change. Both callbacks must be stable: the
+ * payment step starts a new payment when they change.
  */
 export interface ChangePaymentSlotProps {
   changeId: string;
@@ -15,12 +15,17 @@ export interface ChangePaymentSlotProps {
   onExpired: () => void;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-export function ChangePaymentSlot(_props: ChangePaymentSlotProps) {
+export function ChangePaymentSlot({
+  changeId,
+  onSuccess,
+  onExpired,
+}: ChangePaymentSlotProps) {
   return (
-    <Notice tone="neutral">
-      Payment is not available yet: the payment step is being added. The new
-      seats stay held until the timer ends; nothing is charged.
-    </Notice>
+    <PaymentStep
+      bookingType="flight-change"
+      bookingId={changeId}
+      onSuccess={onSuccess}
+      onExpired={onExpired}
+    />
   );
 }
