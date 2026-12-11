@@ -11,7 +11,11 @@ import { BookingSources } from './booking-sources';
 import { ContentModerators } from './content-moderators';
 import { ProviderDirectory } from './provider-directory';
 import { ReportDirectory } from './report-source';
-
+import { MongooseModule } from '@nestjs/mongoose';
+import { Payment, PaymentSchema } from '../payments/schemas/payment.schema';
+import { Refund, RefundSchema } from '../payments/schemas/refund.schema';
+import { AdminAnalyticsController } from './admin-analytics.controller';
+import { AdminAnalyticsService } from './admin-analytics.service';
 /**
  * Owner: Habashi
  * Requirements: ACC-07a, ACC-13..17, GEN-07, GEN-09 (admin side), GEN-10
@@ -24,12 +28,20 @@ import { ReportDirectory } from './report-source';
  * itineraries) and the optional `ADMIN_NOTIFIER` token (notifications).
  */
 @Module({
-  imports: [UsersModule, AuditModule],
-  controllers: [AdminController],
+  imports: [
+    UsersModule,
+    AuditModule,
+    MongooseModule.forFeature([
+      { name: Payment.name, schema: PaymentSchema },
+      { name: Refund.name, schema: RefundSchema },
+    ]),
+  ],
+  controllers: [AdminController, AdminAnalyticsController],
   providers: [
     AdminAccountsService,
     AdminProvidersService,
     AdminBookingsService,
+    AdminAnalyticsService,
     AdminModerationService,
     AdminAuditService,
     ProviderDirectory,
