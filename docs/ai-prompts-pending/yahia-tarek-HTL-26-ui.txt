@@ -1,0 +1,23 @@
+================================================
+
+Date: 2026-12-11
+Student: Yahia Tarek
+Tool: Claude Code
+Related Requirement: HTL-26 (hotel moderator replies to reviews - Milestone 2 bonus UI, Amina's row)
+Prompt:
+Do the HTL-26 UI: the hotel moderator sees the reviews of their own hotel and can reply, edit the
+reply and remove it, on the existing backend (POST and DELETE /api/reviews/:id/reply, reviews from
+GET /api/hotels/:id/reviews).
+
+How the output was used:
+Claude read the reviews controller and DTO (reply 1-1000 characters, one per review, a second call
+edits it; 403 for another hotel's review, 404 for a hidden review or a missing reply) and wrote
+/hotel-moderator/reviews (dynamic SSR with the moderator's cookies, the hotel id from their
+account), ModeratorReviewsList and the ReviewReplyBox client component in
+components/hotel-bookings/, the two calls in lib/api/hotel-review-replies.ts, loading and error
+states, and a Reviews tab in the moderator tabs. Removing a reply asks first; every change shows a
+toast and re-reads the page; the backend's field error is shown under the reply box. Lint, tsc,
+check-rules and build pass. Checked against a local backend with an in-memory database: the
+moderator sees their hotel's reviews (not the hidden one), pages 1 and 2, the empty page; reply,
+edit, empty reply (400 text), another hotel's review (403), hidden review (404), remove, remove
+again (404); a guest goes to login with next=, a user is turned away. I reviewed the diff.
