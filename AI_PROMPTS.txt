@@ -1399,6 +1399,22 @@ calling the API. Lint, tsc, check-rules and build pass (/admin/bookings is dynam
 against a local backend with an in-memory database: admin sees the rows, page 2, type, status and
 date filters, the empty state and the range error; a guest is sent to login with next=, a user is
 turned away. I reviewed the diff.
+
+Date: 2026-12-11
+Student: Ziad Habashi
+Tool: Claude
+Related Requirement: ITN-25 (hotel suggestions inside the itinerary editor)
+Prompt:
+I asked Claude whether hotel suggestions were finished. They were not: the editor still showed
+a placeholder although Noureldin's real HotelSuggestions component was already merged.
+
+How the output was used:
+Claude replaced the placeholder in the city groups section of the editor with the real
+HotelSuggestions component and removed the placeholder file. The real component takes the group
+number (counted from 1) instead of a city id, so the open state is now tracked per group, which
+also handles the same city appearing in two groups. I ran lint, tsc, check-rules and build.
+Still to do by hand with the real backend: open a city group in an itinerary and run a search.
+=======
 ================================================
 
 Date: 2026-12-11
@@ -1422,3 +1438,4 @@ check-rules and build pass. Checked against a local backend with an in-memory da
 moderator sees their hotel's reviews (not the hidden one), pages 1 and 2, the empty page; reply,
 edit, empty reply (400 text), another hotel's review (403), hidden review (404), remove, remove
 again (404); a guest goes to login with next=, a user is turned away. I reviewed the diff.
+
