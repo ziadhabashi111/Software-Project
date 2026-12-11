@@ -11,7 +11,7 @@ export function TagList({ tags }: { tags: string[] }) {
         <li key={tag}>
           <Link
             href={`/blog/tags/${encodeURIComponent(tag)}`}
-            className="rounded-md bg-brand-50 px-2 py-0.5 text-xs text-brand-700 hover:bg-brand-100"
+            className="inline-flex min-h-8 items-center rounded-md bg-brand-50 px-2.5 text-sm text-brand-700 hover:bg-brand-100"
           >
             #{tag}
           </Link>
@@ -30,8 +30,8 @@ export function PostCounts({
   commentCount: number;
 }) {
   return (
-    <span className="text-xs text-ink-muted">
-      {likeCount} {likeCount === 1 ? 'like' : 'likes'} · {commentCount}{' '}
+    <span className="text-sm text-ink-muted">
+      {likeCount} {likeCount === 1 ? 'like' : 'likes'}, {commentCount}{' '}
       {commentCount === 1 ? 'comment' : 'comments'}
     </span>
   );
@@ -46,13 +46,13 @@ export function PostCard({
   showAuthor?: boolean;
 }) {
   return (
-    <article className="rounded-lg border border-border bg-surface p-4">
-      <h2 className="text-lg font-semibold text-ink">
+    <article className="rounded-lg border border-border bg-surface p-5 transition-colors hover:border-brand-400 sm:p-6">
+      <h2 className="text-xl font-bold text-ink">
         <Link href={`/blog/${post.id}`} className="hover:text-brand-700 hover:underline">
           {post.title}
         </Link>
       </h2>
-      <p className="mt-1 text-xs text-ink-muted">
+      <p className="mt-2 text-sm text-ink-muted">
         {showAuthor && (
           <>
             By{' '}
@@ -64,8 +64,8 @@ export function PostCard({
         )}
         <time dateTime={post.date}>{formatDate(post.date)}</time>
       </p>
-      {post.excerpt && <p className="mt-2 text-sm text-ink">{post.excerpt}</p>}
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+      {post.excerpt && <p className="mt-3 max-w-prose leading-relaxed text-ink">{post.excerpt}</p>}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
         <TagList tags={post.tags} />
         <PostCounts likeCount={post.likeCount} commentCount={post.commentCount} />
       </div>
@@ -81,7 +81,7 @@ export function PostCards({
   showAuthor?: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       {posts.map((post) => (
         <PostCard key={post.id} post={post} showAuthor={showAuthor} />
       ))}

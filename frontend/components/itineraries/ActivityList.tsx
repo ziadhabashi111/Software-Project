@@ -279,6 +279,7 @@ function ActivityRow({
         <input
           ref={fileRef}
           type="file"
+          aria-label={`Add images to ${activity.name}`}
           accept="image/jpeg,image/png"
           multiple
           disabled={busy || activity.images.length >= MAX_ACTIVITY_IMAGES}

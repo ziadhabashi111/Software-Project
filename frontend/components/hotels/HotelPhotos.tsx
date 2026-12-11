@@ -17,6 +17,9 @@ export function HotelPhotos({
       <img
         src={main.url}
         alt={`${name}, photo 1 of ${photos.length}`}
+        width={1200}
+        height={800}
+        fetchPriority="high"
         className="h-56 w-full rounded-lg object-cover sm:h-96"
       />
       {others.length > 0 && (
@@ -27,7 +30,10 @@ export function HotelPhotos({
               <img
                 src={photo.url}
                 alt={`${name}, photo ${index + 2} of ${photos.length}`}
-                className="h-28 w-full rounded-md object-cover"
+                width={600}
+                height={400}
+                loading="lazy"
+                className="h-28 w-full rounded-md object-cover sm:h-36"
               />
             </li>
           ))}

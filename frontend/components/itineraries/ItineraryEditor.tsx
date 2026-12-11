@@ -146,17 +146,9 @@ export function ItineraryEditor({ initial }: { initial: ItineraryView }) {
 
       <LinkedBookingsPanel itineraryId={view.id} days={view.days} />
 
-      <section>
-        <h2 className="mb-3 text-lg font-semibold text-ink">Budget</h2>
-        <BudgetPanel itineraryId={view.id} />
-      </section>
+      <BudgetPanel itineraryId={view.id} />
 
-      <section>
-        <h2 className="mb-3 text-lg font-semibold text-ink">
-          Search flights for this trip
-        </h2>
-        <ItineraryFlightSearch itineraryId={view.id} />
-      </section>
+      <ItineraryFlightSearch itineraryId={view.id} />
     </div>
   );
 }

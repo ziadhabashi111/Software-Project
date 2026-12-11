@@ -3,13 +3,11 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
+import { buttonClassName } from '@/components/ui/button-styles';
 import { EmptyState } from '@/components/ui/EmptyState';
 import type { FlightSearchItem, FlightSearchResult } from '@/lib/types/flights';
 import { FlightCard } from './FlightCard';
 import { bookingHref, type Passengers, type Pick } from './format';
-
-const linkButton =
-  'inline-flex items-center justify-center rounded-md bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700';
 
 function Leg({
   title,
@@ -28,7 +26,7 @@ function Leg({
   bookable: boolean;
 }) {
   return (
-    <section aria-label={title} className="space-y-3">
+    <section aria-label={title} className="space-y-5">
       <h2 className="text-lg font-semibold text-ink">{title}</h2>
       {items.map((flight) => (
         <FlightCard
@@ -47,7 +45,7 @@ function Leg({
                   null,
                   passengers,
                 )}
-                className={linkButton}
+                className={buttonClassName()}
               >
                 Book
               </Link>
@@ -117,7 +115,7 @@ export function FlightResults({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       {result.message && (
         <p role="status" className="rounded-md bg-warning-bg px-3 py-2 text-sm text-warning">
           {result.message}
@@ -142,7 +140,7 @@ export function FlightResults({
         />
       )}
       {roundTrip && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 sticky bottom-4 z-10 rounded-lg border border-border bg-surface p-4 shadow-float">
           <p className="text-sm text-ink-muted">
             {outbound && returning
               ? 'Both flights are selected.'
@@ -151,7 +149,7 @@ export function FlightResults({
           {outbound && returning ? (
             <Link
               href={bookingHref(outbound, returning, passengers)}
-              className={linkButton}
+              className={buttonClassName()}
             >
               Continue to booking
             </Link>
