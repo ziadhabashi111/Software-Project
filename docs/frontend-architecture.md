@@ -151,8 +151,8 @@ Names come from the plan. Props are fixed here so both sides can build before th
 | `<HoldCountdown>` in `components/payment/` | Ziad | `expiresAt: string` (ISO from the backend), `onExpired(): void` |
 | `<PolicyAcceptance>` in `components/payment/` | Ziad | `bookingType`, `bookingId`, `onAccepted(): void` |
 | `<BudgetPanel>`, `<ItineraryFlightSearch>` in `components/budget/` | Youssef | `itineraryId: string` |
-| `<HotelSuggestions>` in `components/hotels/` | Noureldin | `itineraryId: string`, `cityId: string` |
-| `<HotelCard>` in `components/hotels/` | Noureldin | `hotel: HotelSummary` |
+| `<HotelSuggestions>` in `components/hotels/` | Noureldin | `itineraryId: string`, `group: number` (the city group, from 1, as `GET /itineraries/:id/hotels` takes it) |
+| `<HotelCard>` in `components/hotels/` | Noureldin | `hotel: HotelSummary`, `stay?: { checkIn, checkOut }` |
 | `<PublicItineraryCard>` in `components/itineraries/` | Ahmed | `itinerary: PublicItinerarySummary` |
 
 Owners: confirm or correct your row in the PR that ships the component. Consumers: build against the row with a placeholder until then.
