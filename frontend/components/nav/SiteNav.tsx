@@ -58,7 +58,7 @@ export function SiteNav() {
         aria-label="Main"
       >
         <Link href="/" className="font-semibold text-ink">
-          Travel Platform
+          Safar
         </Link>
         <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
           {links.map((link) => (
