@@ -24,7 +24,7 @@ type Agent = ReturnType<typeof request.agent>;
 interface Item {
   type: string;
   id: string;
-  hotel?: { name: string; photoUrl: string | null };
+  hotel?: { name: string; photo: string | null };
   itinerary?: { title: string; dayCount: number; author: { name: string } };
 }
 interface Page {
@@ -131,7 +131,12 @@ describe('Favourites (BON-02; MongoDB in memory)', () => {
       expect(res.body).toMatchObject({
         type: 'hotel',
         id: hotel.id,
-        hotel: { name: 'Nile View', photoUrl: '/uploads/nile.jpg' },
+        hotel: {
+          name: 'Nile View',
+          address: '1 Corniche',
+          photo: '/uploads/nile.jpg',
+          rating: { averageRating: null, ratingCount: 0 },
+        },
       });
       const again = await save(agent, 'hotel', hotel.id).expect(409);
       expect((again.body as { code: string }).code).toBe('ALREADY_FAVOURITE');

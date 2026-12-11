@@ -97,7 +97,7 @@ export default async function FavouritesPage({
   } else {
     body = (
       <>
-        <ul className="space-y-3">
+        <ul className="space-y-6">
           {loaded.data.items.map((item) => (
             <FavouriteCard key={`${item.type}-${item.id}`} item={item} />
           ))}

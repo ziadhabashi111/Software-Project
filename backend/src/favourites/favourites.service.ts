@@ -11,6 +11,8 @@ import {
   skipFor,
   toPage,
 } from '../common/pagination/pagination';
+import { HotelRatings } from '../hotel-bookings/hotel-ratings';
+import type { RatingSummary } from '../hotel-bookings/review-view';
 import { Hotel } from '../hotels/schemas/hotel.schema';
 import { Itinerary, Visibility } from '../itineraries/schemas/itinerary.schema';
 import { User } from '../users/schemas/user.schema';
@@ -34,12 +36,24 @@ const NOT_FOUND: Record<FavouriteType, string> = {
 /** A hotel as the list reads it: only the fields the card needs. */
 type HotelRow = Pick<
   Hotel,
-  'name' | 'city' | 'country' | 'starClass' | 'isActive'
+  | 'name'
+  | 'address'
+  | 'city'
+  | 'country'
+  | 'starClass'
+  | 'amenities'
+  | 'isActive'
 > & { _id: Types.ObjectId; photos: { url: string }[] };
 
 type ItineraryRow = Pick<
   Itinerary,
-  'title' | 'countries' | 'startDate' | 'visibility' | 'isHidden' | 'owner'
+  | 'title'
+  | 'countries'
+  | 'startDate'
+  | 'visibility'
+  | 'isHidden'
+  | 'owner'
+  | 'updatedAt'
 > & { _id: Types.ObjectId; days: unknown[] };
 
 type OwnerRow = { _id: Types.ObjectId; name: string; status: UserStatus };
@@ -75,14 +89,19 @@ const VISIBLE: PipelineStage.Match['$match'] = {
 
 const formatDate = (date: Date): string => date.toISOString().slice(0, 10);
 
-function hotelView(hotel: HotelRow): FavouriteHotel {
+const UNRATED: RatingSummary = { averageRating: null, ratingCount: 0 };
+
+function hotelView(hotel: HotelRow, rating: RatingSummary): FavouriteHotel {
   return {
     id: hotel._id.toString(),
     name: hotel.name,
+    address: hotel.address,
     city: hotel.city,
     country: hotel.country,
     starClass: hotel.starClass,
-    photoUrl: hotel.photos[0]?.url ?? null,
+    amenities: hotel.amenities,
+    photo: hotel.photos[0]?.url ?? null,
+    rating,
   };
 }
 
@@ -97,6 +116,7 @@ function itineraryView(
     startDate: formatDate(itinerary.startDate),
     dayCount: itinerary.days.length,
     author: { id: owner._id.toString(), name: owner.name },
+    updatedAt: itinerary.updatedAt.toISOString(),
   };
 }
 
@@ -115,6 +135,7 @@ export class FavouritesService {
     @InjectModel(Itinerary.name)
     private readonly itineraries: Model<Itinerary>,
     @InjectModel(User.name) private readonly users: Model<User>,
+    private readonly ratings: HotelRatings,
   ) {}
 
   /** Saves a visible hotel or public itinerary; 409 ALREADY_FAVOURITE when saved before. */
@@ -203,9 +224,11 @@ export class FavouritesService {
             {
               $project: {
                 name: 1,
+                address: 1,
                 city: 1,
                 country: 1,
                 starClass: 1,
+                amenities: 1,
                 isActive: 1,
                 photos: { $slice: ['$photos', 1] },
               },
@@ -228,6 +251,7 @@ export class FavouritesService {
                 visibility: 1,
                 isHidden: 1,
                 owner: 1,
+                updatedAt: 1,
                 days: { $map: { input: '$days', in: 1 } },
               },
             },
@@ -255,15 +279,31 @@ export class FavouritesService {
       items: JoinedRow[];
       total: { count: number }[];
     }>(pipeline);
-    const items = (result?.items ?? []).map((row) => this.itemOf(row));
+    const rows = result?.items ?? [];
+    // One ratings query for the hotels on this page (HTL-24 rule).
+    const ratings = await this.ratings.forHotels(
+      rows
+        .filter((row) => row.type === FavouriteType.HOTEL)
+        .map((row) => row.targetId.toString()),
+    );
+    const items = rows.map((row) => this.itemOf(row, ratings));
     return toPage(items, result?.total[0]?.count ?? 0, query);
   }
 
-  private itemOf(row: JoinedRow): FavouriteItem {
+  private itemOf(
+    row: JoinedRow,
+    ratings: Map<string, RatingSummary>,
+  ): FavouriteItem {
     const id = row.targetId.toString();
     const savedAt = row.createdAt.toISOString();
     if (row.type === FavouriteType.HOTEL) {
-      return { type: row.type, id, savedAt, hotel: hotelView(row.hotel[0]) };
+      const rating = ratings.get(id) ?? UNRATED;
+      return {
+        type: row.type,
+        id,
+        savedAt,
+        hotel: hotelView(row.hotel[0], rating),
+      };
     }
     return {
       type: row.type,
@@ -285,9 +325,11 @@ export class FavouritesService {
     if (type === FavouriteType.HOTEL) {
       const hotel = await this.hotels
         .findOne({ _id: targetId, isActive: true })
-        .select('name city country starClass isActive photos')
+        .select('name address city country starClass amenities isActive photos')
         .lean<HotelRow>();
-      return hotel ? { type, hotel: hotelView(hotel) } : null;
+      if (!hotel) return null;
+      const rating = await this.ratings.forHotel(hotel._id.toString());
+      return { type, hotel: hotelView(hotel, rating) };
     }
     const itinerary = await this.itineraries
       .findOne({
@@ -295,7 +337,9 @@ export class FavouritesService {
         visibility: Visibility.PUBLIC,
         isHidden: { $ne: true },
       })
-      .select('title countries startDate visibility isHidden owner days')
+      .select(
+        'title countries startDate visibility isHidden owner updatedAt days',
+      )
       .lean<ItineraryRow>();
     if (!itinerary) return null;
     const owner = await this.users

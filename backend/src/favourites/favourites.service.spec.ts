@@ -3,6 +3,7 @@ import { Types } from 'mongoose';
 import type { Model, PipelineStage } from 'mongoose';
 import { Role } from '../auth/auth.types';
 import type { AuthUser } from '../auth/auth.types';
+import type { HotelRatings } from '../hotel-bookings/hotel-ratings';
 import type { Hotel } from '../hotels/schemas/hotel.schema';
 import type { Itinerary } from '../itineraries/schemas/itinerary.schema';
 import type { User } from '../users/schemas/user.schema';
@@ -25,9 +26,11 @@ function findOneReturning(row: unknown) {
 const activeHotel = {
   _id: HOTEL_ID,
   name: 'Nile View',
+  address: '1 Corniche',
   city: 'cairo',
   country: 'EG',
   starClass: 4,
+  amenities: ['Wi-Fi'],
   isActive: true,
   photos: [{ url: '/uploads/a.jpg' }, { url: '/uploads/b.jpg' }],
 };
@@ -53,13 +56,20 @@ function build(options: { hotel?: unknown } = {}) {
     findOne: findOneReturning(null),
     collection: { name: 'users' },
   };
+  const ratings = {
+    forHotel: jest
+      .fn()
+      .mockResolvedValue({ averageRating: 4.5, ratingCount: 2 }),
+    forHotels: jest.fn().mockResolvedValue(new Map()),
+  };
   const service = new FavouritesService(
     favourites as unknown as Model<Favourite>,
     hotels as unknown as Model<Hotel>,
     itineraries as unknown as Model<Itinerary>,
     users as unknown as Model<User>,
+    ratings as unknown as HotelRatings,
   );
-  return { service, favourites, hotels, itineraries };
+  return { service, favourites, hotels, itineraries, ratings };
 }
 
 describe('FavouritesService (BON-02)', () => {
@@ -87,10 +97,13 @@ describe('FavouritesService (BON-02)', () => {
         hotel: {
           id: HOTEL_ID.toString(),
           name: 'Nile View',
+          address: '1 Corniche',
           city: 'cairo',
           country: 'EG',
           starClass: 4,
-          photoUrl: '/uploads/a.jpg',
+          amenities: ['Wi-Fi'],
+          photo: '/uploads/a.jpg',
+          rating: { averageRating: 4.5, ratingCount: 2 },
         },
       });
     });
@@ -186,6 +199,57 @@ describe('FavouritesService (BON-02)', () => {
       const facet = pipeline.findIndex((stage) => '$facet' in stage);
       expect(visible).toBeGreaterThan(0);
       expect(facet).toBeGreaterThan(visible);
+    });
+
+    it('reads the ratings of the hotels on the page in one call', async () => {
+      const { service, favourites, ratings } = build();
+      const itineraryId = new Types.ObjectId();
+      favourites.aggregate.mockResolvedValueOnce([
+        {
+          items: [
+            {
+              type: FavouriteType.HOTEL,
+              targetId: HOTEL_ID,
+              createdAt: new Date('2026-12-11'),
+              hotel: [activeHotel],
+              itinerary: [],
+              owner: [],
+            },
+            {
+              type: FavouriteType.ITINERARY,
+              targetId: itineraryId,
+              createdAt: new Date('2026-12-10'),
+              hotel: [],
+              itinerary: [
+                {
+                  _id: itineraryId,
+                  title: 'A week in Egypt',
+                  countries: ['EG'],
+                  startDate: new Date('2027-03-01'),
+                  updatedAt: new Date('2026-12-01'),
+                  days: [1, 1],
+                },
+              ],
+              owner: [{ _id: new Types.ObjectId(), name: 'Amina' }],
+            },
+          ],
+          total: [{ count: 2 }],
+        },
+      ]);
+      ratings.forHotels.mockResolvedValueOnce(
+        new Map([
+          [HOTEL_ID.toString(), { averageRating: 4.2, ratingCount: 5 }],
+        ]),
+      );
+      const page = await service.list(me, { page: 1, limit: 10 });
+      expect(ratings.forHotels).toHaveBeenCalledTimes(1);
+      expect(ratings.forHotels).toHaveBeenCalledWith([HOTEL_ID.toString()]);
+      expect(page.items[0]).toMatchObject({
+        hotel: { rating: { averageRating: 4.2, ratingCount: 5 } },
+      });
+      expect(page.items[1]).toMatchObject({
+        itinerary: { dayCount: 2, updatedAt: '2026-12-01T00:00:00.000Z' },
+      });
     });
   });
 });

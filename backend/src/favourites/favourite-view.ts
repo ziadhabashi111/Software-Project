@@ -1,18 +1,28 @@
+import type { RatingSummary } from '../hotel-bookings/review-view';
 import { FavouriteType } from './schemas/favourite.schema';
 
-/** The parts of a hotel a favourites card shows (HTL-02 has the rest). */
+/**
+ * A hotel as a list card shows it: the same fields as a search result
+ * (HTL-11) without the price, so the frontend reuses its hotel card.
+ */
 export interface FavouriteHotel {
   id: string;
   name: string;
+  address: string;
   /** City id and country code from the predefined lists (GEN-12). */
   city: string;
   country: string;
   starClass: number;
+  amenities: string[];
   /** The first photo, or null when the hotel has none. */
-  photoUrl: string | null;
+  photo: string | null;
+  rating: RatingSummary;
 }
 
-/** The parts of a public itinerary a favourites card shows (ITN-21 has the rest). */
+/**
+ * A public itinerary as a list card shows it: the same fields as the public
+ * list (ITN-21), so the frontend reuses its itinerary card.
+ */
 export interface FavouriteItinerary {
   id: string;
   title: string;
@@ -21,6 +31,7 @@ export interface FavouriteItinerary {
   startDate: string;
   dayCount: number;
   author: { id: string; name: string };
+  updatedAt: string;
 }
 
 interface Saved {

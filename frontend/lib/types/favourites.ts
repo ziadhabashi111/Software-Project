@@ -3,30 +3,18 @@
  * views in `backend/src/favourites/favourite-view.ts`.
  */
 
+import type { HotelSummary } from './hotels';
+import type { PublicItineraryListItem } from './public-itineraries';
+
 export type FavouriteType = 'hotel' | 'itinerary';
 
-/** The parts of a hotel a favourites card shows. */
-export interface FavouriteHotel {
-  id: string;
-  name: string;
-  /** City id and country code from the predefined lists (GEN-12). */
-  city: string;
-  country: string;
-  starClass: number;
-  /** The first photo, or null when the hotel has none. */
-  photoUrl: string | null;
-}
-
-/** The parts of a public itinerary a favourites card shows. */
-export interface FavouriteItinerary {
-  id: string;
-  title: string;
-  countries: string[];
-  /** YYYY-MM-DD. */
-  startDate: string;
-  dayCount: number;
-  author: { id: string; name: string };
-}
+/**
+ * A saved hotel has the same fields as a search result without the price, and
+ * a saved itinerary the same as a row of the public list, so the favourites
+ * page reuses `HotelCard` and `PublicItineraryCard`.
+ */
+export type FavouriteHotel = HotelSummary;
+export type FavouriteItinerary = PublicItineraryListItem;
 
 interface Saved {
   /** The hotel's or the itinerary's id. */

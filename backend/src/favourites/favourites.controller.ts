@@ -40,10 +40,13 @@ const HOTEL_ITEM_EXAMPLE = {
   hotel: {
     id: '6650f1c2a1b2c3d4e5f60789',
     name: 'Nile View Hotel',
+    address: '12 Corniche El Nil',
     city: 'cairo',
     country: 'EG',
     starClass: 4,
-    photoUrl: '/uploads/hotels/nile-view.jpg',
+    amenities: ['Wi-Fi', 'Pool'],
+    photo: '/uploads/hotels/nile-view.jpg',
+    rating: { averageRating: 4.5, ratingCount: 12 },
   },
 };
 
@@ -58,6 +61,7 @@ const ITINERARY_ITEM_EXAMPLE = {
     startDate: '2027-03-01',
     dayCount: 7,
     author: { id: '6650f1c2a1b2c3d4e5f60111', name: 'Amina' },
+    updatedAt: '2026-12-01T08:00:00.000Z',
   },
 };
 

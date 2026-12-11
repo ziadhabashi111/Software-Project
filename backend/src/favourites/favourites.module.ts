@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
+import { HotelBookingsModule } from '../hotel-bookings/hotel-bookings.module';
 import { Hotel, HotelSchema } from '../hotels/schemas/hotel.schema';
 import {
   Itinerary,
@@ -14,6 +15,8 @@ import { Favourite, FavouriteSchema } from './schemas/favourite.schema';
  * Bonus BON-02. Hotels, itineraries and users are read only, to show the
  * cards and decide what is visible; registering the same models reuses the
  * ones their own modules created, and nothing here writes to them.
+ * `HotelBookingsModule` gives `HotelRatings`, so a saved hotel shows the same
+ * average rating as search and the details page.
  */
 @Module({
   imports: [
@@ -23,6 +26,7 @@ import { Favourite, FavouriteSchema } from './schemas/favourite.schema';
       { name: Itinerary.name, schema: ItinerarySchema },
       { name: User.name, schema: UserSchema },
     ]),
+    HotelBookingsModule,
   ],
   controllers: [FavouritesController],
   providers: [FavouritesService],

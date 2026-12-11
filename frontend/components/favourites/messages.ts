@@ -17,11 +17,3 @@ export function favouriteErrorMessage(
   if (error.status === 403) return 'Only traveller accounts have favourites.';
   return error.message;
 }
-
-/** A city id from the predefined list (`new-york`) as a readable name. */
-export function placeName(cityId: string): string {
-  return cityId
-    .split(/[-_]/)
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ');
-}
