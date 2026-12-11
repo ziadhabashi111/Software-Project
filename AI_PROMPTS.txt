@@ -1143,3 +1143,14 @@ No notifications can be created from the frontend, so marking a real notificatio
 not been tested with real data.
 ================================================
 ================================================
+================================================
+Date: 2026-12-11
+Student: Noureldin (assigned owner). The tool was run by another student on his behalf (name to be added)
+Tool: Claude Code
+Related Requirement: HTL-02, HTL-11, HTL-12, HTL-15, HTL-22, HTL-24, ITN-25, ITN-28 (Milestone 2 frontend)
+Prompt:
+"go to the repo called software project and search what does nour have to do", then "Yes, start" (build the listed hotel pages)
+
+How the output was used:
+Claude Code wrote the hotel search page with filters, sorting and paging, the hotel details page with free rooms for the chosen dates and reviews, the hotel moderator reservations page, the HotelSuggestions component for the itinerary editor and the itinerary PDF download button. The three pages are dynamic SSR because rooms, prices and reservations change per request. Claude Code ran lint, typecheck, the rule gate and the build, and checked the pages against the real backend on a temporary in-memory database with test data. HotelSuggestions and the PDF button are not mounted on any page yet. The student review of the diff is still pending.
+================================================
