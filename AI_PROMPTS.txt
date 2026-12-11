@@ -1440,8 +1440,6 @@ edit, empty reply (400 text), another hotel's review (403), hidden review (404),
 again (404); a guest goes to login with next=, a user is turned away. I reviewed the diff.
 
 
-================================================
-
 Date: 2026-12-11
 Student: Ziad Habashi
 Tool: Claude
@@ -1454,3 +1452,21 @@ How the output was used:
 Claude added the button to the editor header next to Delete, and to the action row of the public
 itinerary page (still ISR, since the button is a client island). I ran lint, tsc, check-rules and
 build. Still to do by hand with the real backend: download a PDF as the owner and as a visitor.
+=======
+Student: Ziad Mohannad
+Tool: Claude
+Related Requirement: BON-01 (admin analytics, bonus)
+Prompt:
+I asked Claude for the code, where to put each
+file, and which commands to run: an admin-only endpoint that shows bookings and revenue per provider
+for a chosen period, and a dashboard page for it.
+
+How the output was used:
+Claude gave me the finished code for the backend and the frontend. The backend has a new service,
+controller and query validation in the admin folder, a small change to admin.module.ts, and unit
+tests. Revenue is defined as what travellers paid minus what was refunded, and this is written in the
+Swagger description. The frontend has the /admin/analytics page with a date filter, three summary boxes
+and a table of airlines and hotels, plus loading and error pages. I created the files myself and ran
+tsc, lint, the tests, check-rules and the build. I did not test the endpoint in Swagger or log in as
+an admin to see the page, because Habashi will check that. I reviewed the diff.
+
