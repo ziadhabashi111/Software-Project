@@ -672,6 +672,27 @@ Built test-first: pure, unit-tested pieces (cloneDays deep copy with a day-id ma
 
 ================================================
 Date: 2026-11-19
+Student: Abdelrahman
+Tool: Claude Code (claude-sonnet-4-6)
+Related Requirement: HTL-01, HTL-02, HTL-09, HTL-10
+Prompt:
+"pull all the changes and sync my part to whats new then for every issue open a pr on branch develop"
+
+How the output was used:
+Claude fetched upstream/develop, read the full codebase architecture (global AuthGuard/RolesGuard,
+Role enum from auth.types, HotelInventory registry pattern, ProviderDirectory for ACC-15,
+HotelReservationQueries from hotel-bookings module), then generated Issue 31 code:
+- Hotel, Room, RoomAvailability schemas (Mongoose v9 HydratedDocument pattern)
+- CreateHotelDto, UpdateHotelDto, SetPoliciesDto (HTL-09+10 combined)
+- HotelsService implementing HotelInventory + ProviderHandler, registered in onModuleInit()
+- HotelsController with @Public() on GET /hotels/:id, @Roles() on write endpoints
+- Updated hotels.module.ts to import AdminModule + HotelBookingsModule
+- Added assertCanManageHotel to hotel-access.ts
+All adapted to the real develop architecture (no duplicate guards/enums). Reviewed the diff.
+================================================
+
+================================================
+Date: 2026-11-19
 Student: Habashi
 Tool: Claude Code
 Related Requirement: ITN-12, GEN-08
@@ -1174,4 +1195,16 @@ Open the M2 plan and do all of my issues (Ahmed Ismail): the shared report butto
 
 How the output was used:
 Built my M2 rows of docs/milestone-2-plan.md on the shell, only in my own folders: <ReportButton type id /> in components/report (guest -> login and back, ALREADY_REPORTED handled, own-content 400 shown); /blog listing and keyword search (dynamic SSR, URL state), /blog/[id] published post (ISR 60s, generateMetadata, likes/comments/edit/report as client islands, never reads cookies), /blog/authors/[id] (ISR, further pages load in a client island), /blog/tags/[tag] (dynamic SSR), /blog/mine with draft/published filter and delete confirmation, /blog/new and /blog/mine/[id] editor (drafts, publish, move to drafts, tags, images with client JPG/PNG/5 MB/5-image checks, leave-without-saving confirmation, BLG-13 picker of my public itineraries); /itineraries/public search (dynamic SSR) and /itineraries/public/[id] (ISR) with the clone button and budget; /admin/reports queue with dismiss/hide/delete confirmations, 409 handled, revalidatePublic after hide/delete. Types in lib/types/blog.ts and lib/types/public-itineraries.ts, calls in lib/api/blog*.ts, lib/api/public-itineraries.ts and lib/api/public-content.ts (anonymous ISR fetch). Verified: lint, tsc, rule gate and build pass (blog/[id], authors/[id], itineraries/public/[id] are ISR; lists, search, editor and admin are dynamic), and every page rendered against a mock backend returning the Swagger examples (404 -> not-found page, 400 filter error, guest redirected to login from /blog/mine and /admin/reports, no cookies sent from ISR pages). Still to do by hand with the real backend: the full flows as user and admin and the 375 px check. I reviewed the diff.
+================================================
+
+================================================
+Date: 2026-12-11
+Student: Abdelrahman
+Tool: Claude Code (claude-opus-5-5)
+Related Requirement: HTL-01, HTL-03, HTL-04, HTL-05, HTL-06, HTL-08, HTL-09, HTL-10 (hotel moderator dashboard UI)
+Prompt:
+"do the tasks that are required for abdelrahman"
+
+How the output was used:
+Claude read docs/milestone-2-plan.md (my rows), docs/frontend-architecture.md, the shell (lib/api, lib/auth.server, lib/load.server, components/ui) and the backend hotels controllers, DTOs and views, then built the hotel moderator dashboard in my own folders only: lib/types/hotels.ts, lib/api/hotels.ts (browser writes), lib/api/hotels.server.ts (GET reads + requireHotelModerator using the linked providerId), components/hotel-moderator/* and app/hotel-moderator/ with layout tabs. Pages: /hotel-moderator (profile, photos with JPG/PNG/5 MB/5-photo checks, check-in/out times and cancellation tiers), /hotel-moderator/rooms (add, edit, deactivate/reactivate and delete with confirmation; ROOM_RESERVED and ROOM_HAS_RESERVATIONS handled by code), /hotel-moderator/availability (bookable ranges add/change/remove with AVAILABILITY_IN_USE, blocked dates block/lift), /hotel-moderator/calendar (HTL-08 night-by-night grid, period and page in the URL, max 62 days). All four are dynamic SSR with the moderator's cookies; forms are client components. Each route has loading and error states, field errors from errors[] and toasts. Verified: lint, tsc, check-rules and npm run build pass (all four routes ƒ). Not yet done: the manual walkthrough as hotel moderator, guest and wrong role at 375 px, because no backend .env/database was available locally. I reviewed the diff.
 ================================================
