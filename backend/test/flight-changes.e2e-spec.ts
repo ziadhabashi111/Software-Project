@@ -7,6 +7,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { MongoMemoryReplSet } from 'mongodb-memory-server';
 import { Model, Types } from 'mongoose';
 import request from 'supertest';
+import { AdminAnalyticsService } from '../src/admin/admin-analytics.service';
 import { configureApp } from '../src/app.setup';
 import { PasswordService } from '../src/auth/password.service';
 import { BookingStatus } from '../src/common/booking-status/booking-status';
@@ -611,6 +612,59 @@ describe('Change a confirmed flight booking (FLT-27; real AppModule, MongoDB rep
     ]);
     expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
     expect(await cabin(to)).toMatchObject({ bookedSeats: 1, heldSeats: 0 });
+  });
+
+  it('counts change payments and refunds in the admin analytics (BON-01)', async () => {
+    const carrier = await airlines.create({
+      name: 'Ledger Air',
+      code: 'LA',
+      isActive: true,
+      baggagePolicy: { extraBagPrice: 30, maxExtraBags: 2 },
+      cancellationPolicy: [{ daysBefore: 7, refundPercent: 50 }],
+    });
+    const at = { airlineId: carrier._id };
+    // 200 paid, then 90 more for a dearer flight.
+    const dearer = await confirmedBooking(
+      await makeFlight({ ...at, price: 200 }),
+    );
+    const res = await change(
+      dearer.agent,
+      dearer.booking.id,
+      {
+        flightId: (await makeFlight({ ...at, price: 290, departInDays: 48 }))
+          .id,
+      },
+      true,
+    ).expect(200);
+    const changeId = (res.body as PreviewBody).changeId!;
+    await dearer.agent
+      .post('/api/payments')
+      .send({ bookingType: 'flight-change', bookingId: changeId })
+      .expect(201);
+    await paySucceeded(intentFor(changeId).id);
+    // 300 paid, then 80 sent back for a cheaper flight.
+    const cheaper = await confirmedBooking(
+      await makeFlight({ ...at, price: 300 }),
+    );
+    await change(
+      cheaper.agent,
+      cheaper.booking.id,
+      {
+        flightId: (await makeFlight({ ...at, price: 220, departInDays: 47 }))
+          .id,
+      },
+      true,
+    ).expect(200);
+
+    const report = await moduleRef.get(AdminAnalyticsService).report({});
+    expect(
+      report.providers.find((p) => p.providerId === carrier.id),
+    ).toMatchObject({
+      confirmedBookings: 2,
+      grossRevenue: 590,
+      refunded: 80,
+      netRevenue: 510,
+    });
   });
 
   it('refunds a cancellation across both payments after a dearer change, newest first', async () => {

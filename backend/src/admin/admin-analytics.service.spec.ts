@@ -7,6 +7,8 @@ const ID = {
   flightCancelled: new Types.ObjectId(),
   hotelPaid: new Types.ObjectId(),
   hotelUnpaid: new Types.ObjectId(),
+  dearerChange: new Types.ObjectId(),
+  cheaperChange: new Types.ObjectId(),
 };
 
 function booking(
@@ -30,14 +32,47 @@ function booking(
   };
 }
 
-function modelReturning(rows: unknown[]) {
+interface MoneyRow {
+  bookingType: string;
+  bookingId: Types.ObjectId;
+  amount: number;
+}
+type MoneyFilter = {
+  $or: { bookingType: string; bookingId: { $in: unknown[] } }[];
+};
+
+/** Applies the type and id parts of the filter, like the real collection. */
+function modelReturning(rows: MoneyRow[]) {
   return {
-    find: () => ({ select: () => ({ lean: () => Promise.resolve(rows) }) }),
+    find: (filter: MoneyFilter) => ({
+      select: () => ({
+        lean: () =>
+          Promise.resolve(
+            rows.filter((row) =>
+              filter.$or.some(
+                (part) =>
+                  part.bookingType === row.bookingType &&
+                  part.bookingId.$in
+                    .map(String)
+                    .includes(String(row.bookingId)),
+              ),
+            ),
+          ),
+      }),
+    }),
   };
 }
 
-function build(items: AdminBookingRecord[]) {
+function build(
+  items: AdminBookingRecord[],
+  changes: {
+    owners?: Map<string, string>;
+    payments?: MoneyRow[];
+    refunds?: MoneyRow[];
+  } = {},
+) {
   const sources = {
+    changeOwners: jest.fn().mockResolvedValue(changes.owners ?? new Map()),
     list: jest.fn().mockResolvedValue({
       items,
       total: items.length,
@@ -49,9 +84,11 @@ function build(items: AdminBookingRecord[]) {
     { bookingType: 'flight', bookingId: ID.flightPaid, amount: 200 },
     { bookingType: 'flight', bookingId: ID.flightCancelled, amount: 150 },
     { bookingType: 'hotel', bookingId: ID.hotelPaid, amount: 300.5 },
+    ...(changes.payments ?? []),
   ]);
   const refunds = modelReturning([
     { bookingType: 'flight', bookingId: ID.flightCancelled, amount: 100 },
+    ...(changes.refunds ?? []),
   ]);
   const service = new AdminAnalyticsService(
     sources as unknown as BookingSources,
@@ -92,6 +129,40 @@ describe('AdminAnalyticsService (BON-01)', () => {
       grossRevenue: 300.5,
       refunded: 0,
       netRevenue: 300.5,
+    });
+  });
+
+  it('credits flight-change charges and refunds to the airline of the booking', async () => {
+    // FLT-27: these records carry the id of the change, not of the booking.
+    const { service } = build(items, {
+      owners: new Map([
+        [ID.dearerChange.toString(), ID.flightPaid.toString()],
+        [ID.cheaperChange.toString(), ID.flightPaid.toString()],
+      ]),
+      payments: [
+        {
+          bookingType: 'flight-change',
+          bookingId: ID.dearerChange,
+          amount: 50,
+        },
+      ],
+      refunds: [
+        {
+          bookingType: 'flight-change',
+          bookingId: ID.cheaperChange,
+          amount: 140,
+        },
+      ],
+    });
+    const report = await service.report({});
+
+    expect(report.providers.find((p) => p.providerId === 'a1')).toMatchObject({
+      confirmedBookings: 1,
+      cancelledBookings: 1,
+      totalBookings: 2,
+      grossRevenue: 400,
+      refunded: 240,
+      netRevenue: 160,
     });
   });
 

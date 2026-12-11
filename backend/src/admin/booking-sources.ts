@@ -40,6 +40,12 @@ export interface BookingSource {
   find(
     query: AdminBookingQuery,
   ): Promise<{ items: AdminBookingRecord[]; total: number }>;
+  /**
+   * Optional: paid changes of these bookings (FLT-27), as change id -> booking
+   * id. Their payments and refunds are stored under the id of the change, so
+   * revenue (BON-01) needs this to credit them to the booking.
+   */
+  changeOwners?(bookingIds: string[]): Promise<Map<string, string>>;
 }
 
 export interface BookingFilter {
@@ -59,6 +65,24 @@ export class BookingSources {
 
   register(source: BookingSource): void {
     this.sources.push(source);
+  }
+
+  /** Change id -> booking id for the given bookings of one type (FLT-27). */
+  async changeOwners(
+    type: AdminBookingType,
+    bookingIds: string[],
+  ): Promise<Map<string, string>> {
+    const owners = new Map<string, string>();
+    if (bookingIds.length === 0) return owners;
+    for (const source of this.sources) {
+      if (source.type !== type || !source.changeOwners) continue;
+      for (const [changeId, bookingId] of await source.changeOwners(
+        bookingIds,
+      )) {
+        owners.set(changeId, bookingId);
+      }
+    }
+    return owners;
   }
 
   /**
