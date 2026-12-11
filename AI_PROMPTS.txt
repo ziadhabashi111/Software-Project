@@ -1463,3 +1463,57 @@ Swagger description. The frontend has the /admin/analytics page with a date filt
 and a table of airlines and hotels, plus loading and error pages. I created the files myself and ran
 tsc, lint, the tests, check-rules and the build. I did not test the endpoint in Swagger or log in as
 an admin to see the page, because Habashi will check that. I reviewed the diff.
+================================================
+
+Date: 2026-12-11
+Student: Yahia Tarek
+Tool: Claude Code
+Related Requirement: GEN-01 (notification list page)
+Prompt:
+Fix the "Notifications" link in the user's nav, which pointed to /notifications although no such
+page existed (a 404).
+
+How the output was used:
+Claude added /notifications: dynamic SSR with the user's cookies, 10 a page, newest first, any
+role sees only their own notifications (GET /api/notifications). A client list marks one or all
+as read (PATCH /notifications/:id/read, /notifications/read-all) with a busy button, a toast and a
+refresh; unread items are marked in weight and for screen readers, not by colour alone. Loading,
+error and empty states, and a "See all notifications" link in the bell so moderators and admins
+can reach it too. In the same PR the bell's raw colours (bg-red-600, bg-white, text-red-600) were
+swapped for the design tokens (GEN-17) and its button now announces the unread count and whether
+it is open. Lint, tsc, check-rules and build pass. I reviewed the diff.
+================================================
+
+Date: 2026-12-11
+Student: Yahia Tarek
+Tool: Claude Code
+Related Requirement: FLT-01, HTL-01 (admin creates an airline or hotel profile), ACC-13
+Prompt:
+Fix what is left: POST /api/airlines and POST /api/hotels (admin) had no screen, so an admin could
+not set up a new airline or hotel from the UI, only type an existing id into the moderator form.
+
+How the output was used:
+Claude read CreateAirlineDto and CreateHotelDto and added /admin/providers/new: one form that
+switches between airline (name, code) and hotel (name, address, country and city from the official
+lists, star class, optional description and amenities), with the backend's field errors next to
+each field and a 409 on a taken airline code shown by the code field. After saving it shows the new
+id and links to /admin/accounts/new with the role and id filled in; the moderator form now accepts
+those as starting values and looks the provider up. A "Create airline or hotel" button on the
+accounts page. Lint, tsc, check-rules and build pass. I reviewed the diff.
+================================================
+
+Date: 2026-12-11
+Student: Yahia Tarek
+Tool: Claude Code
+Related Requirement: GEN-10 (admin hides or deletes content directly), GEN-09 (report a review)
+Prompt:
+Fix what is left: the admin could resolve reports but had no way to hide or delete a post,
+comment, review or itinerary directly (DELETE /api/admin/content/:type/:id?mode=hide|delete).
+
+How the output was used:
+Claude saw that every piece of content already mounts the shared ReportButton, which rendered
+nothing for admins, and made it show AdminModerateButtons for an admin instead: Hide and Delete,
+each behind a ConfirmDialog, a toast, the public page refreshed for posts and itineraries, and a
+redirect to the listing after deleting the item whose page is open. It also found that hotel
+reviews still used the disabled ReportSlot placeholder, so nobody could report a review, and
+swapped in the real ReportButton. Lint, tsc, check-rules and build pass. I reviewed the diff.

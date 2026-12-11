@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { errorMessage, fieldMessages, textareaClassName } from '@/components/blog/errors';
+import { AdminModerateButtons } from '@/components/admin/AdminModerateButtons';
 import { Button } from '@/components/ui/Button';
 import { FormField } from '@/components/ui/FormField';
 import { useToast } from '@/components/ui/Toast';
@@ -60,6 +61,8 @@ export function ReportButton({
   }, [open, busy]);
 
   if (loading) return null;
+  // Admins act directly instead of reporting (GEN-10).
+  if (user?.role === 'admin') return <AdminModerateButtons type={type} id={id} />;
   if (user && user.role !== 'user') return null;
 
   function close() {
