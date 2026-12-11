@@ -47,8 +47,8 @@ export default async function AdminReportsPage({
           reason={loaded.reason}
           forbiddenMessage="The reports queue is for administrators only."
           missingTitle="We could not load the reports"
-          backHref="/admin"
-          backLabel="Admin home"
+          backHref="/admin/accounts"
+          backLabel="Accounts"
         />
       )}
     </main>

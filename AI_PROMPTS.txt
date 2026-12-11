@@ -1576,3 +1576,22 @@ nothing changed there; I leave that variable out of my .env. The EMAIL_NOT_VERIF
 handled in the forms, so turning the switch back on still shows a clear message. I ran lint, tsc,
 check-rules and build.
 
+
+Date: 2026-12-11
+Student: Yahia Tarek
+Tool: Claude Code
+Related Requirement: BON-01, FLT-27, ITN-01, ITN-07, ITN-21, HTL-06, HTL-20, GEN-09, ACC-02, ACC-05, ACC-19
+Prompt:
+Audit the latest develop end to end (links, wiring, errors, every endpoint) as the final review
+before main, then fix every finding and merge the fixes into develop.
+
+How the output was used:
+Claude ran the whole project against a local in-memory database and a Stripe stand-in, and listed
+what was broken. It then fixed: menu links to pages that did not exist or could not be reached;
+deleting a day or an itinerary, which never sent the confirmation the backend requires; the 404
+after copying an itinerary; analytics that ignored the payments and refunds of flight changes; the
+missing CORS headers on 429 and 403 answers; the calendar width on phones. It added the Next.js
+rewrite and the proxy count needed when the frontend and backend are on different hosts, and
+brought the ACC-02 and deployment docs in line with the code. The backend fixes started from
+failing tests. Lint, tsc, unit, e2e, check-rules and build pass, and the fixed flows were repeated
+in a browser. A real Stripe card, real email and real hosts were not part of these checks.

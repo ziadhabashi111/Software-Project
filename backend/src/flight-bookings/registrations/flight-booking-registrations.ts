@@ -17,14 +17,19 @@ import {
 import { FlightBookingExpiryService } from '../flight-booking-expiry.service';
 import { parseStatus } from '../rules/status-labels';
 import {
+  FlightBookingChange,
+  FlightBookingChangeDocument,
+} from '../schemas/flight-booking-change.schema';
+import {
   FlightBooking,
   FlightBookingDocument,
 } from '../schemas/flight-booking.schema';
 
 /**
  * Plugs flight bookings into the account and admin modules (Habashi):
- * ACC-12 (no deactivation with an upcoming Confirmed flight) and ACC-17 (the
- * admin's read-only list of all bookings).
+ * ACC-12 (no deactivation with an upcoming Confirmed flight), ACC-17 (the
+ * admin's read-only list of all bookings) and BON-01 (which booking a paid
+ * flight change belongs to).
  */
 @Injectable()
 export class FlightBookingRegistrations
@@ -38,6 +43,8 @@ export class FlightBookingRegistrations
     @InjectModel(Flight.name) private readonly flights: Model<FlightDocument>,
     @InjectModel(Airline.name)
     private readonly airlines: Model<AirlineDocument>,
+    @InjectModel(FlightBookingChange.name)
+    private readonly changes: Model<FlightBookingChangeDocument>,
     private readonly blockers: DeactivationBlockers,
     private readonly sources: BookingSources,
     private readonly expiry: FlightBookingExpiryService,
@@ -87,6 +94,22 @@ export class FlightBookingRegistrations
         _id: { $in: flightIds },
         arrivalUtc: { $gt: now },
       })) !== null
+    );
+  }
+
+  /** BON-01: the flight changes (FLT-27) of these bookings. */
+  async changeOwners(bookingIds: string[]): Promise<Map<string, string>> {
+    const changes = await this.changes
+      .find({
+        booking: { $in: bookingIds.map((id) => new Types.ObjectId(id)) },
+      })
+      .select('booking')
+      .lean();
+    return new Map(
+      changes.map((change) => [
+        change._id.toString(),
+        change.booking.toString(),
+      ]),
     );
   }
 

@@ -3,6 +3,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, OpenAPIObject, SwaggerModule } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
+import { REFRESH_COOKIE } from './auth/auth.constants';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { originCheck } from './common/security/origin-check';
 import {
@@ -13,6 +14,7 @@ import {
 import { securityHeaders } from './common/security/security-headers';
 import { buildValidationException } from './common/validation/validation-errors';
 import { corsOrigin } from './config/cors';
+import { proxyCount } from './config/trust-proxy';
 
 /**
  * Shared HTTP setup. Used by main.ts and by the e2e tests so tests run
@@ -26,10 +28,16 @@ export function configureApp(app: INestApplication): void {
   const express = app as NestExpressApplication;
   express.disable('x-powered-by');
   // Behind a proxy (deployment), req.ip and Secure cookies need the real client.
-  if (config.get<string>('TRUST_PROXY') === 'true')
-    express.set('trust proxy', 1);
+  const proxies = proxyCount(config.get<string>('TRUST_PROXY'));
+  if (proxies > 0) express.set('trust proxy', proxies);
 
   app.setGlobalPrefix('api');
+  // First, so the 403 and 429 below carry the CORS headers too: without them
+  // the browser hides the answer and the UI can only report a network error.
+  app.enableCors({
+    origin: frontend,
+    credentials: true, // httpOnly auth cookies
+  });
   app.use(securityHeaders({ production: env === 'production' }));
   app.use(originCheck(frontend));
   // The e2e suites log in hundreds of times from one address.
@@ -46,14 +54,10 @@ export function configureApp(app: INestApplication): void {
     }),
   );
   app.useGlobalFilters(new AllExceptionsFilter());
-
-  app.enableCors({
-    origin: frontend,
-    credentials: true, // httpOnly auth cookies
-  });
 }
 
 const MINUTE = 60_000;
+const SESSION_COOKIE = new RegExp(`(?:^|;\\s*)${REFRESH_COOKIE}=`);
 
 /** Per client IP and minute: bcrypt-heavy auth routes and disk-filling uploads. */
 function AUTH_AND_UPLOAD_LIMITS(): RouteRateLimit[] {
@@ -78,6 +82,9 @@ function AUTH_AND_UPLOAD_LIMITS(): RouteRateLimit[] {
       path: /^\/api\/auth\/refresh$/,
       name: 'refresh',
       limiter: new RateLimiter(30, MINUTE),
+      // A guest's page load asks once for a session. Without the cookie that
+      // is a plain 401, so it must not use up the budget of real sessions.
+      counts: (req) => SESSION_COOKIE.test(req.headers.cookie ?? ''),
     },
     {
       method: 'PATCH',

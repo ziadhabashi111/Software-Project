@@ -67,7 +67,7 @@ export function StatusCalendar({ view }: { view: RoomStatusView }) {
           );
         })}
       </ul>
-      <div className="overflow-x-auto rounded-lg border border-border bg-surface">
+      <div className="relative overflow-x-auto rounded-lg border border-border bg-surface">
         <table className="border-collapse text-xs">
           <caption className="sr-only">
             Room status from {formatDate(view.from)} to {formatDate(view.to)}

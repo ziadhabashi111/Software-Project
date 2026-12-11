@@ -3,13 +3,16 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { BookingStatus } from '../common/booking-status/booking-status';
 import { PLATFORM_CURRENCY } from '../payments/platform-currency';
-import type { RefundStatus } from '../payments/refund.service.interface';
+import type {
+  BookingType,
+  RefundStatus,
+} from '../payments/refund.service.interface';
 import { Payment } from '../payments/schemas/payment.schema';
 import type { PaymentDocument } from '../payments/schemas/payment.schema';
 import { Refund } from '../payments/schemas/refund.schema';
 import type { RefundDocument } from '../payments/schemas/refund.schema';
 import { BookingSources } from './booking-sources';
-import type { AdminBookingRecord } from './booking-sources';
+import type { AdminBookingRecord, AdminBookingType } from './booking-sources';
 import { parseRangeDate } from './date-range';
 import { AnalyticsQueryDto } from './dto/analytics.dto';
 
@@ -81,8 +84,9 @@ function finish(figures: AnalyticsFigures): AnalyticsFigures {
  * BON-01: bookings and revenue per provider over a period.
  *
  * Revenue is net of refunds: what travellers paid for a provider's bookings,
- * minus what was sent back to them. The period is applied to the booking's
- * start date (departure or check-in), the same as the admin booking list.
+ * minus what was sent back to them. Fare differences of flight changes
+ * (FLT-27) count too. The period is applied to the booking's start date
+ * (departure or check-in), the same as the admin booking list.
  */
 @Injectable()
 export class AdminAnalyticsService {
@@ -124,38 +128,53 @@ export class AdminAnalyticsService {
     }
 
     if (bookings.length > 0) {
-      const ids = bookings.map((booking) => new Types.ObjectId(booking.id));
+      const idsOf = (type: AdminBookingType): string[] =>
+        bookings.filter((b) => b.type === type).map((b) => b.id);
+      const changeOwners = await this.sources.changeOwners(
+        'flight',
+        idsOf('flight'),
+      );
+      const recordsOf = (bookingType: BookingType, ids: string[]) => ({
+        bookingType,
+        bookingId: { $in: ids.map((id) => new Types.ObjectId(id)) },
+      });
+      const ofTheseBookings = [
+        recordsOf('flight', idsOf('flight')),
+        recordsOf('hotel', idsOf('hotel')),
+        recordsOf('flight-change', [...changeOwners.keys()]),
+      ];
+      /** The booking a payment or refund belongs to. */
+      const bookingOf = (record: {
+        bookingType: string;
+        bookingId: Types.ObjectId;
+      }): AdminBookingRecord | undefined => {
+        const id = record.bookingId.toString();
+        return byBooking.get(
+          record.bookingType === 'flight-change'
+            ? `flight:${changeOwners.get(id)}`
+            : `${record.bookingType}:${id}`,
+        );
+      };
       const [payments, refunds] = await Promise.all([
         this.payments
-          .find({
-            bookingType: { $in: ['flight', 'hotel'] },
-            bookingId: { $in: ids },
-            status: { $in: PAID_STATES },
-          })
+          .find({ $or: ofTheseBookings, status: { $in: PAID_STATES } })
           .select('bookingType bookingId amount')
           .lean(),
         this.refunds
-          .find({
-            bookingType: { $in: ['flight', 'hotel'] },
-            bookingId: { $in: ids },
-            status: { $in: COUNTED_REFUNDS },
-          })
+          .find({ $or: ofTheseBookings, status: { $in: COUNTED_REFUNDS } })
           .select('bookingType bookingId amount')
           .lean(),
       ]);
 
       const paid = new Set<string>();
       for (const payment of payments) {
-        const key = `${payment.bookingType}:${payment.bookingId.toString()}`;
-        const booking = byBooking.get(key);
+        const booking = bookingOf(payment);
         if (!booking) continue;
         rowOf(booking).grossRevenue += payment.amount;
-        paid.add(key);
+        paid.add(keyOf(booking));
       }
       for (const refund of refunds) {
-        const booking = byBooking.get(
-          `${refund.bookingType}:${refund.bookingId.toString()}`,
-        );
+        const booking = bookingOf(refund);
         if (booking) rowOf(booking).refunded += refund.amount;
       }
       for (const booking of bookings) {

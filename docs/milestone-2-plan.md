@@ -85,7 +85,7 @@ Every mandatory requirement ID below is from `docs/requirements/REQUIREMENTS.md`
 | P1 | Admin accounts: list with search, filter and pagination; create moderator; suspend and reactivate; deactivate and reactivate a provider | `app/admin/accounts/` | ACC-13, 14, 15, 16, 17 |
 | P1 | My itineraries (create, edit, delete with confirmation) and the editor: days, city groups with subtotals, activities, images, reorder, visibility toggle. **Waits on:** Youssef's budget panel + flight search, Noureldin's hotel suggestions (mount with placeholders until they land) | `app/itineraries/` | ITN-01, 03, 05, 07, 08, 09, 10, 12, 20 |
 | P2 | Admin audit logs (list with filters and pagination) | `app/admin/audit-logs/` | GEN-07 |
-| P3 | Verify-email page and banner with resend (**done, now required for booking: section 10**); forgot-password and reset-password pages | `app/(auth)/` | ACC-02, ACC-07 |
+| P3 | Verify-email page with resend (**done; optional for booking: section 10**); forgot-password and reset-password pages | `app/(auth)/` | ACC-02, ACC-07 |
 | P3 | Linked-bookings panel in the editor (attach a confirmed flight or hotel booking to a day) | `app/itineraries/` | ITN-27 |
 | P3 | **Bonus to finish — GEN-01-B email notifications (backend).** Send the booking-confirmation, cancellation, refund, flight-schedule-change and account/provider-suspension notifications, and moderator invitations, by email through `MailService`. Verification and reset emails already work; wire the rest into `NotificationService` so in-app notifications keep working if email fails | `backend/src/notifications`, `backend/src/mail` | GEN-01-B |
 | Release | Merge `develop` into `main`, fresh-clone check, final zip (11/12) | | |
@@ -168,7 +168,7 @@ Eight bonuses have a finished, merged backend and need only their UI. Three stil
 
 | Bonus | Backend status | What is left | Owner | Priority |
 |---|---|---|---|---|
-| ACC-02 email verification | Done | Frontend done (page, banner, resend). Booking now requires it: set up SMTP and the switch, see section 10 | Habashi | P3 |
+| ACC-02 email verification | Done | Frontend done (page, resend). Not enforced by default: section 10 lists what to set before claiming it | Habashi | P3 |
 | ACC-07 forgot / reset password | Done | Forgot and reset pages | Habashi | P3 |
 | ITN-27 link bookings to itinerary days | Done | Linked-bookings panel in the editor | Habashi | P3 |
 | ITN-28 itinerary PDF export | Done | Download-as-PDF button | Noureldin | P3 |
@@ -185,9 +185,27 @@ Eight bonuses have a finished, merged backend and need only their UI. Three stil
 Deployment is done **only after everything else is finished, verified and merged into `main`**, and only if time allows. It is not scheduled into the build days above and it blocks no one.
 
 - The go/no-go date in the original plan (Sat 5/12) has passed with no rehearsal, so deployment is now a judgement call by Habashi after the 11/12 submission is safe on `main`.
-- If attempted: deploy the backend (Render, Railway or Fly.io) and the frontend (Vercel), set environment variables in the dashboards only (`TRUST_PROXY=true`, the exact `FRONTEND_URL`), connect to Atlas, seed once, register the Stripe webhook for the deployed backend and test one payment (Ziad).
+- If attempted: deploy the backend (Render, Railway or Fly.io) and the frontend (Vercel), set environment variables in the dashboards only (table below), connect to Atlas, seed once, register the Stripe webhook for the deployed backend and test one payment (Ziad).
 - **Warning:** with the deployment bonus, only the deployed version is graded, so a broken deployment would also cost mandatory marks. Do not opt in unless the deployed app passes the full all-roles walkthrough. If it cannot be made to pass, do not apply for this bonus.
 - Owner: Habashi (with Ziad for Stripe).
+
+Settings that differ from local development:
+
+| Where | Variable | Value | If it is wrong |
+|---|---|---|---|
+| Frontend | `BACKEND_URL` | Origin of the backend, no `/api`, e.g. `https://safar-api.example.com`. Set it for the build **and** at run time | Login succeeds and then every private page returns to login |
+| Frontend | `NEXT_PUBLIC_API_URL` | `/api` (the browser stays on the frontend's origin) | Same as above |
+| Backend | `NODE_ENV` | `production` | No HSTS header; emails with links are written to the log |
+| Backend | `FRONTEND_URL` | Exact origin of the frontend, `https`, no path | `403 ORIGIN_NOT_ALLOWED` on every change |
+| Backend | `COOKIE_SECURE`, `COOKIE_SAMESITE`, `COOKIE_DOMAIN` | `true`, `lax`, unset | Cookies are dropped |
+| Backend | `TRUST_PROXY` | Number of proxies in front of the backend: `true` (or `1`) for the host's own, `2` when the frontend host forwards `/api` as above | Too low: all visitors share one rate limit (10 logins a minute in total). Too high: a client can fake its address |
+| Backend | `UPLOAD_DIR` | Folder on a persistent disk | Uploaded images disappear at the next deploy |
+| Backend | `UPLOAD_PUBLIC_URL` | `https://<frontend>/uploads` (forwarded) or `https://<backend>/uploads` | Broken images |
+| Backend | `SMTP_*`, `MAIL_FROM` | A real mail server; check that the host allows outgoing SMTP | Reset and verification emails never arrive |
+| Backend | `STRIPE_WEBHOOK_SECRET` | The secret of the webhook registered for `https://<backend>/api/payments/webhook` | Bookings stay Pending Payment |
+
+Check the rate limit after deploying: from two different networks, send 11 wrong
+logins from the first; the second must still be able to log in.
 
 ## 8. Definition of done for every pull request
 
@@ -212,35 +230,29 @@ uses the shared tokens and `components/ui/*`, a later restyle is mostly changing
 the tokens and the shared components in one place, not every page. Keep raw hex
 and arbitrary values out of pages now so that stays true.
 
-## 10. Email verification is required to book (ACC-02)
+## 10. Email verification is optional (ACC-02)
 
-**Decision:** a new user must verify their email before booking a flight or hotel.
-The backend already enforces this on the steps that hold inventory,
-`POST /flight-bookings/hold` and `POST /hotel-bookings`, when it runs with
-`EMAIL_VERIFICATION_REQUIRED=true` (error `EMAIL_NOT_VERIFIED`, HTTP 403); the UI
-explains it up front and offers the fix, so a user is never stopped only at the
-last step.
+**Decision (changed after the first version of this plan):** booking does not
+require a verified email. The up-front blocks in the booking forms and the banner
+under the nav were removed. The verification email, the `/verify-email` page and
+the resend action stay.
 
-**What the frontend does** (`components/auth/`, `app/(auth)/verify-email/`):
-- `/verify-email?token=…` is the page the emailed link opens. It uses the link
-  once, refreshes the session, and handles an invalid, expired or used link by
-  offering a new one.
-- A banner under the nav tells a logged-in traveller with an unverified email why
-  booking is blocked, with **Resend link** and **I have verified**.
-- The booking forms (Yahia's, Noureldin's) read `user.emailVerified` from
-  `useAuth()` and tell the user before they fill the form in.
+**What works now** (`app/(auth)/verify-email/`): `/verify-email?token=…` is the
+page the emailed link opens. It uses the link once, refreshes the session, and
+handles an invalid, expired or used link by offering a new one.
 
-**What must be configured for it to work for real** (environment only, never
-committed; `.env.example` lists the names):
-1. `EMAIL_VERIFICATION_REQUIRED=true` on the backend. It is off by default, so
-   nothing is enforced until this is set.
-2. A working SMTP server (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`,
-   `SMTP_SECURE`, `MAIL_FROM`). With no `SMTP_HOST`, the email is only written to
-   the backend log, which is fine for development and useless for a grader.
-3. `FRONTEND_URL` set to the exact address of the frontend, because the link in
+**The switch.** With `EMAIL_VERIFICATION_REQUIRED=true` the backend refuses
+`POST /flight-bookings/hold` and `POST /hotel-bookings` with `403
+EMAIL_NOT_VERIFIED` until the email is verified, and the booking forms show that
+message. It is off by default. To turn it on:
+1. Set `EMAIL_VERIFICATION_REQUIRED=true` on the backend.
+2. Configure a working SMTP server (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`,
+   `SMTP_PASS`, `SMTP_SECURE`, `MAIL_FROM`). With no `SMTP_HOST` the email is only
+   written to the backend log, which is useless for a grader.
+3. Set `FRONTEND_URL` to the exact address of the frontend, because the link in
    the email is built from it.
 
-**Before the final walkthrough:** register a fresh user, receive the real email,
-open the link, and book. If real email cannot be made reliable, seeded users are
-already verified, so the booking flows can still be demonstrated; say so in the
-submission rather than leaving verification half-working.
+**Before claiming the ACC-02 bonus:** turn the switch on, register a fresh user,
+receive the real email, open the link and book. If that is not done, say in the
+submission that verification is available but not enforced. Seeded users are
+already verified.

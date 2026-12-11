@@ -8,7 +8,12 @@
  * Server components use `serverApi()` in `lib/api.server.ts`, not this file.
  */
 export const API_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000/api';
+  // Deployed, the browser uses `/api` on our own origin (next.config.ts), so
+  // the cookies reach server components too. On the server that path has no
+  // host, so it calls the backend directly. Locally BACKEND_URL is not set.
+  typeof window === 'undefined' && process.env.BACKEND_URL
+    ? `${process.env.BACKEND_URL.replace(/\/+$/, '')}/api`
+    : (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000/api');
 
 /** The one error shape the backend returns (see all-exceptions.filter.ts). */
 export interface ApiError {

@@ -43,8 +43,9 @@ export function updateItinerary(
   });
 }
 
+/** The dialog has asked already; the backend refuses a delete without it. */
 export function deleteItinerary(id: string): Promise<void> {
-  return api<void>(`/itineraries/${id}`, { method: 'DELETE' });
+  return api<void>(`/itineraries/${id}?confirm=true`, { method: 'DELETE' });
 }
 
 // --- days (ITN-07, ITN-08) ---
@@ -70,8 +71,9 @@ export function updateDay(
   });
 }
 
+/** The dialog has asked already; the backend refuses a delete without it. */
 export function deleteDay(id: string, dayId: string): Promise<ItineraryView> {
-  return api<ItineraryView>(`/itineraries/${id}/days/${dayId}`, {
+  return api<ItineraryView>(`/itineraries/${id}/days/${dayId}?confirm=true`, {
     method: 'DELETE',
   });
 }

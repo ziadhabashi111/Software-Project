@@ -16,14 +16,15 @@ interface NavLink {
 const PUBLIC_LINKS: NavLink[] = [
   { href: '/flights', label: 'Flights' },
   { href: '/hotels', label: 'Hotels' },
-  { href: '/itineraries', label: 'Itineraries' },
+  { href: '/itineraries/public', label: 'Itineraries' },
   { href: '/blog', label: 'Blog' },
 ];
 
 /** Extra links per role, added when logged in. */
 const ROLE_LINKS: Record<Role, NavLink[]> = {
   user: [
-    { href: '/flights/bookings', label: 'My bookings' },
+    { href: '/flights/bookings', label: 'My flight bookings' },
+    { href: '/hotels/bookings', label: 'My hotel bookings' },
     { href: '/itineraries/mine', label: 'My itineraries' },
     { href: '/favourites', label: 'Favourites' },
     { href: '/notifications', label: 'Notifications' },
@@ -31,6 +32,7 @@ const ROLE_LINKS: Record<Role, NavLink[]> = {
   admin: [
     { href: '/admin/accounts', label: 'Accounts' },
     { href: '/admin/bookings', label: 'Bookings' },
+    { href: '/admin/reports', label: 'Reports' },
     { href: '/admin/audit-logs', label: 'Audit logs' },
     { href: '/admin/analytics', label: 'Analytics' },
   ],

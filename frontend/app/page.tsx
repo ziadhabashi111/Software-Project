@@ -18,7 +18,7 @@ export default function Home() {
         <Link href="/hotels">
           <Button variant="secondary">Search hotels</Button>
         </Link>
-        <Link href="/itineraries">
+        <Link href="/itineraries/public">
           <Button variant="ghost">Browse itineraries</Button>
         </Link>
       </div>

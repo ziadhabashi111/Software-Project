@@ -34,7 +34,7 @@ export function CloneButton({ itineraryId }: { itineraryId: string }) {
     try {
       const copy = await cloneItinerary(itineraryId);
       toast.show('Copied to your itineraries. The copy is private.', 'success');
-      router.push(`/itineraries/${copy.id}`);
+      router.push(`/itineraries/mine/${copy.id}`);
     } catch (err) {
       toast.show(errorMessage(err), 'danger');
       setBusy(false);

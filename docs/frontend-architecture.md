@@ -82,7 +82,7 @@ Do not call `fetch` directly from a component, and do not write a second wrapper
 `credentials: 'include'` does nothing on the server, so authenticated SSR pages need a helper that reads the request cookies with `cookies()` from `next/headers` and forwards them as a `Cookie` header, with `cache: 'no-store'`.
 
 - `serverApi()` is for **GET only**. Every mutation, and every auth call (login, logout, refresh, register), is made from the browser with `api()`. The backend sets and rotates cookies in its response; a server-side call would swallow the `Set-Cookie`.
-- It works locally because cookies are scoped to `localhost` regardless of port. In deployment the frontend must proxy `/api` to the backend (a Next.js rewrite, see `PROJECT_BREAKDOWN.md` 15.3) so the browser sends the cookies to Next as well.
+- It works locally because cookies are scoped to `localhost` regardless of port. In deployment the frontend forwards `/api` to the backend (the rewrite in `next.config.ts`, switched on by `BACKEND_URL`) so the browser sends the cookies to Next as well.
 
 ### 3.3 Session refresh: one path only
 
