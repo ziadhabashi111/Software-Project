@@ -672,6 +672,27 @@ Built test-first: pure, unit-tested pieces (cloneDays deep copy with a day-id ma
 
 ================================================
 Date: 2026-11-19
+Student: Abdelrahman
+Tool: Claude Code (claude-sonnet-4-6)
+Related Requirement: HTL-01, HTL-02, HTL-09, HTL-10
+Prompt:
+"pull all the changes and sync my part to whats new then for every issue open a pr on branch develop"
+
+How the output was used:
+Claude fetched upstream/develop, read the full codebase architecture (global AuthGuard/RolesGuard,
+Role enum from auth.types, HotelInventory registry pattern, ProviderDirectory for ACC-15,
+HotelReservationQueries from hotel-bookings module), then generated Issue 31 code:
+- Hotel, Room, RoomAvailability schemas (Mongoose v9 HydratedDocument pattern)
+- CreateHotelDto, UpdateHotelDto, SetPoliciesDto (HTL-09+10 combined)
+- HotelsService implementing HotelInventory + ProviderHandler, registered in onModuleInit()
+- HotelsController with @Public() on GET /hotels/:id, @Roles() on write endpoints
+- Updated hotels.module.ts to import AdminModule + HotelBookingsModule
+- Added assertCanManageHotel to hotel-access.ts
+All adapted to the real develop architecture (no duplicate guards/enums). Reviewed the diff.
+================================================
+
+================================================
+Date: 2026-11-19
 Student: Habashi
 Tool: Claude Code
 Related Requirement: ITN-12, GEN-08
@@ -951,3 +972,626 @@ Make sure develop and main are synced and that the recent bonuses reached main; 
 How the output was used:
 Claude compared origin/develop and origin/main (identical trees; main only adds the develop -> main merge commits), checked each squash-merged fix branch against its merge commit (nothing missing), and confirmed the merged bonuses (HTL-26, BLG-13, ITN-27, ITN-28, FLT-27, FLT-28, GEN-01-B, ACC-07, ACC-02) are on main; BON-01 and BON-02 are not on any branch yet. Build, lint, unit and e2e tests passed on main, but `tsc --noEmit` found 11 type errors in test files that Jest does not type-check: stale fixtures after BLG-13 (post `itinerary` field, AuthorItinerarySource `ownedBy`/`publicSummary`), an untyped activity helper in the clone spec, and two dynamic `import('../src/app.module')` calls that nodenext cannot resolve in a CommonJS file (now `jest.requireActual`, which loads the module the same way). Test files only; no app code changed. After the fix: tsc 0 errors, lint clean, 977 unit and 775 e2e tests pass. I reviewed the full diff.
 ================================================
+
+================================================
+Date: 2026-12-07
+Student: Habashi
+Tool: Claude Code
+Related Requirement: GEN-14, GEN-15, GEN-16, GEN-17
+Prompt:
+Reconcile shell ownership across the docs: the shared frontend shell / design system (issue 51) is Habashi's, not Ahmed's. Make every doc match the Milestone 2 plan.
+
+How the output was used:
+Updated docs/issues.md (issue 51 owner -> Habashi, due Mon 7/12) and PROJECT_BREAKDOWN.md (work-split table, GEN-14..17 row, styling-library owner, the M2 schedule row, and Ahmed's and Habashi's briefs) so the shared shell is owned by Habashi everywhere, matching docs/milestone-2-plan.md. Ahmed's M2 frontend scope is now blog UI, the shared report button and the public itinerary pages. Docs only; no code changed. I reviewed the diff.
+================================================
+
+================================================
+Date: 2026-12-07
+Student: Yahia Tarek
+Tool: Claude Code
+Related Requirement: GEN-13 to GEN-17, ACC-19 (Milestone 2 frontend rules)
+Prompt:
+Look at the M2 plan Habashi did and at Milestone 2 in the project description, and see if we need to add rules, documentation or architecture so the whole team's AI assistants follow it. Then: draft a PR with those additions, and also use a frontend I already maintain as inspiration for rules, architecture and design.
+
+How the output was used:
+Used the comparison of the plan, the project description and the backend's HTTP contract to write docs/frontend-architecture.md, a Frontend section in AGENTS.md, a pointer in CLAUDE.md, the add-frontend-page skill, frontend checks in the reviewer agent and PR template, frontend CODEOWNERS paths and a small rule-check script. Docs and tooling only; no application code changed. The parts that describe the shared shell are proposals for the team leader to confirm. I reviewed the full diff.
+================================================
+
+================================================
+Date: 2026-12-07
+Student: Habashi
+Tool: Claude Code
+Related Requirement: GEN-14, GEN-15, GEN-16, GEN-17, ACC-10, ACC-19
+Prompt:
+Build the shared frontend shell and design system (issue 51) per docs/milestone-2-plan.md and docs/frontend-architecture.md: Tailwind theme tokens, the components/ui primitives, the API client with cookie auth and single-refresh, server API helper, auth context, SEO and formatting helpers, role-based nav, and a team usage guide.
+
+How the output was used:
+Installed Tailwind v4 and defined design tokens in app/globals.css (brand, surface, status colours, type, radius). Added lib/api.ts (FormData-aware, 204 -> undefined, single shared refresh path, blob downloads, code/field errors), lib/api.server.ts (GET with cookie forwarding), lib/auth.tsx (AuthProvider/useAuth/RequireRole, loads /auth/me in the browser so ISR pages stay static), lib/auth.server.ts (getCurrentUser/requireRole), lib/seo.ts, lib/format.ts (money, dates, airport-local times, status badges), lib/revalidate.ts, lib/types/common.ts (Role, BookingStatus, Paginated, CurrentUser). Added components/ui (Button, FormField, DataTable + Pagination, ConfirmDialog, EmptyState, Loading, ErrorState, Badge, Toast) and a role-based SiteNav in the root layout. Wired lint/typecheck/check-rules scripts and added docs/frontend-shell.md. Verified: lint clean, tsc 0 errors, rule gate ok, production build passes (home static, Yahia's booking pages dynamic), Tailwind utilities emitted. I reviewed the diff.
+================================================
+
+================================================
+Date: 2026-12-07
+Student: Yahia Tarek
+Tool: Claude Code
+Related Requirement: FLT-12, FLT-19, FLT-21, FLT-22, FLT-23, FLT-25, FLT-26, PAY-02 (flight booking UI)
+Prompt:
+Set up my Milestone 2 branch and start my flight booking pages with the types and the booking form, built against the real backend contract while the shared shell and payment step are not merged yet.
+
+How the output was used:
+Used the generated types and API functions (written from my flight-bookings DTOs and views), the passenger and baggage form with date-of-birth type checks, the booking summary, the seat hold step and the policy acceptance page with the hold countdown. Plain HTML until the shell lands; the payment step is a placeholder for Ziad's component. In a follow-up prompt ("continue") I also used the generated my-bookings list (Upcoming, Past, Cancelled with pagination), the booking details and confirmation page, the cancel dialog with the refund preview and the e-ticket download. I checked it in the browser against a local backend: field errors, guest redirect link, round-trip pricing with an infant, the hold, sold-out seats, policy acceptance, pagination, a 50% refund cancellation, the PDF download and another user's booking answering not found. A later prompt asked to finish everything that does not depend on teammates without causing merge conflicts: I used the confirmation polling after payment, the single payment slot file for the shared payment step, and the phone fix for wide tables, and re-checked against the real payments module (policy endpoints, hold expiry, a failed refund, a 375 px screen). I reviewed the full diff.
+================================================
+
+================================================
+Date: 2026-12-09
+Student: Habashi
+Tool: Claude Code
+Related Requirement: ACC-01, ACC-04, ACC-05, ACC-10, ACC-19
+Prompt:
+Build the login and register pages (issue 9) on the shell: register with name/email/password/consent and inline field errors, login with the generic/suspended/locked messages and ACC-10 return-to-action, both using lib/api, components/ui and the auth context.
+
+How the output was used:
+Added app/(auth)/register and app/(auth)/login (thin server pages, noindex; login reads ?next), client RegisterForm and LoginForm in components/auth, plus lib/api/auth.ts and lib/types/auth.ts. Register shows field errors from errors[] and a 409 email-taken message, then auto-logs the new user in; login shows the backend's generic 401 / suspended 403 / locked 429 message, honours mustChangePassword (-> /account/change-password) and a safe ?next (ACC-10) else the role home. Verified: lint clean, tsc 0 errors, rule gate ok, build passes (/register static, /login dynamic), and both pages render correctly in the browser with the shell styling. I reviewed the diff.
+================================================
+
+================================================
+Date: 2026-12-09
+Student: Habashi
+Tool: Claude Code
+Related Requirement: GEN-14, GEN-15, GEN-17
+Prompt:
+Record in the Milestone 2 plan that we finish the basics (all mandatory flows) first and do visual polish / how it looks as a last pass.
+
+How the output was used:
+Added section 9 "Look and feel - polish comes after the basics" to docs/milestone-2-plan.md: build every mandatory flow correctly on the shell's tokens and components first; refining the look is a deliberate last pass once the basics and chosen bonuses are done and merged, kept cheap by using shared tokens and components/ui. Docs only. I reviewed the diff.
+================================================
+
+================================================
+Date: 2026-12-09
+Student: Habashi
+Tool: Claude Code
+Related Requirement: ACC-02 (email verification), ACC-01
+Prompt:
+Email must be verified to book, so make email verification actually work end to end.
+
+How the output was used:
+Audited the existing flow first: the backend already issues the link, sends the email (written to the log when no SMTP is set), verifies it once within 24 hours, resends, and blocks POST /flight-bookings/hold and POST /hotel-bookings with EMAIL_NOT_VERIFIED when EMAIL_VERIFICATION_REQUIRED=true. The frontend had nothing, so a user could never complete verification. Added the /verify-email page that the emailed link opens (uses the token once, guards React's double effect, handles invalid, expired and already-used links), a banner under the nav for unverified travellers with Resend link and I have verified, a shared resend button, the two API calls, and made refresh() in lib/auth return the user. The register toast now tells the user to check their inbox. Recorded the policy and the three settings it needs (EMAIL_VERIFICATION_REQUIRED, SMTP, FRONTEND_URL) as section 10 of docs/milestone-2-plan.md. Verified: lint, tsc, rule gate and build pass; ran the real backend against an in-memory database with verification required and no SMTP, registered a user, saw the booking refused with 403 EMAIL_NOT_VERIFIED, opened the emailed link, saw the verified message, and saw the same booking call pass the verification gate. Also checked a used link, a bad link as a guest, resend (a second email sent), the not-yet-verified check, and the banner at 375 px. No real email was sent and no real database was touched. I reviewed the diff.
+================================================
+
+================================================
+Date: 2026-12-07
+Student: Yahia Tarek
+Tool: Claude Code
+Related Requirement: FLT-19, FLT-21, FLT-22, FLT-23, FLT-25, FLT-26, PAY-02, GEN-02, GEN-03, GEN-05, GEN-06, GEN-16, GEN-17 (flight booking UI on the shared shell)
+Prompt:
+"Check if any new changes are made", as part of my earlier request to do all my P1 work that does not depend on others without causing merge conflicts. The shared shell had just been merged, so the next step was to move my flight booking pages onto it.
+
+How the output was used:
+Used the rewrite of my flight booking pages on the shell: the shell's Button, FormField, DataTable and Pagination, ConfirmDialog, EmptyState, Loading, ErrorState, Badge and toasts, its theme tokens, formatters and error fields in place of my temporary helpers. My bookings, booking details and the checkout now load on the server through serverApi (dynamic SSR); when the server gets a 401 a small component in my folder refreshes the session in the browser and re-renders. The e-ticket uses apiBlob. Only my own folders changed. I checked it in the browser against a local backend at desktop and 375 px width: guest notice and login link, field errors, round-trip summary, hold, policy acceptance, confirmation after payment, e-ticket, cancel dialog with refund preview, empty states and a booking that is not mine. Lint, typecheck, the rule gate and the build pass. I reviewed the full diff.
+================================================
+================================================
+Date: 2026-12-09
+Student: Habashi
+Tool: Claude Code
+Related Requirement: ACC-08, ACC-09, ACC-12
+Prompt:
+Build the forced password change and the profile pages (issue 9): change password, edit name, phone and preferred currency, and deactivate my own account with confirmation.
+
+How the output was used:
+Read the backend contract first (PATCH /auth/change-password, PATCH /users/me, DELETE /users/me?confirm=true, GET /currencies, error codes PASSWORD_CHANGE_REQUIRED and UPCOMING_BOOKINGS). Added /account/change-password (client form with a temporary-password notice, confirm box, field errors, and a redirect to the role home after a forced change) and /account (profile form with currencies read from the API, a link to change password, and a deactivate section for the user role behind a ConfirmDialog), plus lib/api/account.ts and lib/types/account.ts, and made the nav name a link to /account. Found and fixed a bug while testing: after deactivating, the page's login guard sent the user to login with a return path; the session is now cleared only after the page is left. Verified: lint, tsc, rule gate and build pass; ran the real backend against an in-memory database and tested a guest redirect, invalid and valid profile saves, wrong current password, mismatch, a real password change, the temporary-password flow end to end, and deactivation. Not tested: the UPCOMING_BOOKINGS conflict and the 375 px width. I reviewed the diff.
+================================================
+================================================
+================================================
+Date: 2026-12-09
+Student: Ziad Habashi
+Tool: Claude Code
+Related Requirement: ACC-13, ACC-14, ACC-15, ACC-16, ACC-17, ACC-07a (admin accounts page)
+Prompt:
+"finish and open pr for account pages then start with the next issue". The next issue in my plan was the admin accounts screen: list with search, role and status filters and pagination, create a moderator, suspend and reactivate users and moderators, deactivate and reactivate a hotel or airline, and set a temporary password.
+
+How the output was used:
+Used the admin accounts pages (/admin/accounts and /admin/accounts/new) on the shell. The list is dynamic SSR with filters and the page number in the URL, so the server does the filtering and paging. The actions are client components that confirm first and then re-render the list. I also added two small shell pieces so every later dashboard handles an expired access token the same way: requireRole now returns an "expired" result (the page renders a client component that refreshes the session in the browser) instead of sending a logged-in user to login, and loadForPage turns 401, 403 and 404 into states. Checked in the browser against a throwaway local backend with an in-memory database: filters from the URL, suspend, create a moderator with a field error then a valid one, deactivate an airline, reset a password with a field error then a valid one, a guest, a traveller (sent home, and the API answers 403), an expired token (refreshed, stayed on the page) and 375 px width. Lint, typecheck, the rule gate and the build pass. I reviewed the full diff.
+================================================
+================================================
+================================================
+Date: 2026-12-09
+Student: Youssef Wahby
+Tool: Claude Code
+Related Requirement: ITN-14, ITN-16, ITN-18, ITN-26, FLT-11, FLT-12, FLT-15
+Prompt:
+Milestone 2, my part: build the budget panel and the "search flights from this itinerary" components that Habashi mounts in the itinerary editor, following docs/milestone-2-plan.md, docs/frontend-architecture.md and the add-frontend-page skill.
+
+How the output was used:
+components/budget/ (BudgetPanel, forms, summary, ItineraryFlightSearch) and shared components/flights/ (search fields, flight card, results with the one-way and round-trip handoff to /flights/book). Types and API calls written from my own backend DTOs; Yahia's flight types are imported, not redeclared. Checked with lint, tsc, the rule gate and the build; not run against the backend. Reviewed the diff.
+================================================
+
+================================================
+Date: 2026-12-09
+Student: Youssef Wahby
+Tool: Claude Code
+Related Requirement: FLT-11, FLT-12, FLT-15, FLT-17, GEN-06
+Prompt:
+Milestone 2, my part: build the flight search page and the flight details page for guests and users, using the shared shell and the add-frontend-page skill.
+
+How the output was used:
+/flights (dynamic SSR, filters in the URL, form pushes the URL, results with a one-way Book link or a round-trip selection) and /flights/[id] (details with local times, cabins, baggage and cancellation policies). I ran them against the real backend on an in-memory database with seeded test flights: local times, sorting, round trip, the min-above-max error, a missing flight and 375 px width. That run found a page-size mistake (limit 100, the API allows 10) which I fixed with a small page-by-page helper. Reviewed the diff.
+================================================
+
+================================================
+Date: 2026-12-09
+Student: Youssef Wahby
+Tool: Claude Code
+Related Requirement: FLT-01, FLT-03, FLT-04, FLT-05, FLT-06, FLT-30
+Prompt:
+Milestone 2, my part: build the airline moderator dashboard: profile, flights list, create and edit a flight, cabins, and cancelling a flight behind a confirmation.
+
+How the output was used:
+/airline (profile), /airline/flights (list, status filter, pagination), /airline/flights/new and /airline/flights/[id] (edit, cabins, cancel), all dynamic SSR behind the airline-moderator role with the ownership check, and client islands for the forms and the cancel dialog. Times are sent as the local wall time typed. I tried it in the browser against the real backend with test accounts: a guest redirect and return, create, a field error, add cabin, cancel with its dialog, another airline's moderator and a traveller. Reviewed the diff.
+================================================
+
+================================================
+Date: 2026-12-09
+Student: Youssef Wahby
+Tool: Claude Code
+Related Requirement: FLT-02, FLT-08, FLT-09, FLT-29
+Prompt:
+Milestone 2, my part (P2): baggage policy and cancellation tier forms, bookings per flight with seats remaining, and the passenger CSV export for the airline moderator.
+
+How the output was used:
+/airline/policies (two client forms; tiers validated for unique days and 0 to 100 refunds) and /airline/flights/[id]/bookings (dynamic SSR, paginated, seats remaining per cabin, CSV through apiBlob). I tried both in the browser against the real backend: field errors, saving and reloading the tiers, and the CSV download. That showed the browser cannot read the backend's Content-Disposition across origins, so I added a fallback filename. Reviewed the diff.
+================================================
+
+================================================
+Date: 2026-12-09
+Student: Youssef Wahby
+Tool: Claude Code
+Related Requirement: ITN-14, ITN-16, ITN-18, ITN-26, GEN-05
+Prompt:
+Check the budget panel and itinerary flight search in the browser against the real backend, and fix what breaks.
+
+How the output was used:
+Mounted both components on a temporary page (not committed) against the real backend on an in-memory database with the reference data seeded. The panel crashed: the budget list is now paginated on develop (GEN-05), but my types were written from the Milestone 1 shape. I re-read the current backend views, made the list paginated in the types and the panel (one page number for both lists), and checked again: add an entry in EUR, totals converted to USD with the rate date, switch the totals to EUR, delete after confirming, and the itinerary flight search with its default dates.
+================================================
+================================================
+================================================
+Date: 2026-12-09
+Student: Amina Samer
+Tool: Claude Code
+Related Requirement: HTL-16, HTL-17, HTL-18, HTL-20, HTL-21, PAY-02, GEN-02, GEN-03, GEN-05 (hotel booking UI, Milestone 2 P1)
+Prompt:
+"do my part of m2"
+
+How the output was used:
+Used the hotel booking pages, built the same way as the flight booking pages on the shared shell. /hotels/book reads the hotel and its free rooms on the server and lets the user pick rooms and put adults and children (with ages) in each, shows the summary, policies and total, and holds every room in one all-or-nothing request. /hotels/book/[id] shows the hold countdown from the backend's holdExpiresAt, the hotel policies with the acceptance checkbox, a placeholder where Ziad's PaymentStep will mount, and waits for the backend to confirm after payment. /hotels/bookings lists my bookings by Upcoming, Past and Cancelled with server paging, and /hotels/bookings/[id] shows the details, payment and refund status, and a cancel flow that previews the refund before confirming. All four routes are dynamic SSR. Only my own folders and my lib/types and lib/api files were added. Lint, typecheck, the rule gate and the build pass; the backend could not start on this machine (no local .env), so the walkthrough against real data is still to do by hand. I reviewed the diff.
+================================================
+================================================
+================================================
+Date: 2026-12-09
+Student: Amina Samer
+Tool: Claude Code
+Related Requirement: HTL-23, HTL-24, GEN-03, GEN-05, GEN-09 (hotel review UI, Milestone 2 P2)
+Prompt:
+"yes" (start P2 of my M2 tasks: the review form and review list on completed stays)
+
+How the output was used:
+Used the review page /hotels/bookings/[id]/review (dynamic SSR, my own reservation read with my cookies). On a completed stay it shows a form to rate 1 to 5 with optional text (up to 1000 characters), and once posted lets me edit it or delete it after a confirmation. Below it is the hotel's average rating and its reviews, paged by the server, with the hotel's replies, a "Hidden by moderators" mark on my own hidden review, and a placeholder report button where Ahmed's ReportButton will mount. A stay that is not completed gets an explanation instead of the form. The booking details page links to the review once the stay is completed. Errors are handled by code (REVIEW_EXISTS, STAY_NOT_COMPLETED) and field errors show next to the field. Also switched my room form to the shell's field input style instead of a copy. Lint, typecheck, the rule gate and the build pass; the walkthrough against a running backend is still to do by hand. I reviewed the diff.
+================================================
+================================================
+================================================
+================================================
+Date: 2026-12-10
+Student: Ziad Mohannad
+Tool: Claude
+Related Requirement: GEN-01 (notification bell, Milestone 2)
+Prompt:
+Walk through step by step how to build the notification bell in the frontend: the API functions
+for the notifications endpoints, a bell in the navigation bar with the unread count, and a
+dropdown that lists notifications and lets me mark them as read.
+
+How the output was used:
+I wrote the four API functions in notifications.ts myself after Claude explained the response
+types and endpoint addresses from the backend controller. I also wrote the bell component's
+state, the effects that load the count and the list, and the list display myself, with Claude
+explaining each idea first and correcting my mistakes (for example a wrong way of passing the
+page number and a placeholder type name). For the last part, Claude gave me the finished code
+for the error message, the empty message, the mark as read buttons, the mark all button, the
+unread badge, the dropdown styling and the bell icon. I tested the list with a temporary fake 
+notification and removed it afterwards.
+No notifications can be created from the frontend, so marking a real notification as read has
+not been tested with real data.
+================================================
+================================================
+================================================
+Date: 2026-12-11
+Student: Habashi
+Tool: Claude
+Related Requirement: ITN-01, ITN-03, ITN-05, ITN-07, ITN-08, ITN-09, ITN-10, ITN-12, ITN-20 (itinerary editor, Milestone 2)
+Prompt:
+Build the itinerary editor frontend: a My itineraries list with create and delete, and an editor
+for one itinerary covering the title/countries/start-date, days (add, city, notes, reorder, delete),
+city groups with budget subtotals, activities (add/edit/delete with cost and image upload/delete),
+and a public/private visibility toggle. Mount the budget panel and flight search, and placeholder
+the hotel-suggestions component until it lands. Read the backend itinerary controllers/DTOs first.
+
+How the output was used:
+Claude read the backend itinerary and activity controllers, the view types and DTOs, and the
+reference-data endpoints, then built lib/types/itineraries.ts, lib/api/itineraries.ts and
+itineraries.server.ts, the components under components/itineraries/ and the pages under
+app/itineraries/mine/. It followed the shell rules (lib/api wrappers only, design tokens,
+dynamic SSR, no new packages) and the shared component contracts from the architecture doc.
+Verified with lint, tsc, check-rules and a production build; a manual walkthrough is still to do
+once a backend with the reference dataset is running.
+
+Student: Noureldin Ashraf
+Tool: Claude Code
+Related Requirement: HTL-02, HTL-11, HTL-12, HTL-15, HTL-22, HTL-24, ITN-25, ITN-28 (Milestone 2 frontend)
+Prompt:
+"go to the repo called software project and search what does nour have to do", then "Yes, start" (build the listed hotel pages)
+
+How the output was used:
+Claude Code wrote the hotel search page with filters, sorting and paging, the hotel details page with free rooms for the chosen dates and reviews, the hotel moderator reservations page, the HotelSuggestions component for the itinerary editor and the itinerary PDF download button. The three pages are dynamic SSR because rooms, prices and reservations change per request. Claude Code ran lint, typecheck, the rule gate and the build, and checked the pages against the real backend on a temporary in-memory database with test data. HotelSuggestions and the PDF button are not mounted on any page yet. The student review of the diff is still pending.
+================================================
+Date: 2026-12-10
+Student: Ahmed Ismail
+Tool: Claude
+Related Requirement: GEN-09, GEN-10, BLG-01..10, BLG-12, BLG-13, ITN-21 (blog UI, report button, admin reports queue, public itineraries)
+Prompt:
+Open the M2 plan and do all of my issues (Ahmed Ismail): the shared report button, the blog pages and editor, likes and comments, public itinerary search and detail with clone, the admin reports queue and the BLG-13 itinerary picker.
+
+How the output was used:
+Built my M2 rows of docs/milestone-2-plan.md on the shell, only in my own folders: <ReportButton type id /> in components/report (guest -> login and back, ALREADY_REPORTED handled, own-content 400 shown); /blog listing and keyword search (dynamic SSR, URL state), /blog/[id] published post (ISR 60s, generateMetadata, likes/comments/edit/report as client islands, never reads cookies), /blog/authors/[id] (ISR, further pages load in a client island), /blog/tags/[tag] (dynamic SSR), /blog/mine with draft/published filter and delete confirmation, /blog/new and /blog/mine/[id] editor (drafts, publish, move to drafts, tags, images with client JPG/PNG/5 MB/5-image checks, leave-without-saving confirmation, BLG-13 picker of my public itineraries); /itineraries/public search (dynamic SSR) and /itineraries/public/[id] (ISR) with the clone button and budget; /admin/reports queue with dismiss/hide/delete confirmations, 409 handled, revalidatePublic after hide/delete. Types in lib/types/blog.ts and lib/types/public-itineraries.ts, calls in lib/api/blog*.ts, lib/api/public-itineraries.ts and lib/api/public-content.ts (anonymous ISR fetch). Verified: lint, tsc, rule gate and build pass (blog/[id], authors/[id], itineraries/public/[id] are ISR; lists, search, editor and admin are dynamic), and every page rendered against a mock backend returning the Swagger examples (404 -> not-found page, 400 filter error, guest redirected to login from /blog/mine and /admin/reports, no cookies sent from ISR pages). Still to do by hand with the real backend: the full flows as user and admin and the 375 px check. I reviewed the diff.
+================================================
+
+================================================
+Date: 2026-12-10
+Student: Ziad Mohannad
+Tool: Claude
+Related Requirement: PAY-01, PAY-03 (payment step and payment and refund status views, Milestone 2)
+Prompt:
+I asked Claude to give me the code for the payment step and to walk me through it
+(PaymentStep with Stripe's card fields), the payment and refund status pages, and where
+to put each file.
+
+How the output was used:
+Claude gave me the finished code for the Stripe card form, the PaymentStep component, the
+API functions and types for payments and refunds, the payment status page, the refund status
+page (which updates by itself while the refund is pending), and the two PaymentSlot files that
+plug the payment step into the flight and hotel checkout. I created the files and folders myself
+and ran lint, tsc, check-rules and build. The Stripe CLI is blocked on my computer, so I could not
+test the webhook that confirms a booking. I did not test the payment against real Stripe test cards yet.
+
+================================================
+Date: 2026-12-11
+Student: Abdelrahman
+Tool: Claude Code (claude-opus-5-5)
+Related Requirement: HTL-01, HTL-03, HTL-04, HTL-05, HTL-06, HTL-08, HTL-09, HTL-10 (hotel moderator dashboard UI)
+Prompt:
+"do the tasks that are required for abdelrahman"
+
+How the output was used:
+Claude read docs/milestone-2-plan.md (my rows), docs/frontend-architecture.md, the shell (lib/api, lib/auth.server, lib/load.server, components/ui) and the backend hotels controllers, DTOs and views, then built the hotel moderator dashboard in my own folders only: lib/types/hotels.ts, lib/api/hotels.ts (browser writes), lib/api/hotels.server.ts (GET reads + requireHotelModerator using the linked providerId), components/hotel-moderator/* and app/hotel-moderator/ with layout tabs. Pages: /hotel-moderator (profile, photos with JPG/PNG/5 MB/5-photo checks, check-in/out times and cancellation tiers), /hotel-moderator/rooms (add, edit, deactivate/reactivate and delete with confirmation; ROOM_RESERVED and ROOM_HAS_RESERVATIONS handled by code), /hotel-moderator/availability (bookable ranges add/change/remove with AVAILABILITY_IN_USE, blocked dates block/lift), /hotel-moderator/calendar (HTL-08 night-by-night grid, period and page in the URL, max 62 days). All four are dynamic SSR with the moderator's cookies; forms are client components. Each route has loading and error states, field errors from errors[] and toasts. Verified: lint, tsc, check-rules and npm run build pass (all four routes ƒ). Not yet done: the manual walkthrough as hotel moderator, guest and wrong role at 375 px, because no backend .env/database was available locally. I reviewed the diff.
+
+================================================
+Date: 2026-12-09
+Student: Youssef Wahby
+Tool: Claude Code
+Related Requirement: FLT-01, GEN-08
+Prompt:
+Add the airline logo through Ahmed's upload helper: POST /api/airlines/:id/logo (one JPG or PNG, up to 5 MB, own moderator or admin, a new upload replaces the old one), stop PATCH from accepting any logo URL, test wrong type, too big and another airline's moderator, and add the upload to the airline profile page.
+
+How the output was used:
+Wrote the e2e tests first and watched all 10 fail. Then POST /api/airlines/:id/logo on the helper's ImageUpload and saveImages (kind airlineLogo), deleting exactly the logo it replaced, and PATCH logoUrl claiming the moderator's own stand-alone upload with attach, as Ahmed's docs/api/uploads.md describes. A LogoUpload component on /airline. Checked in the browser against the real backend: a text file refused, a PNG uploaded and shown, a fake PNG refused by the backend with the old logo kept. Reviewed the diff.
+================================================
+
+Date: 2026-12-11
+Student: Yahia Tarek
+Tool: Claude Code
+Related Requirement: FLT-27, FLT-28, PAY-01, GEN-03, GEN-04, GEN-14 (change flight and seat picker UI, P3 bonus)
+Prompt:
+Finish my P3 bonuses on one branch, feature/FLT-27-28-change-flight-and-seats. FLT-28: a seat picker page at /flights/bookings/[id]/seats?segment= (dynamic SSR, only for a Confirmed booking whose flight is Scheduled), a SeatPicker client component (choose a passenger, infants excluded; seat grid with taken seats disabled and this booking's seats marked; PATCH the seat, toast, refresh; on SEAT_TAKEN show the message and refresh). FLT-27: a change page at /flights/bookings/[id]/change?segment=&date= that finds other flights of the same airline through the public search, a ChangeFlight client component (preview, ConfirmDialog with current and new totals and pay/refund/none, confirm, then either go to the booking or show the hold countdown and a ChangePaymentSlot placeholder and poll until the change is applied), and Choose seats / Change flight links in the booking details. Check every shape in the backend source, touch only my folders, no new packages.
+
+How the output was used:
+Read the frozen backend first (seat map, pick seat, change-flight preview and confirm, the search DTO, the error codes). Added the types and calls to my lib files, the two pages with loading states, SeatPicker, ChangeFlight, ChangePaymentSlot (placeholder until the shared payment step merges) and ManageParts, and an optional children slot on my SegmentCard for the links. Errors branch on the code (SEAT_TAKEN, NOT_CONFIRMED, SEAT_CHANGE_CLOSED, PRICE_CHANGED, SEATS_UNAVAILABLE, NOT_CHANGEABLE, CHANGE_PENDING); field errors show their own message. Verified: prettier, lint, tsc, the rule gate and the build pass, and both routes build as dynamic. Ran the real flight and booking modules against an in-memory database (a local test file that was deleted afterwards) and walked the flows in Chrome at desktop and 375 px: picking seats for two passengers, a seat taken by someone else meanwhile, a cheaper change with refund, a dearer change with hold, the countdown and the wait for the change to be applied (payment simulated locally, because the payment step is not merged), a second change while one is pending, no flights on a date, a pending booking, someone else's booking and a guest. Fixed the seat grid to fit 375 px without scrolling. Not tested: a real Stripe payment for a dearer change (waits for the payment step). I reviewed the full diff.
+================================================
+
+Date: 2026-12-11
+Student: Yahia Tarek
+Tool: Claude Code
+Related Requirement: FLT-27, PAY-01 (the payment step for a dearer flight change)
+Prompt:
+#186 (the shared payment step) is merged: pull the latest develop into the branch and swap ChangePaymentSlot's placeholder for the real PaymentStep.
+
+How the output was used:
+Pulled the latest develop (no conflicts) and replaced the placeholder with <PaymentStep bookingType="flight-change" bookingId={changeId} onSuccess onExpired />. Checked that the backend takes the change's id for 'flight-change', and that the change page's callbacks are stable, since the payment step starts a new payment when they change. Verified: frontend lint, tsc, rule gate and build pass; the flight-change e2e suite (real app with a fake Stripe client, dearer change paid through the webhook) and the payments unit tests pass. In Chrome against a local backend with a fake Stripe client (test file deleted afterwards), "Hold seats and pay" mounts the payment step and it starts a $90.00 flight-change payment for the change; with no Stripe key on this machine it shows the "Payment is not set up" state, so a real test-card payment was not run. 375 px with no horizontal scroll. I reviewed the diff.
+================================================
+
+Date: 2026-12-11
+Student: Yahia Tarek
+Tool: Claude Code
+Related Requirement: BON-02, GEN-03, GEN-04, GEN-05, GEN-10, GEN-14 (favourites backend and UI, P3 bonus)
+Prompt:
+Branch feature/BON-02-favourites. Backend: a new favourites module (schema with user, type hotel or itinerary and targetId, unique on the three), POST /api/favourites { type, id }, DELETE /api/favourites/:type/:id, GET /api/favourites?type=&page= (10 per page, owner only), role user only; hidden or deactivated hotels and private or hidden itineraries drop off the list; class-validator DTOs, Swagger with BON-02, Jest tests for ownership, duplicates and items dropping off; register the module with a minimal change to app.module.ts. Frontend: app/favourites (dynamic SSR list with loading, error and empty states), a FavouriteButton client component for Noureldin's and Ahmed's pages to mount, and simple cards until their cards merge. Touch only my folders.
+
+How the output was used:
+Read how hotels and public itineraries decide visibility (hotel isActive, which an admin's provider deactivation sets; itinerary public, not hidden, owner not deactivated) and reused the same rules. Added backend/src/favourites (schema, DTOs, service, controller, module) plus GET /api/favourites/:type/:id so the button knows its first state; the list joins the targets and filters visibility inside the query, so paging and totals count only visible items; duplicates are refused by the unique index (409 ALREADY_FAVOURITE), also under parallel requests. Two lines in app.module.ts register it. Tests: a unit spec (scoping to the caller, 404 for invisible targets, duplicate key to 409, visibility filtered before paging) and an e2e spec on an in-memory database (guest 401, other roles 403, validation, save once, five parallel saves store one, private/hidden/inactive refused, other users cannot read or delete, a deactivated hotel and a private, hidden or deactivated-owner itinerary drop off and come back, paging and the type filter). Frontend: lib types and calls, app/favourites with filter, pagination and the three states, FavouriteButton, simple cards and a remove action with a confirm dialog. Verified: backend lint, all unit tests and the favourites, wiring and Swagger e2e suites pass; frontend prettier, lint, tsc, rule gate and build pass, /favourites builds as dynamic. Walked it in Chrome against a local in-memory backend (test file deleted afterwards): guest redirect and login link, list and pages, a hotel deactivated behind the page dropping off, remove with confirm, the button saving and unsaving and keeping its state after reload, a private itinerary refused, the type filter, a page past the end, an admin turned away and seeing no button, and 375 px. I reviewed the full diff.
+================================================
+
+Date: 2026-12-11
+Student: Yahia Tarek
+Tool: Claude Code
+Related Requirement: BON-02, HTL-11, HTL-24, ITN-21 (favourites: shared cards and the button on the hotel and public itinerary pages)
+Prompt:
+Do Noureldin's and Ahmed's part of the favourites work too, with zero merge conflicts: mount the favourite button on the hotel details and public itinerary pages, and use their HotelCard and PublicItineraryCard on the favourites page.
+
+How the output was used:
+Checked every remote branch first: none touches the two pages or the two cards. The favourites view now returns the same fields the cards take (hotel address, amenities, photo and the average rating from the exported HotelRatings, one query per page; itinerary updatedAt), so the page renders the shared cards with a remove button under each. Added one import and one line to each of the two pages (the hotel button only while the hotel is active), without reformatting their files. Tests: a new unit test for the one ratings call per page; the unit, e2e and Swagger suites pass; frontend lint, tsc, rule gate and build pass, and the public itinerary page stays ISR. Walked it in Chrome against a local in-memory backend (test file deleted afterwards): saved from both pages, the favourites page shows both cards with the real rating, 375 px with no horizontal scroll. Dry-run merges against develop and every other remote branch are clean. I reviewed the full diff.
+================================================
+
+Date: 2026-12-11
+Student: Yahia Tarek
+Tool: Claude Code
+Related Requirement: GEN-05, ACC-17 (Swagger documents page, limit and the admin bookings status filter as objects)
+Prompt:
+While checking the favourites endpoints in Swagger UI by hand, no paginated GET could be executed. Find the cause, fix it with the smallest change in a fix/ PR for the module owner, add a guard test, and make sure it adds no merge conflicts.
+
+How the output was used:
+Found that PaginationQueryDto's page and limit had no Swagger type, so they were inferred as Object and Swagger UI refused to send the request ("Could not parse parameter value string as JSON Object"); confirmed it on GET /api/countries and GET /api/favourites. Added type: Number to the two decorators; a new e2e test that builds the Swagger document then found the admin bookings status filter had the same problem, so added type: String there. Validation is unchanged. Verified: the new test fails on develop and passes with the fix; backend lint, tsc, all unit tests and the full e2e suite pass; in Swagger UI the favourites list then executed and returned 200. Kept the change to the decorator lines only; dry-run merges against every remote branch add no new conflict. I reviewed the diff.
+================================================
+
+Date: 2026-12-11
+Student: Yahia Tarek
+Tool: Claude Code
+Related Requirement: BON-02 (Favourites nav link), AI usage log upkeep
+Prompt:
+Fix the leftovers for Habashi and merge to develop with no conflicts: add the Favourites link to the nav for travellers, remove the stray "=======" lines in AI_PROMPTS.txt, and stop the hotel-suggestions branch (ITN-25) conflicting at the end of this file.
+
+How the output was used:
+Added one line to the user links in components/nav/SiteNav.tsx (lint, tsc, rule gate and build pass; no open branch touches the file). In AI_PROMPTS.txt removed the two "=======" lines left over from earlier merges (kept the ENTRIES heading underline) and the blank line #197 added at the very end, which is where ITN-25 appends its entry; with the end of the file back as ITN-25 expects, that branch merges cleanly. Checked every open branch with dry-run merges before merging, so nothing gained a conflict. I reviewed the diff.
+================================================
+
+Date: 2026-12-11
+Student: Ziad Habashi
+Tool: Claude
+Related Requirement: GEN-07, ITN-27, ACC-07 (admin audit logs, linked bookings, forgot/reset password - Milestone 2 frontend)
+Prompt:
+I asked Claude to build the three remaining frontend pieces against the existing backend: the
+admin audit-logs page (GEN-07) with action/target/date filters and server pagination; the
+linked-bookings panel in the itinerary editor (ITN-27) to attach a confirmed flight or hotel
+booking to a day and unlink it; and the forgot-password and reset-password pages (ACC-07) that
+call /auth/forgot-password and /auth/reset-password. I checked each endpoint in Swagger first.
+
+How the output was used:
+Claude wrote the types, the lib/api calls, the pages and the client components, added a
+formatDateTime helper and an Audit logs nav link for admins, and a Forgot password link on the
+login page. I created the files and ran lint, tsc, check-rules and build - all pass. The
+audit-logs page is dynamic SSR (admin cookies), reset-password is dynamic (reads the token from
+the URL), forgot-password is static. Still to do by hand with the real backend: the full flows
+as admin and user, attaching a real booking, and the 375 px check. I reviewed the diff.
+
+Date: 2026-12-11
+Student: Ziad Habashi
+Tool: Claude
+Related Requirement: GEN-01-B (email notifications backend, bonus)
+Prompt:
+I asked Claude to finish GEN-01-B: deliver the existing in-app notifications by email too
+(booking confirmation, cancellation, refund, flight-schedule-change, account/provider
+suspension, moderator invitations), wired into NotificationService through MailService, so
+in-app notifications keep working if email fails.
+
+How the output was used:
+Claude added a best-effort email send inside NotificationsService.notify(): after the in-app
+notification is saved it looks up the user email (User model) and sends a copy via MailService,
+with the send wrapped in try/catch so a mail failure only logs and never breaks the notification.
+It added a notification-email.ts subject map and tests (notify emails the user, still saves when
+the email fails, does not email when there is no address) and updated the module wiring test. I
+ran backend lint, build and jest (notifications suites green). SMTP is configured in .env; with
+no SMTP the email is written to the server log.
+================================================
+
+Date: 2026-12-11
+Student: Yahia Tarek
+Tool: Claude Code
+Related Requirement: ACC-17 (admin bookings list - Milestone 2 frontend, P2 left open in Ziad's rows)
+Prompt:
+Do the admin bookings list of Ziad: /admin/bookings, a read-only list of every flight and hotel
+booking (reference, user, provider, dates, amount, status) with type, status and date-range
+filters and server pagination, on the existing GET /api/admin/bookings.
+
+How the output was used:
+Claude read the endpoint in the backend (ListBookingsQueryDto, AdminBookingRow): the API filters by
+type (flight or hotel), status and a from/to range on the start date, 10 a page, and unpaid holds
+come back with an empty reference. It wrote lib/types/admin-bookings.ts,
+lib/api/admin-bookings.server.ts, BookingFilters and BookingsTable in components/admin/, the page
+with loading and error states, and a Bookings link in the admin nav, following Habashi's
+audit-logs page. Dynamic SSR (admin cookies), filters in the URL, no client component because the
+list is read-only. A range that ends before it starts is shown next to the "To" field instead of
+calling the API. Lint, tsc, check-rules and build pass (/admin/bookings is dynamic). Checked
+against a local backend with an in-memory database: admin sees the rows, page 2, type, status and
+date filters, the empty state and the range error; a guest is sent to login with next=, a user is
+turned away. I reviewed the diff.
+
+Date: 2026-12-11
+Student: Ziad Habashi
+Tool: Claude
+Related Requirement: ITN-25 (hotel suggestions inside the itinerary editor)
+Prompt:
+I asked Claude whether hotel suggestions were finished. They were not: the editor still showed
+a placeholder although Noureldin's real HotelSuggestions component was already merged.
+
+How the output was used:
+Claude replaced the placeholder in the city groups section of the editor with the real
+HotelSuggestions component and removed the placeholder file. The real component takes the group
+number (counted from 1) instead of a city id, so the open state is now tracked per group, which
+also handles the same city appearing in two groups. I ran lint, tsc, check-rules and build.
+Still to do by hand with the real backend: open a city group in an itinerary and run a search.
+================================================
+
+Date: 2026-12-11
+Student: Yahia Tarek
+Tool: Claude Code
+Related Requirement: HTL-26 (hotel moderator replies to reviews - Milestone 2 bonus UI, Amina's row)
+Prompt:
+Do the HTL-26 UI: the hotel moderator sees the reviews of their own hotel and can reply, edit the
+reply and remove it, on the existing backend (POST and DELETE /api/reviews/:id/reply, reviews from
+GET /api/hotels/:id/reviews).
+
+How the output was used:
+Claude read the reviews controller and DTO (reply 1-1000 characters, one per review, a second call
+edits it; 403 for another hotel's review, 404 for a hidden review or a missing reply) and wrote
+/hotel-moderator/reviews (dynamic SSR with the moderator's cookies, the hotel id from their
+account), ModeratorReviewsList and the ReviewReplyBox client component in
+components/hotel-bookings/, the two calls in lib/api/hotel-review-replies.ts, loading and error
+states, and a Reviews tab in the moderator tabs. Removing a reply asks first; every change shows a
+toast and re-reads the page; the backend's field error is shown under the reply box. Lint, tsc,
+check-rules and build pass. Checked against a local backend with an in-memory database: the
+moderator sees their hotel's reviews (not the hidden one), pages 1 and 2, the empty page; reply,
+edit, empty reply (400 text), another hotel's review (403), hidden review (404), remove, remove
+again (404); a guest goes to login with next=, a user is turned away. I reviewed the diff.
+
+
+Date: 2026-12-11
+Student: Ziad Habashi
+Tool: Claude
+Related Requirement: ITN-28 (itinerary PDF export, bonus)
+Prompt:
+I asked Claude to mount the Download as PDF button. Noureldin built the component and the
+download call, but nothing used it.
+
+How the output was used:
+Claude added the button to the editor header next to Delete, and to the action row of the public
+itinerary page (still ISR, since the button is a client island). I ran lint, tsc, check-rules and
+build. Still to do by hand with the real backend: download a PDF as the owner and as a visitor.
+=======
+Student: Ziad Mohannad
+Tool: Claude
+Related Requirement: BON-01 (admin analytics, bonus)
+Prompt:
+I asked Claude for the code, where to put each
+file, and which commands to run: an admin-only endpoint that shows bookings and revenue per provider
+for a chosen period, and a dashboard page for it.
+
+How the output was used:
+Claude gave me the finished code for the backend and the frontend. The backend has a new service,
+controller and query validation in the admin folder, a small change to admin.module.ts, and unit
+tests. Revenue is defined as what travellers paid minus what was refunded, and this is written in the
+Swagger description. The frontend has the /admin/analytics page with a date filter, three summary boxes
+and a table of airlines and hotels, plus loading and error pages. I created the files myself and ran
+tsc, lint, the tests, check-rules and the build. I did not test the endpoint in Swagger or log in as
+an admin to see the page, because Habashi will check that. I reviewed the diff.
+
+Date: 2026-12-11
+Student: Ziad Habashi
+Tool: Claude
+Related Requirement: BON-01 (admin analytics link in the nav)
+Prompt:
+After BON-01 analytics was merged I asked Claude to add the link to the admin nav so the page can
+be reached.
+
+How the output was used:
+Claude added an Analytics link to the admin links in SiteNav. I ran lint, tsc, check-rules and build.
+=======
+================================================
+
+Date: 2026-12-11
+Student: Yahia Tarek
+Tool: Claude Code
+Related Requirement: GEN-01 (notification list page)
+Prompt:
+Fix the "Notifications" link in the user's nav, which pointed to /notifications although no such
+page existed (a 404).
+
+How the output was used:
+Claude added /notifications: dynamic SSR with the user's cookies, 10 a page, newest first, any
+role sees only their own notifications (GET /api/notifications). A client list marks one or all
+as read (PATCH /notifications/:id/read, /notifications/read-all) with a busy button, a toast and a
+refresh; unread items are marked in weight and for screen readers, not by colour alone. Loading,
+error and empty states, and a "See all notifications" link in the bell so moderators and admins
+can reach it too. In the same PR the bell's raw colours (bg-red-600, bg-white, text-red-600) were
+swapped for the design tokens (GEN-17) and its button now announces the unread count and whether
+it is open. Lint, tsc, check-rules and build pass. I reviewed the diff.
+================================================
+
+Date: 2026-12-11
+Student: Yahia Tarek
+Tool: Claude Code
+Related Requirement: FLT-01, HTL-01 (admin creates an airline or hotel profile), ACC-13
+Prompt:
+Fix what is left: POST /api/airlines and POST /api/hotels (admin) had no screen, so an admin could
+not set up a new airline or hotel from the UI, only type an existing id into the moderator form.
+
+How the output was used:
+Claude read CreateAirlineDto and CreateHotelDto and added /admin/providers/new: one form that
+switches between airline (name, code) and hotel (name, address, country and city from the official
+lists, star class, optional description and amenities), with the backend's field errors next to
+each field and a 409 on a taken airline code shown by the code field. After saving it shows the new
+id and links to /admin/accounts/new with the role and id filled in; the moderator form now accepts
+those as starting values and looks the provider up. A "Create airline or hotel" button on the
+accounts page. Lint, tsc, check-rules and build pass. I reviewed the diff.
+================================================
+
+Date: 2026-12-11
+Student: Yahia Tarek
+Tool: Claude Code
+Related Requirement: GEN-10 (admin hides or deletes content directly), GEN-09 (report a review)
+Prompt:
+Fix what is left: the admin could resolve reports but had no way to hide or delete a post,
+comment, review or itinerary directly (DELETE /api/admin/content/:type/:id?mode=hide|delete).
+
+How the output was used:
+Claude saw that every piece of content already mounts the shared ReportButton, which rendered
+nothing for admins, and made it show AdminModerateButtons for an admin instead: Hide and Delete,
+each behind a ConfirmDialog, a toast, the public page refreshed for posts and itineraries, and a
+redirect to the listing after deleting the item whose page is open. It also found that hotel
+reviews still used the disabled ReportSlot placeholder, so nobody could report a review, and
+swapped in the real ReportButton. Lint, tsc, check-rules and build pass. I reviewed the diff.
+================================================
+
+Date: 2026-12-11
+Student: Yahia Tarek
+Tool: Claude Code
+Related Requirement: ITN-20, ITN-21, GEN-10 (public itinerary pages refreshed after a change)
+Prompt:
+Fix all: revalidatePublic('itinerary', id) refreshed /itineraries/:id, but the ISR pages are
+/itineraries/public and /itineraries/public/:id, so a hidden or private itinerary could stay public
+until the ISR window passed.
+
+How the output was used:
+Claude corrected the two paths in lib/revalidate.ts and, because the architecture doc requires it,
+added the refresh after the visibility toggle, after saving a public itinerary's details and after
+deleting an itinerary (it was only called from the admin reports queue). Lint, tsc, check-rules and
+build pass; the build shows /itineraries/public/[id] as the ISR route. I reviewed the diff.
+
+Date: 2026-12-11
+Student: Ziad Habashi
+Tool: Claude
+Related Requirement: ACC-02 (email verification no longer required to book)
+Prompt:
+I asked Claude to remove email verification. We agreed to keep the verification email, the
+verify-email page and resend (ACC-02 is graded) and only stop requiring it before booking.
+
+How the output was used:
+Claude removed the two up-front checks that blocked unverified travellers in the flight booking
+form and the hotel room selection, and removed the verify-email banner from the root layout.
+The backend already only enforces it when EMAIL_VERIFICATION_REQUIRED=true (off by default), so
+nothing changed there; I leave that variable out of my .env. The EMAIL_NOT_VERIFIED error is still
+handled in the forms, so turning the switch back on still shows a clear message. I ran lint, tsc,
+check-rules and build.
+
+
+Date: 2026-12-11
+Student: Yahia Tarek
+Tool: Claude Code
+Related Requirement: BON-01, FLT-27, ITN-01, ITN-07, ITN-21, HTL-06, HTL-20, GEN-09, ACC-02, ACC-05, ACC-19
+Prompt:
+Audit the latest develop end to end (links, wiring, errors, every endpoint) as the final review
+before main, then fix every finding and merge the fixes into develop.
+
+How the output was used:
+Claude ran the whole project against a local in-memory database and a Stripe stand-in, and listed
+what was broken. It then fixed: menu links to pages that did not exist or could not be reached;
+deleting a day or an itinerary, which never sent the confirmation the backend requires; the 404
+after copying an itinerary; analytics that ignored the payments and refunds of flight changes; the
+missing CORS headers on 429 and 403 answers; the calendar width on phones. It added the Next.js
+rewrite and the proxy count needed when the frontend and backend are on different hosts, and
+brought the ACC-02 and deployment docs in line with the code. The backend fixes started from
+failing tests. Lint, tsc, unit, e2e, check-rules and build pass, and the fixed flows were repeated
+in a browser. A real Stripe card, real email and real hosts were not part of these checks.

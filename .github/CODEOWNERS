@@ -15,6 +15,39 @@
 /backend/src/blog/             @ahmedismail090606-max
 /backend/src/uploads/          @ahmedismail090606-max
 
+# Frontend (Milestone 2, from docs/milestone-2-plan.md). The lead is listed with
+# each owner so either can approve. Later, more specific lines win.
+# Noureldin's routes (hotels search/details, moderator reservations) fall to the
+# default until his GitHub handle is added here.
+/frontend/components/ui/                 @ziadhabashi111
+/frontend/lib/                           @ziadhabashi111
+/frontend/app/(auth)/                    @ziadhabashi111
+/frontend/app/account/                   @ziadhabashi111
+/frontend/app/admin/                     @ziadhabashi111
+/frontend/app/admin/bookings/            @ziadhabashi111 @Ziad-Elmasry
+/frontend/app/admin/analytics/           @ziadhabashi111 @Ziad-Elmasry
+/frontend/app/admin/reports/             @ziadhabashi111 @ahmedismail090606-max
+/frontend/app/itineraries/               @ziadhabashi111
+/frontend/app/itineraries/public/        @ziadhabashi111 @ahmedismail090606-max
+/frontend/app/flights/                   @ziadhabashi111 @Wahby8
+/frontend/app/flights/book/              @ziadhabashi111 @Yahia17Tarek
+/frontend/app/flights/bookings/          @ziadhabashi111 @Yahia17Tarek
+/frontend/app/favourites/                @ziadhabashi111 @Yahia17Tarek
+/frontend/app/airline/                   @ziadhabashi111 @Wahby8
+/frontend/components/budget/             @ziadhabashi111 @Wahby8
+/frontend/app/payments/                  @ziadhabashi111 @Ziad-Elmasry
+/frontend/app/notifications/             @ziadhabashi111 @Ziad-Elmasry
+/frontend/components/payment/            @ziadhabashi111 @Ziad-Elmasry
+/frontend/components/notifications/      @ziadhabashi111 @Ziad-Elmasry
+/frontend/app/hotels/book/               @ziadhabashi111 @aminasamer
+/frontend/app/hotels/bookings/           @ziadhabashi111 @aminasamer
+/frontend/app/hotel-moderator/           @ziadhabashi111 @Abdo1482008
+/frontend/app/hotel-moderator/reviews/   @ziadhabashi111 @aminasamer
+/frontend/app/blog/                      @ziadhabashi111 @ahmedismail090606-max
+/frontend/components/report/             @ziadhabashi111 @ahmedismail090606-max
+/docs/milestone-2-plan.md                @ziadhabashi111
+/docs/frontend-architecture.md           @ziadhabashi111
+
 /.github/                      @ziadhabashi111
 /AGENTS.md                     @ziadhabashi111
 /CLAUDE.md                     @ziadhabashi111

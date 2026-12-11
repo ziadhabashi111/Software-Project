@@ -1,19 +1,25 @@
-import type { Metadata } from "next";
-import "./globals.css";
+import type { Metadata } from 'next';
+import './globals.css';
+import { SiteNav } from '@/components/nav/SiteNav';
+import { Providers } from '@/components/providers';
 
 export const metadata: Metadata = {
-  title: "Travel Planning and Booking Platform",
-  description: "Search and book flights and hotels, and plan itineraries.",
+  title: 'Safar',
+  description: 'Safar — search and book flights and hotels, and plan itineraries.',
 };
 
 export default function RootLayout({
   children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+}: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <Providers>
+          <SiteNav />
+          {/* Each page renders its own <main> with an <h1> (see the shell guide). */}
+          <div className="mx-auto max-w-6xl px-4 py-6">{children}</div>
+        </Providers>
+      </body>
     </html>
   );
 }

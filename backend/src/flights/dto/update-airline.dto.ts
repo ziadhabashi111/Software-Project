@@ -30,7 +30,7 @@ export class UpdateAirlineDto {
 
   @ApiPropertyOptional({
     description:
-      'URL returned by the image upload helper (one logo per airline, JPG or PNG up to 5 MB)',
+      'A logo you uploaded through POST /api/uploads/images?kind=airlineLogo and have not used anywhere else (GEN-08). Any other URL is refused. Simpler: POST /api/airlines/:id/logo uploads and sets it in one step.',
   })
   @IsOptional()
   @Transform(trim)

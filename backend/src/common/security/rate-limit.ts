@@ -62,6 +62,8 @@ export interface RouteRateLimit {
   /** Requests matching the same rule share one budget per client. */
   name: string;
   limiter: RateLimiter;
+  /** Requests for which this is false are not counted (default: all are). */
+  counts?: (req: Request) => boolean;
 }
 
 /** Applies the first matching rule's limit; other requests pass untouched. */
@@ -74,7 +76,7 @@ export function routeRateLimits(rules: RouteRateLimit[]) {
     const rule = limited.find(
       (r) => r.method === req.method && r.path.test(req.path),
     );
-    if (!rule) return next();
+    if (!rule || rule.counts?.(req) === false) return next();
     rule.handle(req, res, next);
   };
 }

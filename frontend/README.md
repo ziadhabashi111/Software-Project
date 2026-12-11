@@ -11,6 +11,7 @@ npm run build
 ```
 
 - `NEXT_PUBLIC_API_URL` (default `http://localhost:3000/api`) and `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` go in `frontend/.env.local` (never commit it).
+- `BACKEND_URL` is for deployment only: `next.config.ts` then forwards `/api` and `/uploads` to it (see `docs/milestone-2-plan.md` section 7).
 - Call the backend only through `lib/api.ts` (sends cookies with `credentials: 'include'`).
 - Fonts use the system stack, so builds work offline.
 
