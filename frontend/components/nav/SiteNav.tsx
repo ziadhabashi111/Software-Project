@@ -32,6 +32,7 @@ const ROLE_LINKS: Record<Role, NavLink[]> = {
     { href: '/admin/accounts', label: 'Accounts' },
     { href: '/admin/bookings', label: 'Bookings' },
     { href: '/admin/audit-logs', label: 'Audit logs' },
+    { href: '/admin/analytics', label: 'Analytics' },
   ],
   airline_moderator: [{ href: '/airline', label: 'My airline' }],
   hotel_moderator: [{ href: '/hotel-moderator', label: 'My hotel' }],
