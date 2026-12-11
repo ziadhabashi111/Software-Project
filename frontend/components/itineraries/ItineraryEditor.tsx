@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { BudgetPanel, ItineraryFlightSearch } from '@/components/budget';
+import { HotelSuggestions } from '@/components/hotels/HotelSuggestions';
 import { Button } from '@/components/ui/Button';
 import { FormField } from '@/components/ui/FormField';
 import { useToast } from '@/components/ui/Toast';
@@ -22,7 +23,6 @@ import {
 } from '@/lib/types/itineraries';
 import { DayCard } from './DayCard';
 import { DeleteItineraryButton } from './DeleteItineraryButton';
-import { HotelSuggestionsPlaceholder } from './HotelSuggestionsPlaceholder';
 import { LinkedBookingsPanel } from './LinkedBookingsPanel';
 import { ItineraryDetails } from './ItineraryDetails';
 import { CitySelect, cityName } from './pickers';
@@ -169,7 +169,7 @@ function CityGroups({
   cities: CityOption[];
   onRefresh: () => Promise<void>;
 }) {
-  const [openCity, setOpenCity] = useState<string | null>(null);
+  const [openGroup, setOpenGroup] = useState<number | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   if (groups.length === 0) return null;
   return (
@@ -192,7 +192,7 @@ function CityGroups({
         </Button>
       </div>
       <ul className="space-y-2">
-        {groups.map((group) => (
+        {groups.map((group, index) => (
           <li
             key={`${group.city}-${group.startDay}`}
             className="rounded-md border border-border p-3"
@@ -217,17 +217,14 @@ function CityGroups({
               type="button"
               className="mt-1 text-sm text-brand-700 hover:underline"
               onClick={() =>
-                setOpenCity(openCity === group.city ? null : group.city)
+                setOpenGroup(openGroup === index + 1 ? null : index + 1)
               }
             >
-              {openCity === group.city ? 'Hide' : 'Show'} hotel suggestions
+              {openGroup === index + 1 ? 'Hide' : 'Show'} hotel suggestions
             </button>
-            {openCity === group.city && (
+            {openGroup === index + 1 && (
               <div className="mt-2">
-                <HotelSuggestionsPlaceholder
-                  itineraryId={itineraryId}
-                  cityId={group.city}
-                />
+                <HotelSuggestions itineraryId={itineraryId} group={index + 1} />
               </div>
             )}
           </li>
