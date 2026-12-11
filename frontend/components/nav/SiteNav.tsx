@@ -25,6 +25,7 @@ const ROLE_LINKS: Record<Role, NavLink[]> = {
   user: [
     { href: '/flights/bookings', label: 'My bookings' },
     { href: '/itineraries/mine', label: 'My itineraries' },
+    { href: '/favourites', label: 'Favourites' },
     { href: '/notifications', label: 'Notifications' },
   ],
   admin: [

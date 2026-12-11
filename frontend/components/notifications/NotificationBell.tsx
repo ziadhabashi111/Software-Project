@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import {
   getUnreadCount,
@@ -55,7 +56,8 @@ export function NotificationBell() {
     <div className="relative text-ink-muted">
       <button 
         onClick={() => setOpen(!open)}
-        aria-label="Notifications"
+        aria-label={count > 0 ? `Notifications, ${count} unread` : 'Notifications'}
+        aria-expanded={open}
         className="flex items-center"
     >
         <svg
@@ -74,15 +76,15 @@ export function NotificationBell() {
             <path d="M13.73 21a2 2 0 0 1-3.46 0" />
         </svg>
         {count > 0 && (
-            <span className="ml-1 rounded-full bg-red-600 px-2 text-xs text-white">
+            <span className="ml-1 rounded-full bg-danger px-2 text-xs text-white">
         {count}
        </span>
   )}
       </button>
 
       {open && (
-        <div className="absolute right-0 z-50 mt-2 w-80 rounded border bg-white p-2 shadow-lg">
-          <div className="flex items-center justify-between border-b pb-2">
+        <div className="absolute right-0 z-50 mt-2 w-80 rounded-md border border-border bg-surface p-2 text-ink shadow-lg">
+          <div className="flex items-center justify-between border-b border-border pb-2">
             <span className="font-semibold">Notifications</span>
             <button onClick={handleMarkAll} className="text-sm underline">
               Mark all as read
@@ -90,7 +92,7 @@ export function NotificationBell() {
           </div>
 
           {error && (
-            <p className="py-2 text-sm text-red-600">
+            <p className="py-2 text-sm text-danger">
               Something went wrong. Please try again.
             </p>
           )}
@@ -102,7 +104,7 @@ export function NotificationBell() {
           {notifications.map((n) => (
             <div
               key={n.id}
-              className={`flex items-start justify-between gap-2 border-b py-2 text-sm ${
+              className={`flex items-start justify-between gap-2 border-b border-border py-2 text-sm ${
                 n.read ? 'opacity-60' : 'font-medium'
               }`}
             >
@@ -117,6 +119,13 @@ export function NotificationBell() {
               )}
             </div>
           ))}
+          <Link
+            href="/notifications"
+            onClick={() => setOpen(false)}
+            className="mt-2 block text-center text-sm text-brand-700 hover:underline"
+          >
+            See all notifications
+          </Link>
         </div>
       )}
     </div>
