@@ -1482,3 +1482,21 @@ error and empty states, and a "See all notifications" link in the bell so modera
 can reach it too. In the same PR the bell's raw colours (bg-red-600, bg-white, text-red-600) were
 swapped for the design tokens (GEN-17) and its button now announces the unread count and whether
 it is open. Lint, tsc, check-rules and build pass. I reviewed the diff.
+================================================
+
+Date: 2026-12-11
+Student: Yahia Tarek
+Tool: Claude Code
+Related Requirement: FLT-01, HTL-01 (admin creates an airline or hotel profile), ACC-13
+Prompt:
+Fix what is left: POST /api/airlines and POST /api/hotels (admin) had no screen, so an admin could
+not set up a new airline or hotel from the UI, only type an existing id into the moderator form.
+
+How the output was used:
+Claude read CreateAirlineDto and CreateHotelDto and added /admin/providers/new: one form that
+switches between airline (name, code) and hotel (name, address, country and city from the official
+lists, star class, optional description and amenities), with the backend's field errors next to
+each field and a 409 on a taken airline code shown by the code field. After saving it shows the new
+id and links to /admin/accounts/new with the role and id filled in; the moderator form now accepts
+those as starting values and looks the provider up. A "Create airline or hotel" button on the
+accounts page. Lint, tsc, check-rules and build pass. I reviewed the diff.
