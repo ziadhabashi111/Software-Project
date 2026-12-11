@@ -1,3 +1,4 @@
+import { buttonClassName } from '@/components/ui/button-styles';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
@@ -73,7 +74,7 @@ export default async function FlightPage({
                     null,
                     { adults: 1, children: 0, infants: 0 },
                   )}
-                  className="inline-flex items-center justify-center rounded-md bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
+                  className={buttonClassName()}
                 >
                   Book
                 </Link>

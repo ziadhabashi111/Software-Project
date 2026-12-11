@@ -28,4 +28,4 @@ export const linkClassName = 'text-brand-700 hover:underline';
 export const pageTitleClassName = 'text-2xl font-semibold text-ink';
 export const sectionTitleClassName = 'text-lg font-semibold text-ink';
 export const textareaClassName =
-  'w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-ink focus-visible:border-brand-600';
+  'min-h-11 w-full rounded-md border border-field bg-surface px-3 py-2 text-base text-ink focus-visible:border-brand-600 sm:min-h-10 sm:text-sm';

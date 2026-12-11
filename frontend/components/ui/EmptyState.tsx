@@ -11,9 +11,9 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="rounded-lg border border-border bg-surface p-8 text-center">
-      <p className="font-medium text-ink">{title}</p>
-      {message && <p className="mt-1 text-sm text-ink-muted">{message}</p>}
+    <div className="rounded-lg border border-dashed border-field bg-surface px-6 py-10 text-center">
+      <p className="font-display text-lg font-bold text-ink">{title}</p>
+      {message && <p className="mx-auto mt-2 max-w-prose text-sm text-ink-muted">{message}</p>}
       {action && <div className="mt-4 flex justify-center">{action}</div>}
     </div>
   );

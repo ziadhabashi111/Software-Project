@@ -81,6 +81,8 @@ export function LogoUpload({
           id="airline-logo"
           type="file"
           accept="image/jpeg,image/png"
+          aria-label="Airline logo file"
+          tabIndex={-1}
           className="sr-only"
           onChange={(e) => void onChange(e)}
         />

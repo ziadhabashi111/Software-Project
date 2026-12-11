@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { pageTitleClassName } from '@/components/blog/errors';
 import { LoadFailed } from '@/components/blog/LoadFailed';
 import { MyPostsTable } from '@/components/blog/MyPostsTable';
-import { Button } from '@/components/ui/Button';
+import { buttonClassName } from '@/components/ui/button-styles';
 import { Pagination } from '@/components/ui/DataTable';
 import { cn } from '@/lib/cn';
 import { pageParam, textParam } from '@/lib/api/blog.public';
@@ -48,9 +48,7 @@ export default async function MyPostsPage({
     <main>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h1 className={pageTitleClassName}>My posts</h1>
-        <Link href="/blog/new">
-          <Button>Write a post</Button>
-        </Link>
+        <Link href="/blog/new" className={buttonClassName()}>Write a post</Link>
       </div>
       <nav aria-label="Filter posts" className="mb-4 flex gap-2 text-sm">
         {FILTERS.map((f) => (

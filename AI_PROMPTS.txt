@@ -1595,3 +1595,22 @@ rewrite and the proxy count needed when the frontend and backend are on differen
 brought the ACC-02 and deployment docs in line with the code. The backend fixes started from
 failing tests. Lint, tsc, unit, e2e, check-rules and build pass, and the fixed flows were repeated
 in a browser. A real Stripe card, real email and real hosts were not part of these checks.
+
+
+Date: 2026-12-11
+Student: Yahia Tarek
+Tool: Claude Code
+Related Requirement: GEN-04, GEN-14, GEN-15, GEN-16, GEN-17, FLT-11, FLT-17, HTL-11
+Prompt:
+Work on the UI/UX of the frontend: make it look professional yet interactive and 3D, and
+responsive, in sync with the session that is auditing the project. Start after the merge to main.
+
+How the output was used:
+Claude proposed three directions and I chose the 3D boarding pass search. It wrote
+docs/ui-redesign.md, then changed the design tokens, fonts, menu, footer, shared components, home
+page, flight and hotel cards, lists and sign-in pages. It added no packages and did not touch the
+backend, the API calls or the sign-in and payment logic. It also fixed doubled headings, unlabelled
+file fields, buttons nested inside links and small touch targets. Checked with lint, tsc,
+check-rules, build, and a scripted walk of the pages as a guest and as every role at 375, 768 and
+1280 pixels against a local in-memory database, plus keyboard, reduced-motion, contrast and
+failed-request checks.
