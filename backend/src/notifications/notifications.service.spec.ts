@@ -1,5 +1,7 @@
 import { Logger, NotFoundException } from '@nestjs/common';
 import { Model, Types } from 'mongoose';
+import type { MailService } from '../mail/mail.service';
+import type { UserDocument } from '../users/schemas/user.schema';
 import { NotificationsService } from './notifications.service';
 import type { NotificationDocument } from './schemas/notification.schema';
 
@@ -17,7 +19,7 @@ function query<T>(result: T) {
   return q;
 }
 
-function setup() {
+function setup(userEmail: string | null = 'traveller@example.com') {
   const model = {
     create: jest.fn().mockResolvedValue({}),
     find: jest.fn(),
@@ -25,10 +27,23 @@ function setup() {
     findOneAndUpdate: jest.fn(),
     updateMany: jest.fn(),
   };
+  // Mimics `userModel.findById(id).select(...).lean().exec()`.
+  const userExec = jest
+    .fn()
+    .mockResolvedValue(
+      userEmail ? { email: userEmail, name: 'Traveller' } : null,
+    );
+  const userChain = { select: jest.fn(), lean: jest.fn(), exec: userExec };
+  userChain.select.mockReturnValue(userChain);
+  userChain.lean.mockReturnValue(userChain);
+  const userModel = { findById: jest.fn().mockReturnValue(userChain) };
+  const mail = { send: jest.fn().mockResolvedValue(undefined) };
   const service = new NotificationsService(
     model as unknown as Model<NotificationDocument>,
+    userModel as unknown as Model<UserDocument>,
+    mail as unknown as MailService,
   );
-  return { model, service };
+  return { model, userModel, mail, service };
 }
 
 describe('NotificationsService (GEN-01)', () => {
@@ -43,6 +58,38 @@ describe('NotificationsService (GEN-01)', () => {
       type: 'BOOKING_CONFIRMED',
       message: 'Flight confirmed',
     });
+  });
+
+  it('notify also emails the user a copy (GEN-01-B)', async () => {
+    const { mail, userModel, service } = setup();
+    await service.notify(userId, 'BOOKING_CONFIRMED', 'Flight confirmed');
+    expect(userModel.findById).toHaveBeenCalledWith(userId);
+    expect(mail.send).toHaveBeenCalledWith(
+      expect.objectContaining({
+        to: 'traveller@example.com',
+        subject: 'Your booking is confirmed',
+        text: 'Flight confirmed\n\nLog in to Safar to see more.',
+      }),
+    );
+  });
+
+  it('notify still saves the notification when the email fails (GEN-01-B)', async () => {
+    const { model, mail, service } = setup();
+    mail.send.mockRejectedValue(new Error('smtp down'));
+    const warn = jest
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => undefined);
+    await expect(
+      service.notify(userId, 'BOOKING_CONFIRMED', 'Flight confirmed'),
+    ).resolves.toBeUndefined();
+    expect(model.create).toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
+  it('notify does not email when the user has no email (GEN-01-B)', async () => {
+    const { mail, service } = setup(null);
+    await service.notify(userId, 'BOOKING_CONFIRMED', 'Flight confirmed');
+    expect(mail.send).not.toHaveBeenCalled();
   });
 
   it('notify skips a malformed user id without throwing or saving', async () => {

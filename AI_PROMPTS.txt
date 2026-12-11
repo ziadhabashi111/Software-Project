@@ -1356,6 +1356,26 @@ login page. I created the files and ran lint, tsc, check-rules and build - all p
 audit-logs page is dynamic SSR (admin cookies), reset-password is dynamic (reads the token from
 the URL), forgot-password is static. Still to do by hand with the real backend: the full flows
 as admin and user, attaching a real booking, and the 375 px check. I reviewed the diff.
+
+Date: 2026-12-11
+Student: Ziad Habashi
+Tool: Claude
+Related Requirement: GEN-01-B (email notifications backend, bonus)
+Prompt:
+I asked Claude to finish GEN-01-B: deliver the existing in-app notifications by email too
+(booking confirmation, cancellation, refund, flight-schedule-change, account/provider
+suspension, moderator invitations), wired into NotificationService through MailService, so
+in-app notifications keep working if email fails.
+
+How the output was used:
+Claude added a best-effort email send inside NotificationsService.notify(): after the in-app
+notification is saved it looks up the user email (User model) and sends a copy via MailService,
+with the send wrapped in try/catch so a mail failure only logs and never breaks the notification.
+It added a notification-email.ts subject map and tests (notify emails the user, still saves when
+the email fails, does not email when there is no address) and updated the module wiring test. I
+ran backend lint, build and jest (notifications suites green). SMTP is configured in .env; with
+no SMTP the email is written to the server log.
+=======
 ================================================
 
 Date: 2026-12-11
@@ -1379,3 +1399,4 @@ calling the API. Lint, tsc, check-rules and build pass (/admin/bookings is dynam
 against a local backend with an in-memory database: admin sees the rows, page 2, type, status and
 date filters, the empty state and the range error; a guest is sent to login with next=, a user is
 turned away. I reviewed the diff.
+

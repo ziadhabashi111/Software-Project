@@ -1,6 +1,8 @@
 import { Global, Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { ADMIN_NOTIFIER } from '../admin/admin-notifier';
+import { MailModule } from '../mail/mail.module';
+import { User, UserSchema } from '../users/schemas/user.schema';
 import { AdminNotifierAdapter } from './admin-notifier.adapter';
 import { NOTIFICATION_SERVICE } from './notification.service.interface';
 import { NotificationsController } from './notifications.controller';
@@ -24,7 +26,9 @@ import {
   imports: [
     MongooseModule.forFeature([
       { name: Notification.name, schema: NotificationSchema },
+      { name: User.name, schema: UserSchema },
     ]),
+    MailModule,
   ],
   controllers: [NotificationsController],
   providers: [
