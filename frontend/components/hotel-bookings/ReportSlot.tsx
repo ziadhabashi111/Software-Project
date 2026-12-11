@@ -1,18 +1,11 @@
 'use client';
 
-import { Button } from '@/components/ui/Button';
+import { ReportButton } from '@/components/report/ReportButton';
 
 /**
- * Where Ahmed's shared report button mounts (GEN-09). This is the only file
- * to change when it lands: render
- *   <ReportButton type="review" id={id} />
- * here.
+ * Where Ahmed's shared report button mounts on a hotel review (GEN-09). For an
+ * admin it shows Hide and Delete instead (GEN-10).
  */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-export function ReportSlot(_props: { type: 'review'; id: string }) {
-  return (
-    <Button variant="ghost" disabled title="Reporting is being added">
-      Report
-    </Button>
-  );
+export function ReportSlot({ type, id }: { type: 'review'; id: string }) {
+  return <ReportButton type={type} id={id} />;
 }
