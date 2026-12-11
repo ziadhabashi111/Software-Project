@@ -1145,7 +1145,7 @@ not been tested with real data.
 ================================================
 ================================================
 Date: 2026-12-11
-Student: Noureldin Ashraf (assigned owner). The tool was run by another student on his behalf (name to be added)
+Student: Noureldin Ashraf
 Tool: Claude Code
 Related Requirement: HTL-02, HTL-11, HTL-12, HTL-15, HTL-22, HTL-24, ITN-25, ITN-28 (Milestone 2 frontend)
 Prompt:
