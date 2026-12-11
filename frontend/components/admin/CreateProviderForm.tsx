@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
+import { buttonClassName } from '@/components/ui/button-styles';
 import { Button } from '@/components/ui/Button';
 import { FormField, fieldInputClassName } from '@/components/ui/FormField';
 import { useToast } from '@/components/ui/Toast';
@@ -142,7 +143,7 @@ export function CreateProviderForm({
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <Link
             href={`/admin/accounts/new?role=${role}&providerId=${created.id}`}
-            className="rounded-md bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700"
+            className={buttonClassName()}
           >
             Create its moderator
           </Link>

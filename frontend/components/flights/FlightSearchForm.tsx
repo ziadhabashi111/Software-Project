@@ -68,7 +68,7 @@ export function FlightSearchForm({
     <form
       onSubmit={onSubmit}
       noValidate
-      className="rounded-lg border border-border bg-surface p-4"
+      className="rounded-lg border-t-4 border-signal bg-surface p-5 shadow-lift sm:p-6"
       aria-label="Search flights"
     >
       <FlightSearchFields

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
+import { buttonClassName } from '@/components/ui/button-styles';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DataTable, type Column } from '@/components/ui/DataTable';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -100,9 +100,7 @@ export function MyPostsTable({ rows, filtered }: { rows: MyPostRow[]; filtered: 
             title={filtered ? 'No posts here' : 'You have not written any posts yet'}
             message={filtered ? 'Try another filter.' : 'Share a trip story or a tip with other travellers.'}
             action={
-              <Link href="/blog/new">
-                <Button>Write a post</Button>
-              </Link>
+              <Link href="/blog/new" className={buttonClassName()}>Write a post</Link>
             }
           />
         }

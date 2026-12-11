@@ -58,7 +58,7 @@ export function NotificationBell() {
         onClick={() => setOpen(!open)}
         aria-label={count > 0 ? `Notifications, ${count} unread` : 'Notifications'}
         aria-expanded={open}
-        className="flex items-center"
+        className="flex min-h-11 min-w-11 items-center justify-center rounded-md hover:bg-brand-50 hover:text-ink"
     >
         <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -83,7 +83,7 @@ export function NotificationBell() {
       </button>
 
       {open && (
-        <div className="absolute right-0 z-50 mt-2 w-80 rounded-md border border-border bg-surface p-2 text-ink shadow-lg">
+        <div className="fixed inset-x-4 top-16 z-50 mt-2 max-h-96 origin-top animate-tip-in overflow-y-auto overscroll-contain rounded-lg border border-border bg-surface p-4 text-ink shadow-float sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:w-80">
           <div className="flex items-center justify-between border-b border-border pb-2">
             <span className="font-semibold">Notifications</span>
             <button onClick={handleMarkAll} className="text-sm underline">
@@ -108,7 +108,7 @@ export function NotificationBell() {
                 n.read ? 'opacity-60' : 'font-medium'
               }`}
             >
-              <span>{n.message}</span>
+              <span className="min-w-0 break-words">{n.message}</span>
               {!n.read && (
                 <button
                   onClick={() => handleMarkRead(n.id)}

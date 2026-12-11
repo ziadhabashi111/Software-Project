@@ -18,7 +18,7 @@ export function ModeratorTabs() {
   const pathname = usePathname();
   return (
     <nav aria-label="Hotel moderator" className="mb-6 border-b border-border">
-      <ul className="flex flex-wrap gap-x-4 gap-y-1">
+      <ul className="flex flex-wrap gap-x-4">
         {TABS.map((tab) => {
           const active = pathname === tab.href;
           return (
@@ -27,9 +27,9 @@ export function ModeratorTabs() {
                 href={tab.href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'inline-block border-b-2 py-2 text-sm font-medium',
+                  'inline-flex min-h-11 items-center border-b-4 text-sm font-medium',
                   active
-                    ? 'border-brand-600 text-brand-700'
+                    ? 'border-signal text-ink'
                     : 'border-transparent text-ink-muted hover:text-ink',
                 )}
               >

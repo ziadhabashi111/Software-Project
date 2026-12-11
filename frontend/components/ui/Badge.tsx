@@ -14,7 +14,7 @@ export function Badge({ tone, children }: { tone: Tone; children: string }) {
   return (
     <span
       className={cn(
-        'inline-block rounded-md px-2 py-0.5 text-xs font-medium',
+        'inline-block rounded-md px-2 py-1 text-xs font-semibold',
         TONES[tone],
       )}
     >

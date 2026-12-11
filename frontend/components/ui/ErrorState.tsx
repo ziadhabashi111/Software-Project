@@ -20,7 +20,7 @@ export function ErrorState({
       role="alert"
       className="rounded-lg border border-danger/30 bg-danger-bg p-6 text-center"
     >
-      <p className="font-medium text-danger">{title}</p>
+      <p className="font-display text-lg font-bold text-danger">{title}</p>
       {message && <p className="mt-1 text-sm text-ink">{message}</p>}
       {onRetry && (
         <div className="mt-4 flex justify-center">

@@ -33,7 +33,7 @@ export function HotelSearchForm({
       action="/hotels"
       noValidate
       aria-label="Search hotels"
-      className="rounded-lg border border-border bg-surface p-4"
+      className="rounded-lg border-t-4 border-signal bg-surface p-5 shadow-lift sm:p-6"
     >
       <div className="grid gap-x-4 sm:grid-cols-2 lg:grid-cols-3">
         <FormField

@@ -1,27 +1,20 @@
-import Link from 'next/link';
-import { Button } from '@/components/ui/Button';
+import { BoardingPass } from '@/components/home/BoardingPass';
+import { TripObjects } from '@/components/home/TripObjects';
 
+/**
+ * The home page. Static: nothing on it depends on the visitor, so it is built
+ * once and served at once. The flight search is a client component inside it
+ * that loads the airport list in the browser.
+ */
 export default function Home() {
   return (
     <main>
-      <h1 className="text-2xl font-semibold text-ink">
-        Safar
-      </h1>
-      <p className="mt-2 text-ink-muted">
-        Search and book flights and hotels, write reviews and blog posts, and
-        plan multi-city itineraries.
-      </p>
-      <div className="mt-6 flex flex-wrap gap-3">
-        <Link href="/flights">
-          <Button>Search flights</Button>
-        </Link>
-        <Link href="/hotels">
-          <Button variant="secondary">Search hotels</Button>
-        </Link>
-        <Link href="/itineraries/public">
-          <Button variant="ghost">Browse itineraries</Button>
-        </Link>
-      </div>
+      <BoardingPass>
+        <h1 className="max-w-2xl font-display text-3xl font-bold sm:text-5xl">
+          Fill in the ticket and we’ll find the flight
+        </h1>
+      </BoardingPass>
+      <TripObjects />
     </main>
   );
 }

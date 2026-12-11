@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { AirlineLoadFailed } from '@/components/airline/AirlineLoadFailed';
 import { FlightStatusBadge } from '@/components/airline/FlightStatusBadge';
+import { buttonClassName } from '@/components/ui/button-styles';
 import { Badge } from '@/components/ui/Badge';
 import { DataTable, Pagination, type Column } from '@/components/ui/DataTable';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -19,8 +20,7 @@ const STATUSES: FlightStatus[] = ['Scheduled', 'Cancelled', 'Departed'];
 const first = (value: string | string[] | undefined) =>
   Array.isArray(value) ? value[0] : value;
 
-const buttonLink =
-  'inline-flex items-center justify-center rounded-md bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700';
+const buttonLink = buttonClassName();
 
 const columns: Column<FlightView>[] = [
   { header: 'Flight', cell: (f) => <strong>{f.flightNumber}</strong> },
