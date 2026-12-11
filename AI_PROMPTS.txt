@@ -1269,7 +1269,6 @@ Prompt:
 
 How the output was used:
 Claude read docs/milestone-2-plan.md (my rows), docs/frontend-architecture.md, the shell (lib/api, lib/auth.server, lib/load.server, components/ui) and the backend hotels controllers, DTOs and views, then built the hotel moderator dashboard in my own folders only: lib/types/hotels.ts, lib/api/hotels.ts (browser writes), lib/api/hotels.server.ts (GET reads + requireHotelModerator using the linked providerId), components/hotel-moderator/* and app/hotel-moderator/ with layout tabs. Pages: /hotel-moderator (profile, photos with JPG/PNG/5 MB/5-photo checks, check-in/out times and cancellation tiers), /hotel-moderator/rooms (add, edit, deactivate/reactivate and delete with confirmation; ROOM_RESERVED and ROOM_HAS_RESERVATIONS handled by code), /hotel-moderator/availability (bookable ranges add/change/remove with AVAILABILITY_IN_USE, blocked dates block/lift), /hotel-moderator/calendar (HTL-08 night-by-night grid, period and page in the URL, max 62 days). All four are dynamic SSR with the moderator's cookies; forms are client components. Each route has loading and error states, field errors from errors[] and toasts. Verified: lint, tsc, check-rules and npm run build pass (all four routes ƒ). Not yet done: the manual walkthrough as hotel moderator, guest and wrong role at 375 px, because no backend .env/database was available locally. I reviewed the diff.
-=======
 
 ================================================
 Date: 2026-12-09
@@ -1339,6 +1338,17 @@ Found that PaginationQueryDto's page and limit had no Swagger type, so they were
 ================================================
 
 Date: 2026-12-11
+Student: Yahia Tarek
+Tool: Claude Code
+Related Requirement: BON-02 (Favourites nav link), AI usage log upkeep
+Prompt:
+Fix the leftovers for Habashi and merge to develop with no conflicts: add the Favourites link to the nav for travellers, remove the stray "=======" lines in AI_PROMPTS.txt, and stop the hotel-suggestions branch (ITN-25) conflicting at the end of this file.
+
+How the output was used:
+Added one line to the user links in components/nav/SiteNav.tsx (lint, tsc, rule gate and build pass; no open branch touches the file). In AI_PROMPTS.txt removed the two "=======" lines left over from earlier merges (kept the ENTRIES heading underline) and the blank line #197 added at the very end, which is where ITN-25 appends its entry; with the end of the file back as ITN-25 expects, that branch merges cleanly. Checked every open branch with dry-run merges before merging, so nothing gained a conflict. I reviewed the diff.
+================================================
+
+Date: 2026-12-11
 Student: Ziad Habashi
 Tool: Claude
 Related Requirement: GEN-07, ITN-27, ACC-07 (admin audit logs, linked bookings, forgot/reset password - Milestone 2 frontend)
@@ -1375,7 +1385,6 @@ It added a notification-email.ts subject map and tests (notify emails the user, 
 the email fails, does not email when there is no address) and updated the module wiring test. I
 ran backend lint, build and jest (notifications suites green). SMTP is configured in .env; with
 no SMTP the email is written to the server log.
-=======
 ================================================
 
 Date: 2026-12-11
@@ -1414,7 +1423,6 @@ HotelSuggestions component and removed the placeholder file. The real component 
 number (counted from 1) instead of a city id, so the open state is now tracked per group, which
 also handles the same city appearing in two groups. I ran lint, tsc, check-rules and build.
 Still to do by hand with the real backend: open a city group in an itinerary and run a search.
-=======
 ================================================
 
 Date: 2026-12-11
@@ -1439,3 +1447,56 @@ moderator sees their hotel's reviews (not the hidden one), pages 1 and 2, the em
 edit, empty reply (400 text), another hotel's review (403), hidden review (404), remove, remove
 again (404); a guest goes to login with next=, a user is turned away. I reviewed the diff.
 
+Student: Ziad Mohannad
+Tool: Claude
+Related Requirement: BON-01 (admin analytics, bonus)
+Prompt:
+I asked Claude for the code, where to put each
+file, and which commands to run: an admin-only endpoint that shows bookings and revenue per provider
+for a chosen period, and a dashboard page for it.
+
+How the output was used:
+Claude gave me the finished code for the backend and the frontend. The backend has a new service,
+controller and query validation in the admin folder, a small change to admin.module.ts, and unit
+tests. Revenue is defined as what travellers paid minus what was refunded, and this is written in the
+Swagger description. The frontend has the /admin/analytics page with a date filter, three summary boxes
+and a table of airlines and hotels, plus loading and error pages. I created the files myself and ran
+tsc, lint, the tests, check-rules and the build. I did not test the endpoint in Swagger or log in as
+an admin to see the page, because Habashi will check that. I reviewed the diff.
+================================================
+
+Date: 2026-12-11
+Student: Yahia Tarek
+Tool: Claude Code
+Related Requirement: GEN-01 (notification list page)
+Prompt:
+Fix the "Notifications" link in the user's nav, which pointed to /notifications although no such
+page existed (a 404).
+
+How the output was used:
+Claude added /notifications: dynamic SSR with the user's cookies, 10 a page, newest first, any
+role sees only their own notifications (GET /api/notifications). A client list marks one or all
+as read (PATCH /notifications/:id/read, /notifications/read-all) with a busy button, a toast and a
+refresh; unread items are marked in weight and for screen readers, not by colour alone. Loading,
+error and empty states, and a "See all notifications" link in the bell so moderators and admins
+can reach it too. In the same PR the bell's raw colours (bg-red-600, bg-white, text-red-600) were
+swapped for the design tokens (GEN-17) and its button now announces the unread count and whether
+it is open. Lint, tsc, check-rules and build pass. I reviewed the diff.
+================================================
+
+Date: 2026-12-11
+Student: Yahia Tarek
+Tool: Claude Code
+Related Requirement: FLT-01, HTL-01 (admin creates an airline or hotel profile), ACC-13
+Prompt:
+Fix what is left: POST /api/airlines and POST /api/hotels (admin) had no screen, so an admin could
+not set up a new airline or hotel from the UI, only type an existing id into the moderator form.
+
+How the output was used:
+Claude read CreateAirlineDto and CreateHotelDto and added /admin/providers/new: one form that
+switches between airline (name, code) and hotel (name, address, country and city from the official
+lists, star class, optional description and amenities), with the backend's field errors next to
+each field and a 409 on a taken airline code shown by the code field. After saving it shows the new
+id and links to /admin/accounts/new with the role and id filled in; the moderator form now accepts
+those as starting values and looks the provider up. A "Create airline or hotel" button on the
+accounts page. Lint, tsc, check-rules and build pass. I reviewed the diff.
