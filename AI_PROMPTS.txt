@@ -1087,6 +1087,42 @@ components/budget/ (BudgetPanel, forms, summary, ItineraryFlightSearch) and shar
 Date: 2026-12-09
 Student: Youssef Wahby
 Tool: Claude Code
+Related Requirement: FLT-11, FLT-12, FLT-15, FLT-17, GEN-06
+Prompt:
+Milestone 2, my part: build the flight search page and the flight details page for guests and users, using the shared shell and the add-frontend-page skill.
+
+How the output was used:
+/flights (dynamic SSR, filters in the URL, form pushes the URL, results with a one-way Book link or a round-trip selection) and /flights/[id] (details with local times, cabins, baggage and cancellation policies). I ran them against the real backend on an in-memory database with seeded test flights: local times, sorting, round trip, the min-above-max error, a missing flight and 375 px width. That run found a page-size mistake (limit 100, the API allows 10) which I fixed with a small page-by-page helper. Reviewed the diff.
+================================================
+
+================================================
+Date: 2026-12-09
+Student: Youssef Wahby
+Tool: Claude Code
+Related Requirement: FLT-01, FLT-03, FLT-04, FLT-05, FLT-06, FLT-30
+Prompt:
+Milestone 2, my part: build the airline moderator dashboard: profile, flights list, create and edit a flight, cabins, and cancelling a flight behind a confirmation.
+
+How the output was used:
+/airline (profile), /airline/flights (list, status filter, pagination), /airline/flights/new and /airline/flights/[id] (edit, cabins, cancel), all dynamic SSR behind the airline-moderator role with the ownership check, and client islands for the forms and the cancel dialog. Times are sent as the local wall time typed. I tried it in the browser against the real backend with test accounts: a guest redirect and return, create, a field error, add cabin, cancel with its dialog, another airline's moderator and a traveller. Reviewed the diff.
+================================================
+
+================================================
+Date: 2026-12-09
+Student: Youssef Wahby
+Tool: Claude Code
+Related Requirement: FLT-02, FLT-08, FLT-09, FLT-29
+Prompt:
+Milestone 2, my part (P2): baggage policy and cancellation tier forms, bookings per flight with seats remaining, and the passenger CSV export for the airline moderator.
+
+How the output was used:
+/airline/policies (two client forms; tiers validated for unique days and 0 to 100 refunds) and /airline/flights/[id]/bookings (dynamic SSR, paginated, seats remaining per cabin, CSV through apiBlob). I tried both in the browser against the real backend: field errors, saving and reloading the tiers, and the CSV download. That showed the browser cannot read the backend's Content-Disposition across origins, so I added a fallback filename. Reviewed the diff.
+================================================
+
+================================================
+Date: 2026-12-09
+Student: Youssef Wahby
+Tool: Claude Code
 Related Requirement: ITN-14, ITN-16, ITN-18, ITN-26, GEN-05
 Prompt:
 Check the budget panel and itinerary flight search in the browser against the real backend, and fix what breaks.
