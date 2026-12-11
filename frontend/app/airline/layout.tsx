@@ -5,6 +5,7 @@ const LINKS = [
   { href: '/airline', label: 'Overview' },
   { href: '/airline/flights', label: 'Flights' },
   { href: '/airline/flights/new', label: 'New flight' },
+  { href: '/airline/policies', label: 'Policies' },
 ];
 
 /** The airline moderator's area: one small navigation shared by its pages. */

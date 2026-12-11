@@ -1111,6 +1111,18 @@ How the output was used:
 Date: 2026-12-09
 Student: Youssef Wahby
 Tool: Claude Code
+Related Requirement: FLT-02, FLT-08, FLT-09, FLT-29
+Prompt:
+Milestone 2, my part (P2): baggage policy and cancellation tier forms, bookings per flight with seats remaining, and the passenger CSV export for the airline moderator.
+
+How the output was used:
+/airline/policies (two client forms; tiers validated for unique days and 0 to 100 refunds) and /airline/flights/[id]/bookings (dynamic SSR, paginated, seats remaining per cabin, CSV through apiBlob). I tried both in the browser against the real backend: field errors, saving and reloading the tiers, and the CSV download. That showed the browser cannot read the backend's Content-Disposition across origins, so I added a fallback filename. Reviewed the diff.
+================================================
+
+================================================
+Date: 2026-12-09
+Student: Youssef Wahby
+Tool: Claude Code
 Related Requirement: ITN-14, ITN-16, ITN-18, ITN-26, GEN-05
 Prompt:
 Check the budget panel and itinerary flight search in the browser against the real backend, and fix what breaks.

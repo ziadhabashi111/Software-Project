@@ -1,8 +1,10 @@
-import { api } from '@/lib/api';
+import { api, apiBlob } from '@/lib/api';
 import type {
   AirlineView,
+  BaggagePolicyInput,
   CabinInput,
   CancelFlightResult,
+  CancellationTier,
   CreateFlightInput,
   FlightView,
   UpdateCabinInput,
@@ -63,4 +65,31 @@ export function cancelFlight(flightId: string): Promise<CancelFlightResult> {
     `/flights/${flightId}/cancel`,
     send('POST', { confirm: true }),
   );
+}
+
+/** FLT-08: the price of an extra bag and how many a passenger may add. */
+export function setBaggagePolicy(
+  airlineId: string,
+  input: BaggagePolicyInput,
+): Promise<AirlineView> {
+  return api<AirlineView>(
+    `/airlines/${airlineId}/baggage-policy`,
+    send('PUT', input),
+  );
+}
+
+/** FLT-09: replace the whole list of cancellation tiers. */
+export function setCancellationPolicy(
+  airlineId: string,
+  tiers: CancellationTier[],
+): Promise<AirlineView> {
+  return api<AirlineView>(
+    `/airlines/${airlineId}/cancellation-policy`,
+    send('PUT', { tiers }),
+  );
+}
+
+/** FLT-29: the passenger list of a flight as a CSV file. */
+export function downloadPassengerCsv(flightId: string) {
+  return apiBlob(`/flights/${flightId}/passengers/export`);
 }
