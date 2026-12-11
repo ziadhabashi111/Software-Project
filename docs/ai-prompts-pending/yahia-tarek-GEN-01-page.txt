@@ -14,4 +14,6 @@ role sees only their own notifications (GET /api/notifications). A client list m
 as read (PATCH /notifications/:id/read, /notifications/read-all) with a busy button, a toast and a
 refresh; unread items are marked in weight and for screen readers, not by colour alone. Loading,
 error and empty states, and a "See all notifications" link in the bell so moderators and admins
-can reach it too. Lint, tsc, check-rules and build pass. I reviewed the diff.
+can reach it too. In the same PR the bell's raw colours (bg-red-600, bg-white, text-red-600) were
+swapped for the design tokens (GEN-17) and its button now announces the unread count and whether
+it is open. Lint, tsc, check-rules and build pass. I reviewed the diff.
