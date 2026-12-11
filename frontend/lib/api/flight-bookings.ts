@@ -3,7 +3,10 @@ import type {
   BookingQuote,
   BookingRequest,
   CancellationResult,
+  ChangeFlightRequest,
   FlightBooking,
+  FlightChangeView,
+  PickSeatRequest,
 } from '@/lib/types/flight-bookings';
 
 /**
@@ -62,6 +65,44 @@ export function downloadFlightETicket(
   id: string,
 ): Promise<{ blob: Blob; filename: string }> {
   return apiBlob(`/flight-bookings/${id}/e-ticket`);
+}
+
+const patch = (body: unknown): RequestInit => ({
+  method: 'PATCH',
+  body: JSON.stringify(body),
+});
+
+/** FLT-28: give one passenger a seat on one flight of my Confirmed booking. */
+export function pickFlightSeat(
+  id: string,
+  request: PickSeatRequest,
+): Promise<FlightBooking> {
+  return api<FlightBooking>(`/flight-bookings/${id}/seat`, patch(request));
+}
+
+/** FLT-27: the fare difference of moving one flight of my booking. Changes nothing. */
+export function previewFlightChange(
+  id: string,
+  request: ChangeFlightRequest,
+): Promise<FlightChangeView> {
+  return api<FlightChangeView>(
+    `/flight-bookings/${id}/change-flight`,
+    patch(request),
+  );
+}
+
+/**
+ * FLT-27: make the change after the user confirmed. Same or cheaper is applied
+ * at once; dearer holds the new seats and returns the `changeId` to pay.
+ */
+export function confirmFlightChange(
+  id: string,
+  request: ChangeFlightRequest,
+): Promise<FlightChangeView> {
+  return api<FlightChangeView>(
+    `/flight-bookings/${id}/change-flight?confirm=true`,
+    patch(request),
+  );
 }
 
 /**

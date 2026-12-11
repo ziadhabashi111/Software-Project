@@ -3,10 +3,14 @@ import { serverApi } from '@/lib/api.server';
 import type { Paginated } from '@/lib/types/common';
 import type {
   BookableFlight,
+  BookedSegment,
   BookingGroup,
+  CabinClass,
   FlightBooking,
   FlightPoliciesView,
+  SeatMap,
 } from '@/lib/types/flight-bookings';
+import type { FlightSearchItem, FlightSearchResult } from '@/lib/types/flights';
 
 /** Flight booking reads made while rendering a page on the server. */
 
@@ -33,6 +37,74 @@ export function getFlightBookingPolicies(
   id: string,
 ): Promise<FlightPoliciesView> {
   return serverApi<FlightPoliciesView>(`/bookings/flight/${id}/policies`);
+}
+
+/** FLT-28 (public): the seat map of one cabin of a flight. */
+export function getSeatMap(
+  flightId: string,
+  cabinClass: CabinClass,
+): Promise<SeatMap> {
+  const query = new URLSearchParams({ cabinClass });
+  return serverApi<SeatMap>(`/flights/${flightId}/seats?${query}`);
+}
+
+/** How many search pages (10 flights each) the change page reads at most. */
+const CHANGE_SEARCH_PAGES = 5;
+
+export interface ChangeOptions {
+  /** Flights of the same airline, route and cabin on that date, without the current one. */
+  flights: FlightSearchItem[];
+  /** True when more results existed than the pages read. */
+  truncated: boolean;
+}
+
+/**
+ * FLT-27: the flights a booked segment can move to on `date` (the local date
+ * at the departure airport). The public search (FLT-11) has no airline
+ * filter, so this reads a few pages and keeps the same airline. The search
+ * already keeps only Scheduled flights with seats for the booking's
+ * passengers in that cabin; the backend checks everything again on change.
+ */
+export async function findChangeOptions(
+  booking: FlightBooking,
+  segment: BookedSegment,
+  date: string,
+): Promise<ChangeOptions> {
+  const count = (type: string) =>
+    String(booking.passengers.filter((p) => p.type === type).length);
+  const query = new URLSearchParams({
+    from: segment.departure.airport.iataCode,
+    to: segment.arrival.airport.iataCode,
+    date,
+    cabinClass: segment.cabinClass,
+    adults: count('adult'),
+    children: count('child'),
+    infants: count('infant'),
+    sortBy: 'departure',
+    order: 'asc',
+  });
+
+  const flights: FlightSearchItem[] = [];
+  let read = 0;
+  let total = 0;
+  for (let page = 1; page <= CHANGE_SEARCH_PAGES; page += 1) {
+    query.set('page', String(page));
+    const result = await serverApi<FlightSearchResult>(
+      `/flights/search?${query}`,
+    );
+    const { items } = result.outbound;
+    total = result.outbound.total;
+    read += items.length;
+    flights.push(
+      ...items.filter(
+        (flight) =>
+          flight.airline.id === segment.airline.id &&
+          flight.id !== segment.flightId,
+      ),
+    );
+    if (items.length === 0 || read >= total) break;
+  }
+  return { flights, truncated: read < total };
 }
 
 /**
