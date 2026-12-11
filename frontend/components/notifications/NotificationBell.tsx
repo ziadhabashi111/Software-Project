@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import {
   getUnreadCount,
@@ -117,6 +118,13 @@ export function NotificationBell() {
               )}
             </div>
           ))}
+          <Link
+            href="/notifications"
+            onClick={() => setOpen(false)}
+            className="mt-2 block text-center text-sm text-brand-700 hover:underline"
+          >
+            See all notifications
+          </Link>
         </div>
       )}
     </div>
