@@ -7,6 +7,7 @@ import { FormField, fieldInputClassName } from '@/components/ui/FormField';
 import { useToast } from '@/components/ui/Toast';
 import { ApiRequestError } from '@/lib/api';
 import { updateItinerary } from '@/lib/api/itineraries';
+import { revalidatePublic } from '@/lib/revalidate';
 import type {
   CountryOption,
   ItineraryView,
@@ -51,13 +52,16 @@ export function ItineraryDetails({
     }
     setBusy(true);
     try {
-      applyView(
-        await updateItinerary(view.id, {
-          title: title.trim(),
-          countries: picked,
-          startDate,
-        }),
-      );
+      const updated = await updateItinerary(view.id, {
+        title: title.trim(),
+        countries: picked,
+        startDate,
+      });
+      applyView(updated);
+      // A public itinerary's ISR pages must not keep the old details.
+      if (updated.visibility === 'public') {
+        void revalidatePublic('itinerary', updated.id);
+      }
       toast.show('Itinerary updated.', 'success');
     } catch (error) {
       if (error instanceof ApiRequestError) {
@@ -80,6 +84,8 @@ export function ItineraryDetails({
     setFormError(null);
     try {
       applyView(await updateItinerary(view.id, { visibility }));
+      // Made private: its public page must go now, not after the ISR window.
+      void revalidatePublic('itinerary', view.id);
       toast.show(
         visibility === 'public' ? 'Now public.' : 'Now private.',
         'success',
