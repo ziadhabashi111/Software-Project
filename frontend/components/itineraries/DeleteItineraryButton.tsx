@@ -6,6 +6,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useToast } from '@/components/ui/Toast';
 import { ApiRequestError } from '@/lib/api';
 import { deleteItinerary } from '@/lib/api/itineraries';
+import { revalidatePublic } from '@/lib/revalidate';
 
 /** ITN-05: delete an itinerary, with confirmation. */
 export function DeleteItineraryButton({
@@ -29,6 +30,7 @@ export function DeleteItineraryButton({
     setError(null);
     try {
       await deleteItinerary(id);
+      void revalidatePublic('itinerary', id);
       toast.show(`"${title}" was deleted.`, 'success');
       if (afterDelete === 'home') router.push('/itineraries/mine');
       else router.refresh();
