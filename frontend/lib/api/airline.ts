@@ -93,3 +93,20 @@ export function setCancellationPolicy(
 export function downloadPassengerCsv(flightId: string) {
   return apiBlob(`/flights/${flightId}/passengers/export`);
 }
+
+/**
+ * FLT-01, GEN-08: upload the airline's logo (one JPG or PNG up to 5 MB). Sent
+ * as multipart in the field "images"; `api()` lets the browser set the
+ * boundary because the body is FormData.
+ */
+export function uploadAirlineLogo(
+  airlineId: string,
+  file: File,
+): Promise<AirlineView> {
+  const body = new FormData();
+  body.append('images', file);
+  return api<AirlineView>(`/airlines/${airlineId}/logo`, {
+    method: 'POST',
+    body,
+  });
+}

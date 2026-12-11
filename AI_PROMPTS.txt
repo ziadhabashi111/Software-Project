@@ -1236,3 +1236,15 @@ page (which updates by itself while the refund is pending), and the two PaymentS
 plug the payment step into the flight and hotel checkout. I created the files and folders myself
 and ran lint, tsc, check-rules and build. The Stripe CLI is blocked on my computer, so I could not
 test the webhook that confirms a booking. I did not test the payment against real Stripe test cards yet.
+
+================================================
+Date: 2026-12-09
+Student: Youssef Wahby
+Tool: Claude Code
+Related Requirement: FLT-01, GEN-08
+Prompt:
+Add the airline logo through Ahmed's upload helper: POST /api/airlines/:id/logo (one JPG or PNG, up to 5 MB, own moderator or admin, a new upload replaces the old one), stop PATCH from accepting any logo URL, test wrong type, too big and another airline's moderator, and add the upload to the airline profile page.
+
+How the output was used:
+Wrote the e2e tests first and watched all 10 fail. Then POST /api/airlines/:id/logo on the helper's ImageUpload and saveImages (kind airlineLogo), deleting exactly the logo it replaced, and PATCH logoUrl claiming the moderator's own stand-alone upload with attach, as Ahmed's docs/api/uploads.md describes. A LogoUpload component on /airline. Checked in the browser against the real backend: a text file refused, a PNG uploaded and shown, a fake PNG refused by the backend with the old logo kept. Reviewed the diff.
+================================================

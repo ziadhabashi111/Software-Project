@@ -10,7 +10,7 @@ import { updateAirline } from '@/lib/api/airline';
 import type { AirlineView } from '@/lib/types/flights';
 
 /**
- * Edit the airline's name and code (FLT-01). The code is two or three letters
+ * Edit the airline's name and code (FLT-01). The logo has its own upload above. The code is two or three letters
  * or digits and must be unique: the backend answers 409 on the code field if
  * another airline has it. Only this airline's moderator can save.
  */

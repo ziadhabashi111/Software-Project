@@ -2,6 +2,7 @@ import { Logger, NotFoundException } from '@nestjs/common';
 import type { Model } from 'mongoose';
 import { ProviderDirectory, ProviderType } from '../admin/provider-directory';
 import { Role } from '../auth/auth.types';
+import type { UploadsService } from '../uploads/uploads.service';
 import { AirlinesService } from './airlines.service';
 import { FlightBookingHooks } from './flight-booking-hooks';
 import type { FlightBookingLink } from './flight-booking-hooks';
@@ -31,6 +32,7 @@ function build(airline: FakeAirline | null, createError?: Error) {
     model as unknown as Model<Airline>,
     directory,
     hooks,
+    {} as UploadsService,
   );
   return { service, directory, model, hooks };
 }

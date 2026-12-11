@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { AdminModule } from '../admin/admin.module';
+import { UploadsModule } from '../uploads/uploads.module';
 import { AirlinesController } from './airlines.controller';
 import { AirlinesService } from './airlines.service';
 import { AirportsController } from './airports.controller';
@@ -27,6 +28,7 @@ import { Flight, FlightSchema } from './schemas/flight.schema';
 @Module({
   imports: [
     AdminModule,
+    UploadsModule,
     MongooseModule.forFeature([
       { name: Airline.name, schema: AirlineSchema },
       { name: Airport.name, schema: AirportSchema },

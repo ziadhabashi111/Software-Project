@@ -11,10 +11,13 @@ export const metadata = pageMetadata({ title: 'Airline policies', noindex: true 
 // Dynamic SSR: the airline's current policies are read with the moderator's
 // cookies on every request; the two forms that change them are client islands.
 export default async function AirlinePoliciesPage() {
-  const user = await requireRole(['airline_moderator'], '/airline/policies');
-  const loaded = user.providerId
-    ? await loadForPage(() => getAirline(user.providerId as string))
-    : ({ ok: false, reason: 'forbidden' } as const);
+  const viewer = await requireRole(['airline_moderator'], '/airline/policies');
+  const loaded =
+    viewer.status === 'expired'
+      ? ({ ok: false, reason: 'session' } as const)
+      : viewer.user.providerId
+        ? await loadForPage(() => getAirline(viewer.user.providerId as string))
+        : ({ ok: false, reason: 'forbidden' } as const);
 
   return (
     <main className="space-y-6">
