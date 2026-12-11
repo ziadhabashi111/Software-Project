@@ -257,12 +257,7 @@ export function BookingFlow({
       ? { message: 'Log in to book this flight.', action: 'login' }
       : user.role !== 'user'
         ? { message: 'Only traveller accounts can book flights.' }
-        : !user.emailVerified
-          ? {
-              message:
-                'Verify your email address before booking. Check your inbox for the link.',
-            }
-          : null;
+        : null;
 
   const say = (p: Problem, tone: 'danger' | 'warning') => (
     <div className="my-4">

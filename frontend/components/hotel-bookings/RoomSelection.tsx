@@ -210,12 +210,7 @@ export function RoomSelection({
       ? { message: 'Log in to book this hotel.', action: 'login' }
       : user.role !== 'user'
         ? { message: 'Only traveller accounts can book hotels.' }
-        : !user.emailVerified
-          ? {
-              message:
-                'Verify your email address before booking. Check your inbox for the link.',
-            }
-          : null;
+        : null;
   const shown = problem ?? blocked;
 
   return (
