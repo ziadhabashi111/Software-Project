@@ -37,3 +37,28 @@ export function resendVerification(): Promise<{ message: string }> {
     method: 'POST',
   });
 }
+
+/**
+ * ACC-07: ask for a password-reset link. The answer is always the same message
+ * whether or not the email is registered, so it never reveals accounts.
+ */
+export function forgotPassword(email: string): Promise<{ message: string }> {
+  return api<{ message: string }>('/auth/forgot-password', {
+    method: 'POST',
+    body: JSON.stringify({ email }),
+  });
+}
+
+/**
+ * ACC-07: set a new password with the token from the reset email. The link is
+ * single-use and expires after 30 minutes; a bad token is a 400 on `token`.
+ */
+export function resetPassword(
+  token: string,
+  newPassword: string,
+): Promise<{ message: string }> {
+  return api<{ message: string }>('/auth/reset-password', {
+    method: 'POST',
+    body: JSON.stringify({ token, newPassword }),
+  });
+}

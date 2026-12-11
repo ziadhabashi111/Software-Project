@@ -5,7 +5,7 @@ export default function Home() {
   return (
     <main>
       <h1 className="text-2xl font-semibold text-ink">
-        Travel Planning and Booking Platform
+        Safar
       </h1>
       <p className="mt-2 text-ink-muted">
         Search and book flights and hotels, write reviews and blog posts, and

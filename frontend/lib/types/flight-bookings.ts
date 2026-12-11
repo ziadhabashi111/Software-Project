@@ -196,3 +196,61 @@ export interface FlightPoliciesView {
   accepted: boolean;
   acceptedAt?: string;
 }
+
+/** GET /flights/:id/seats (FLT-28): every seat of one cabin, by row. Who sits where is never shown. */
+export interface SeatMap {
+  flightId: string;
+  cabinClass: CabinClass;
+  seatsPerRow: number;
+  totalSeats: number;
+  rows: { row: number; seats: { label: string; taken: boolean }[] }[];
+}
+
+/** Body of PATCH /flight-bookings/:id/seat (FLT-28). Infants have no seat. */
+export interface PickSeatRequest {
+  segmentIndex?: 0 | 1;
+  passengerIndex: number;
+  seat: string;
+}
+
+/** Body of PATCH /flight-bookings/:id/change-flight (FLT-27). */
+export interface ChangeFlightRequest {
+  segmentIndex?: 0 | 1;
+  flightId: string;
+}
+
+export type ChangeAction = 'pay' | 'refund' | 'none';
+
+/** The new flight in a change preview: a segment without the fare details. */
+export type ChangedFlight = Pick<
+  Segment,
+  | 'flightId'
+  | 'flightNumber'
+  | 'airline'
+  | 'cabinClass'
+  | 'departure'
+  | 'arrival'
+  | 'durationMinutes'
+>;
+
+/**
+ * PATCH /flight-bookings/:id/change-flight (FLT-27). Without `?confirm=true`
+ * it is a preview. `difference` is paid when positive and refunded when
+ * negative. A dearer change returns `changeId` and `holdExpiresAt`: pay it
+ * with bookingType `flight-change`. An applied change returns the booking.
+ */
+export interface FlightChangeView {
+  changed: boolean;
+  action: ChangeAction;
+  segmentIndex: number;
+  newFlight: ChangedFlight;
+  currentSegmentTotal: number;
+  newSegmentTotal: number;
+  difference: number;
+  newTotal: number;
+  currency: string;
+  changeId?: string;
+  holdExpiresAt?: string;
+  booking?: FlightBooking;
+  message: string;
+}

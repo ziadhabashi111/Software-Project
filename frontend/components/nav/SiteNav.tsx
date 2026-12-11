@@ -27,7 +27,11 @@ const ROLE_LINKS: Record<Role, NavLink[]> = {
     { href: '/itineraries/mine', label: 'My itineraries' },
     { href: '/notifications', label: 'Notifications' },
   ],
-  admin: [{ href: '/admin/accounts', label: 'Accounts' }],
+  admin: [
+    { href: '/admin/accounts', label: 'Accounts' },
+    { href: '/admin/bookings', label: 'Bookings' },
+    { href: '/admin/audit-logs', label: 'Audit logs' },
+  ],
   airline_moderator: [{ href: '/airline', label: 'My airline' }],
   hotel_moderator: [{ href: '/hotel-moderator', label: 'My hotel' }],
 };
@@ -55,7 +59,7 @@ export function SiteNav() {
         aria-label="Main"
       >
         <Link href="/" className="font-semibold text-ink">
-          Travel Platform
+          Safar
         </Link>
         <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
           {links.map((link) => (

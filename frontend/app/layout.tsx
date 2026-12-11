@@ -5,8 +5,8 @@ import { SiteNav } from '@/components/nav/SiteNav';
 import { Providers } from '@/components/providers';
 
 export const metadata: Metadata = {
-  title: 'Travel Planning and Booking Platform',
-  description: 'Search and book flights and hotels, and plan itineraries.',
+  title: 'Safar',
+  description: 'Safar — search and book flights and hotels, and plan itineraries.',
 };
 
 export default function RootLayout({

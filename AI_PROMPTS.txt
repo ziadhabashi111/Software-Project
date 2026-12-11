@@ -672,6 +672,27 @@ Built test-first: pure, unit-tested pieces (cloneDays deep copy with a day-id ma
 
 ================================================
 Date: 2026-11-19
+Student: Abdelrahman
+Tool: Claude Code (claude-sonnet-4-6)
+Related Requirement: HTL-01, HTL-02, HTL-09, HTL-10
+Prompt:
+"pull all the changes and sync my part to whats new then for every issue open a pr on branch develop"
+
+How the output was used:
+Claude fetched upstream/develop, read the full codebase architecture (global AuthGuard/RolesGuard,
+Role enum from auth.types, HotelInventory registry pattern, ProviderDirectory for ACC-15,
+HotelReservationQueries from hotel-bookings module), then generated Issue 31 code:
+- Hotel, Room, RoomAvailability schemas (Mongoose v9 HydratedDocument pattern)
+- CreateHotelDto, UpdateHotelDto, SetPoliciesDto (HTL-09+10 combined)
+- HotelsService implementing HotelInventory + ProviderHandler, registered in onModuleInit()
+- HotelsController with @Public() on GET /hotels/:id, @Roles() on write endpoints
+- Updated hotels.module.ts to import AdminModule + HotelBookingsModule
+- Added assertCanManageHotel to hotel-access.ts
+All adapted to the real develop architecture (no duplicate guards/enums). Reviewed the diff.
+================================================
+
+================================================
+Date: 2026-11-19
 Student: Habashi
 Tool: Claude Code
 Related Requirement: ITN-12, GEN-08
@@ -1220,6 +1241,7 @@ How the output was used:
 Built my M2 rows of docs/milestone-2-plan.md on the shell, only in my own folders: <ReportButton type id /> in components/report (guest -> login and back, ALREADY_REPORTED handled, own-content 400 shown); /blog listing and keyword search (dynamic SSR, URL state), /blog/[id] published post (ISR 60s, generateMetadata, likes/comments/edit/report as client islands, never reads cookies), /blog/authors/[id] (ISR, further pages load in a client island), /blog/tags/[tag] (dynamic SSR), /blog/mine with draft/published filter and delete confirmation, /blog/new and /blog/mine/[id] editor (drafts, publish, move to drafts, tags, images with client JPG/PNG/5 MB/5-image checks, leave-without-saving confirmation, BLG-13 picker of my public itineraries); /itineraries/public search (dynamic SSR) and /itineraries/public/[id] (ISR) with the clone button and budget; /admin/reports queue with dismiss/hide/delete confirmations, 409 handled, revalidatePublic after hide/delete. Types in lib/types/blog.ts and lib/types/public-itineraries.ts, calls in lib/api/blog*.ts, lib/api/public-itineraries.ts and lib/api/public-content.ts (anonymous ISR fetch). Verified: lint, tsc, rule gate and build pass (blog/[id], authors/[id], itineraries/public/[id] are ISR; lists, search, editor and admin are dynamic), and every page rendered against a mock backend returning the Swagger examples (404 -> not-found page, 400 filter error, guest redirected to login from /blog/mine and /admin/reports, no cookies sent from ISR pages). Still to do by hand with the real backend: the full flows as user and admin and the 375 px check. I reviewed the diff.
 ================================================
 
+================================================
 Date: 2026-12-10
 Student: Ziad Mohannad
 Tool: Claude
@@ -1238,6 +1260,18 @@ and ran lint, tsc, check-rules and build. The Stripe CLI is blocked on my comput
 test the webhook that confirms a booking. I did not test the payment against real Stripe test cards yet.
 
 ================================================
+Date: 2026-12-11
+Student: Abdelrahman
+Tool: Claude Code (claude-opus-5-5)
+Related Requirement: HTL-01, HTL-03, HTL-04, HTL-05, HTL-06, HTL-08, HTL-09, HTL-10 (hotel moderator dashboard UI)
+Prompt:
+"do the tasks that are required for abdelrahman"
+
+How the output was used:
+Claude read docs/milestone-2-plan.md (my rows), docs/frontend-architecture.md, the shell (lib/api, lib/auth.server, lib/load.server, components/ui) and the backend hotels controllers, DTOs and views, then built the hotel moderator dashboard in my own folders only: lib/types/hotels.ts, lib/api/hotels.ts (browser writes), lib/api/hotels.server.ts (GET reads + requireHotelModerator using the linked providerId), components/hotel-moderator/* and app/hotel-moderator/ with layout tabs. Pages: /hotel-moderator (profile, photos with JPG/PNG/5 MB/5-photo checks, check-in/out times and cancellation tiers), /hotel-moderator/rooms (add, edit, deactivate/reactivate and delete with confirmation; ROOM_RESERVED and ROOM_HAS_RESERVATIONS handled by code), /hotel-moderator/availability (bookable ranges add/change/remove with AVAILABILITY_IN_USE, blocked dates block/lift), /hotel-moderator/calendar (HTL-08 night-by-night grid, period and page in the URL, max 62 days). All four are dynamic SSR with the moderator's cookies; forms are client components. Each route has loading and error states, field errors from errors[] and toasts. Verified: lint, tsc, check-rules and npm run build pass (all four routes ƒ). Not yet done: the manual walkthrough as hotel moderator, guest and wrong role at 375 px, because no backend .env/database was available locally. I reviewed the diff.
+=======
+
+================================================
 Date: 2026-12-09
 Student: Youssef Wahby
 Tool: Claude Code
@@ -1250,6 +1284,89 @@ Wrote the e2e tests first and watched all 10 fail. Then POST /api/airlines/:id/l
 ================================================
 
 Date: 2026-12-11
+Student: Ziad Habashi
+Tool: Claude
+Related Requirement: GEN-07, ITN-27, ACC-07 (admin audit logs, linked bookings, forgot/reset password - Milestone 2 frontend)
+Prompt:
+I asked Claude to build the three remaining frontend pieces against the existing backend: the
+admin audit-logs page (GEN-07) with action/target/date filters and server pagination; the
+linked-bookings panel in the itinerary editor (ITN-27) to attach a confirmed flight or hotel
+booking to a day and unlink it; and the forgot-password and reset-password pages (ACC-07) that
+call /auth/forgot-password and /auth/reset-password. I checked each endpoint in Swagger first.
+
+How the output was used:
+Claude wrote the types, the lib/api calls, the pages and the client components, added a
+formatDateTime helper and an Audit logs nav link for admins, and a Forgot password link on the
+login page. I created the files and ran lint, tsc, check-rules and build - all pass. The
+audit-logs page is dynamic SSR (admin cookies), reset-password is dynamic (reads the token from
+the URL), forgot-password is static. Still to do by hand with the real backend: the full flows
+as admin and user, attaching a real booking, and the 375 px check. I reviewed the diff.
+
+Date: 2026-12-11
+Student: Ziad Habashi
+Tool: Claude
+Related Requirement: GEN-01-B (email notifications backend, bonus)
+Prompt:
+I asked Claude to finish GEN-01-B: deliver the existing in-app notifications by email too
+(booking confirmation, cancellation, refund, flight-schedule-change, account/provider
+suspension, moderator invitations), wired into NotificationService through MailService, so
+in-app notifications keep working if email fails.
+
+How the output was used:
+Claude added a best-effort email send inside NotificationsService.notify(): after the in-app
+notification is saved it looks up the user email (User model) and sends a copy via MailService,
+with the send wrapped in try/catch so a mail failure only logs and never breaks the notification.
+It added a notification-email.ts subject map and tests (notify emails the user, still saves when
+the email fails, does not email when there is no address) and updated the module wiring test. I
+ran backend lint, build and jest (notifications suites green). SMTP is configured in .env; with
+no SMTP the email is written to the server log.
+=======
+================================================
+
+Date: 2026-12-11
+Student: Yahia Tarek
+Tool: Claude Code
+Related Requirement: ACC-17 (admin bookings list - Milestone 2 frontend, P2 left open in Ziad's rows)
+Prompt:
+Do the admin bookings list of Ziad: /admin/bookings, a read-only list of every flight and hotel
+booking (reference, user, provider, dates, amount, status) with type, status and date-range
+filters and server pagination, on the existing GET /api/admin/bookings.
+
+How the output was used:
+Claude read the endpoint in the backend (ListBookingsQueryDto, AdminBookingRow): the API filters by
+type (flight or hotel), status and a from/to range on the start date, 10 a page, and unpaid holds
+come back with an empty reference. It wrote lib/types/admin-bookings.ts,
+lib/api/admin-bookings.server.ts, BookingFilters and BookingsTable in components/admin/, the page
+with loading and error states, and a Bookings link in the admin nav, following Habashi's
+audit-logs page. Dynamic SSR (admin cookies), filters in the URL, no client component because the
+list is read-only. A range that ends before it starts is shown next to the "To" field instead of
+calling the API. Lint, tsc, check-rules and build pass (/admin/bookings is dynamic). Checked
+against a local backend with an in-memory database: admin sees the rows, page 2, type, status and
+date filters, the empty state and the range error; a guest is sent to login with next=, a user is
+turned away. I reviewed the diff.
+================================================
+
+Date: 2026-12-11
+Student: Yahia Tarek
+Tool: Claude Code
+Related Requirement: HTL-26 (hotel moderator replies to reviews - Milestone 2 bonus UI, Amina's row)
+Prompt:
+Do the HTL-26 UI: the hotel moderator sees the reviews of their own hotel and can reply, edit the
+reply and remove it, on the existing backend (POST and DELETE /api/reviews/:id/reply, reviews from
+GET /api/hotels/:id/reviews).
+
+How the output was used:
+Claude read the reviews controller and DTO (reply 1-1000 characters, one per review, a second call
+edits it; 403 for another hotel's review, 404 for a hidden review or a missing reply) and wrote
+/hotel-moderator/reviews (dynamic SSR with the moderator's cookies, the hotel id from their
+account), ModeratorReviewsList and the ReviewReplyBox client component in
+components/hotel-bookings/, the two calls in lib/api/hotel-review-replies.ts, loading and error
+states, and a Reviews tab in the moderator tabs. Removing a reply asks first; every change shows a
+toast and re-reads the page; the backend's field error is shown under the reply box. Lint, tsc,
+check-rules and build pass. Checked against a local backend with an in-memory database: the
+moderator sees their hotel's reviews (not the hidden one), pages 1 and 2, the empty page; reply,
+edit, empty reply (400 text), another hotel's review (403), hidden review (404), remove, remove
+again (404); a guest goes to login with next=, a user is turned away. I reviewed the diff.
 Student: Ziad Mohannad
 Tool: Claude
 Related Requirement: BON-01 (admin analytics, bonus)

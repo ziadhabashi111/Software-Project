@@ -10,6 +10,7 @@ import { AuthApiModule } from './auth/auth-api.module';
 import { AuthModule } from './auth/auth.module';
 import { SessionModule } from './auth/sessions/session.module';
 import { BlogModule } from './blog/blog.module';
+import { FavouritesModule } from './favourites/favourites.module';
 import { FlightBookingsModule } from './flight-bookings/flight-bookings.module';
 import { FlightsModule } from './flights/flights.module';
 import { HotelBookingsModule } from './hotel-bookings/hotel-bookings.module';
@@ -55,6 +56,7 @@ import { UsersModule } from './users/users.module';
     NotificationsModule,
     ItinerariesModule,
     BlogModule,
+    FavouritesModule,
     UploadsModule,
     ReferenceDataModule,
   ],
