@@ -1163,6 +1163,7 @@ app/itineraries/mine/. It followed the shell rules (lib/api wrappers only, desig
 dynamic SSR, no new packages) and the shared component contracts from the architecture doc.
 Verified with lint, tsc, check-rules and a production build; a manual walkthrough is still to do
 once a backend with the reference dataset is running.
+
 Student: Noureldin Ashraf
 Tool: Claude Code
 Related Requirement: HTL-02, HTL-11, HTL-12, HTL-15, HTL-22, HTL-24, ITN-25, ITN-28 (Milestone 2 frontend)
@@ -1172,3 +1173,30 @@ Prompt:
 How the output was used:
 Claude Code wrote the hotel search page with filters, sorting and paging, the hotel details page with free rooms for the chosen dates and reviews, the hotel moderator reservations page, the HotelSuggestions component for the itinerary editor and the itinerary PDF download button. The three pages are dynamic SSR because rooms, prices and reservations change per request. Claude Code ran lint, typecheck, the rule gate and the build, and checked the pages against the real backend on a temporary in-memory database with test data. HotelSuggestions and the PDF button are not mounted on any page yet. The student review of the diff is still pending.
 ================================================
+Date: 2026-12-10
+Student: Ahmed Ismail
+Tool: Claude
+Related Requirement: GEN-09, GEN-10, BLG-01..10, BLG-12, BLG-13, ITN-21 (blog UI, report button, admin reports queue, public itineraries)
+Prompt:
+Open the M2 plan and do all of my issues (Ahmed Ismail): the shared report button, the blog pages and editor, likes and comments, public itinerary search and detail with clone, the admin reports queue and the BLG-13 itinerary picker.
+
+How the output was used:
+Built my M2 rows of docs/milestone-2-plan.md on the shell, only in my own folders: <ReportButton type id /> in components/report (guest -> login and back, ALREADY_REPORTED handled, own-content 400 shown); /blog listing and keyword search (dynamic SSR, URL state), /blog/[id] published post (ISR 60s, generateMetadata, likes/comments/edit/report as client islands, never reads cookies), /blog/authors/[id] (ISR, further pages load in a client island), /blog/tags/[tag] (dynamic SSR), /blog/mine with draft/published filter and delete confirmation, /blog/new and /blog/mine/[id] editor (drafts, publish, move to drafts, tags, images with client JPG/PNG/5 MB/5-image checks, leave-without-saving confirmation, BLG-13 picker of my public itineraries); /itineraries/public search (dynamic SSR) and /itineraries/public/[id] (ISR) with the clone button and budget; /admin/reports queue with dismiss/hide/delete confirmations, 409 handled, revalidatePublic after hide/delete. Types in lib/types/blog.ts and lib/types/public-itineraries.ts, calls in lib/api/blog*.ts, lib/api/public-itineraries.ts and lib/api/public-content.ts (anonymous ISR fetch). Verified: lint, tsc, rule gate and build pass (blog/[id], authors/[id], itineraries/public/[id] are ISR; lists, search, editor and admin are dynamic), and every page rendered against a mock backend returning the Swagger examples (404 -> not-found page, 400 filter error, guest redirected to login from /blog/mine and /admin/reports, no cookies sent from ISR pages). Still to do by hand with the real backend: the full flows as user and admin and the 375 px check. I reviewed the diff.
+================================================
+
+Date: 2026-12-10
+Student: Ziad Mohannad
+Tool: Claude
+Related Requirement: PAY-01, PAY-03 (payment step and payment and refund status views, Milestone 2)
+Prompt:
+I asked Claude to give me the code for the payment step and to walk me through it
+(PaymentStep with Stripe's card fields), the payment and refund status pages, and where
+to put each file.
+
+How the output was used:
+Claude gave me the finished code for the Stripe card form, the PaymentStep component, the
+API functions and types for payments and refunds, the payment status page, the refund status
+page (which updates by itself while the refund is pending), and the two PaymentSlot files that
+plug the payment step into the flight and hotel checkout. I created the files and folders myself
+and ran lint, tsc, check-rules and build. The Stripe CLI is blocked on my computer, so I could not
+test the webhook that confirms a booking. I did not test the payment against real Stripe test cards yet.
