@@ -8,7 +8,7 @@ export const MAX_PAGE_SIZE = DEFAULT_PAGE_SIZE;
 
 /** Query parameters for every paginated list (GEN-05: page size 10). */
 export class PaginationQueryDto {
-  @ApiPropertyOptional({ minimum: 1, default: 1 })
+  @ApiPropertyOptional({ type: Number, minimum: 1, default: 1 })
   @IsOptional()
   @Type(() => Number)
   @IsInt()
@@ -16,6 +16,7 @@ export class PaginationQueryDto {
   page = 1;
 
   @ApiPropertyOptional({
+    type: Number,
     minimum: 1,
     maximum: MAX_PAGE_SIZE,
     default: DEFAULT_PAGE_SIZE,
