@@ -1301,3 +1301,26 @@ login page. I created the files and ran lint, tsc, check-rules and build - all p
 audit-logs page is dynamic SSR (admin cookies), reset-password is dynamic (reads the token from
 the URL), forgot-password is static. Still to do by hand with the real backend: the full flows
 as admin and user, attaching a real booking, and the 375 px check. I reviewed the diff.
+================================================
+
+Date: 2026-12-11
+Student: Yahia Tarek
+Tool: Claude Code
+Related Requirement: ACC-17 (admin bookings list - Milestone 2 frontend, P2 left open in Ziad's rows)
+Prompt:
+Do the admin bookings list of Ziad: /admin/bookings, a read-only list of every flight and hotel
+booking (reference, user, provider, dates, amount, status) with type, status and date-range
+filters and server pagination, on the existing GET /api/admin/bookings.
+
+How the output was used:
+Claude read the endpoint in the backend (ListBookingsQueryDto, AdminBookingRow): the API filters by
+type (flight or hotel), status and a from/to range on the start date, 10 a page, and unpaid holds
+come back with an empty reference. It wrote lib/types/admin-bookings.ts,
+lib/api/admin-bookings.server.ts, BookingFilters and BookingsTable in components/admin/, the page
+with loading and error states, and a Bookings link in the admin nav, following Habashi's
+audit-logs page. Dynamic SSR (admin cookies), filters in the URL, no client component because the
+list is read-only. A range that ends before it starts is shown next to the "To" field instead of
+calling the API. Lint, tsc, check-rules and build pass (/admin/bookings is dynamic). Checked
+against a local backend with an in-memory database: admin sees the rows, page 2, type, status and
+date filters, the empty state and the range error; a guest is sent to login with next=, a user is
+turned away. I reviewed the diff.
