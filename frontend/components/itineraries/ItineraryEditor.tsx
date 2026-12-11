@@ -23,6 +23,7 @@ import {
 } from '@/lib/types/itineraries';
 import { DayCard } from './DayCard';
 import { DeleteItineraryButton } from './DeleteItineraryButton';
+import { DownloadItineraryPdfButton } from './DownloadItineraryPdfButton';
 import { LinkedBookingsPanel } from './LinkedBookingsPanel';
 import { ItineraryDetails } from './ItineraryDetails';
 import { CitySelect, cityName } from './pickers';
@@ -79,7 +80,10 @@ export function ItineraryEditor({ initial }: { initial: ItineraryView }) {
             </p>
           )}
         </div>
-        <DeleteItineraryButton id={view.id} title={view.title} afterDelete="home" />
+        <div className="flex flex-wrap items-center gap-2">
+          <DownloadItineraryPdfButton itineraryId={view.id} />
+          <DeleteItineraryButton id={view.id} title={view.title} afterDelete="home" />
+        </div>
       </div>
 
       <ItineraryDetails view={view} countries={countries} applyView={applyView} />
