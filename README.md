@@ -76,6 +76,7 @@ Copy `.env.example` to `backend/.env` and fill in every value. Never commit `.en
 | `JWT_SECRET` | `backend/.env` | Your own random string of 16+ characters: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
 | `JWT_EXPIRES_IN`, `PORT`, `NODE_ENV`, `FRONTEND_URL`, `COOKIE_SECURE` | `backend/.env` | Keep the defaults from `.env.example` locally (`COOKIE_SECURE=false` on localhost only) |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | `backend/.env` | Used by the seed script to create the administrator. Choose any email; the password must follow the password rule (8+ characters, at least one letter and one digit) |
+| `SEED_PASSWORD` | Terminal or `backend/.env` | Only for `npm run seed:evaluation`: the password of every evaluation account (8 to 60 characters, at least one letter and one digit) |
 | `STRIPE_SECRET_KEY` | `backend/.env` | Shared Stripe **test** key (`sk_test_...`) from the team leader |
 | `STRIPE_WEBHOOK_SECRET` | `backend/.env` | Per developer, generated on your own machine (it cannot be shared). Install the Stripe CLI (`winget install Stripe.StripeCli`), run `stripe login`, then `stripe listen --forward-to localhost:3000/api/payments/webhook` and copy the `whsec_...` it prints. Only needed for payment work. |
 | `FXRATES_API_KEY` | `backend/.env` | Shared FXRatesAPI key from the team leader (backend only, never in the frontend) |
@@ -105,6 +106,8 @@ The backend refuses to start if `MONGODB_URI` or `JWT_SECRET` is missing or stil
 - **Checked before writing:** every row needs all its columns. Ids must be unique, and every city, airport and attraction must point to a listed country or city. Each airport's country must match its city's country, and every time zone must be a valid IANA zone. Any error stops the seed and names the file and line.
 - **Using the lists in your module:** import `ReferenceDataModule` and inject `ReferenceDataService` (`isCountry`, `isCity`, `isCurrency`). Itinerary countries and day cities (ITN-01, ITN-05) are already checked against them through `PlaceCatalog`.
 - If the course publishes new datasets, replace the four CSVs and run `npm run seed` again.
+
+**Evaluation data:** `npm run seed:evaluation` creates, re-applies and resets the Seed List of the final evaluation for a given date. Steps and accounts: [docs/evaluation-seed.md](docs/evaluation-seed.md).
 
 ## MongoDB Atlas Access
 
