@@ -12,13 +12,14 @@ import { ExchangeRates } from '../../itineraries/budget/fx/exchange-rates.schema
 import { User } from '../../users/schemas/user.schema';
 import { assertDate } from './evaluation-data';
 import { testFiles } from './evaluation-files';
+import { assertSite, useSiteImages } from './evaluation-images';
 import { EvaluationReset } from './evaluation-reset';
 import { EvaluationSeeder, ManifestEntry } from './evaluation-seeder';
 
 /** Git ignores it: it holds the cookie of the prepared inactive session. */
 const OUTPUT = resolve('evaluation-output');
 const COMMANDS = ['seed', 'reapply', 'reset', 'fx-stale'];
-const USAGE = `Usage: npm run seed:evaluation -- <${COMMANDS.join('|')}> --confirm <database name> [--date YYYY-MM-DD]`;
+const USAGE = `Usage: npm run seed:evaluation -- <${COMMANDS.join('|')}> --confirm <database name> [--date YYYY-MM-DD] [--site https://deployed-site]`;
 
 /**
  * `npm run seed:evaluation`: the data of the final evaluation's Seed List
@@ -28,7 +29,11 @@ const USAGE = `Usage: npm run seed:evaluation -- <${COMMANDS.join('|')}> --confi
 async function main(): Promise<void> {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
-    options: { date: { type: 'string' }, confirm: { type: 'string' } },
+    options: {
+      date: { type: 'string' },
+      confirm: { type: 'string' },
+      site: { type: 'string' },
+    },
   });
   const command = positionals[0];
   if (!COMMANDS.includes(command)) throw new Error(USAGE);
@@ -37,6 +42,8 @@ async function main(): Promise<void> {
   const date = seeds
     ? assertDate(values.date)
     : new Date().toISOString().slice(0, 10);
+
+  const site = values.site ? assertSite(values.site) : null;
 
   // Only for this process; must be set before AppModule reads the settings.
   const webhookSecret = `whsec_${randomBytes(24).toString('hex')}`;
@@ -83,8 +90,13 @@ async function main(): Promise<void> {
       baseUrl: await listen(app),
       log: (line) => console.log(line),
     });
-    if (seeds) await seeder.run();
-    else await seeder.reapply();
+    if (seeds) {
+      await seeder.run();
+      if (site) {
+        const moved = await useSiteImages(app, site);
+        console.log(`- ${moved} images now come from ${site}/evaluation`);
+      }
+    } else await seeder.reapply();
     await writeOutput(seeder, seeds ? date : null);
   } finally {
     await app.close();

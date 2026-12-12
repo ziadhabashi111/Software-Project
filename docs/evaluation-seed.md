@@ -74,6 +74,22 @@ npm run seed:evaluation -- fx-stale --confirm <database name>
 NODE_OPTIONS="-r ./dist/seed/evaluation/fx-off.js" npm run start:prod
 ```
 
+## Deployed site
+
+The deployment bonus means the evaluation runs on the deployed site, so seed **its** database:
+
+1. In a terminal in `backend/`, set the values of the deployed backend (copy them from its host's settings). Use `read -s NAME && export NAME` for each, so nothing shows on the screen: `MONGODB_URI`, `JWT_SECRET`, `STRIPE_SECRET_KEY`, `FXRATES_API_KEY` and your own `SEED_PASSWORD`.
+2. Add `--site` with the address of the frontend. The seeded photos then come from `frontend/public/evaluation/`, which the deployed frontend serves, instead of from your laptop:
+
+   ```bash
+   npm run seed:evaluation -- seed --date 2026-12-17 --site https://your-site.vercel.app --confirm <database name>
+   ```
+
+3. Run `reapply` the same way right before the slot. Check S1 with the deployed address in place of `http://localhost:3000`.
+4. For the exchange rate failure, run `fx-stale`, then change the backend's start command to `node -r ./dist/seed/evaluation/fx-off.js dist/main` and redeploy. Change it back afterwards. The backend must run a version that contains this file.
+
+On a host with a temporary disk (Render's free plan), photos uploaded by hand are lost when the backend restarts or sleeps. Open the site a few minutes before the slot, because a sleeping backend takes up to a minute to answer.
+
 ## Removing the data
 
 ```bash
@@ -86,5 +102,4 @@ This deletes the seeded accounts, airlines and hotels and everything that belong
 
 - **Luxor is not in our official dataset** (8 cities), and the guide forbids invented cities. F1, F2, H4 and I1 therefore use Dubai (`DXB`). If the course publishes a dataset with Luxor, replace the CSV files, run `npm run seed`, and seed again: the script then uses Luxor by itself.
 - **The platform currency is USD**, not EGP. Prices have the numbers of the guide (1,000, 2,000 and so on) in USD. The budgets of I4 and I5 are in EGP as asked.
-- **Images** are stored on the computer that runs the seed. Seeding the deployed database from a laptop works, but those images will not show on the deployed site.
 - Refunds follow the date: cancelling FB3 or HB4 pays back 50% on D, but 100% a week earlier.
