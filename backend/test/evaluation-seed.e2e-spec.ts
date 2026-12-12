@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { INestApplication } from '@nestjs/common';
@@ -14,6 +14,11 @@ import { STRIPE_CLIENT } from '../src/payments/stripe.provider';
 import { ReferenceDataSeeder } from '../src/reference-data/reference-data.seeder';
 import { ApiClient } from '../src/seed/evaluation/api-client';
 import { addDays, emailOf } from '../src/seed/evaluation/evaluation-data';
+import {
+  SITE_IMAGES,
+  useSiteImages,
+} from '../src/seed/evaluation/evaluation-images';
+import { testFiles } from '../src/seed/evaluation/evaluation-files';
 import { EvaluationReset } from '../src/seed/evaluation/evaluation-reset';
 import {
   EvaluationSeeder,
@@ -335,6 +340,39 @@ describe('Evaluation seed (GEN-12; real AppModule, MongoDB replica set)', () => 
     await seed();
     expect(await status('flightbookings', 'FB1')).toBe('CONFIRMED');
   }, 300_000);
+
+  it('points every seeded image at the deployed site with --site', async () => {
+    // Every local link of the app, wherever it is stored
+    const all = async () =>
+      JSON.stringify(
+        await Promise.all(
+          ['airlines', 'hotels', 'posts', 'itineraries'].map((name) =>
+            db.collection(name).find().toArray(),
+          ),
+        ),
+      );
+    expect(await all()).toContain('/uploads/');
+    const moved = await useSiteImages(app, 'https://site.example');
+    expect(moved).toBe(9);
+    const after = await all();
+    expect(after).not.toContain('/uploads/');
+    expect(after.match(/https:\/\/site\.example\/evaluation\//g)).toHaveLength(
+      9,
+    );
+    expect((await row('hotels', 'H1'))?.photos).toMatchObject(
+      [1, 2, 3].map((n) => ({
+        url: `https://site.example/evaluation/image-${n}.png`,
+      })),
+    );
+    expect(readdirSync(uploadDir)).toEqual([]);
+    // The frontend serves exactly these files
+    for (const name of SITE_IMAGES) {
+      const served = readFileSync(
+        join(__dirname, '../../frontend/public/evaluation', name),
+      );
+      expect(served.equals(testFiles()[name])).toBe(true);
+    }
+  });
 
   it("keeps other people's records when it resets", async () => {
     const u1 = await signIn('U1');
