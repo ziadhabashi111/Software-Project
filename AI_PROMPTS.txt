@@ -1644,3 +1644,16 @@ Claude wrote npm run seed:evaluation (seed, reapply, reset, fx-stale), which cre
 given date through the real API with Stripe test payments, an end-to-end test on an in-memory
 database, and docs/evaluation-seed.md. Luxor is not in the official dataset, so Dubai takes its
 place. The seed ran against a local database with a fake Stripe client; no shared database was used.
+
+
+Date: 2026-12-12
+Student: Yahia Tarek
+Tool: Claude Code
+Related Requirement: GEN-12, GEN-08
+Prompt:
+Make the images of the evaluation seed work on the live site, where the evaluation will run.
+
+How the output was used:
+Claude added a --site option to the seed: the seeded photos then point to files the frontend serves
+from public/evaluation, because uploads stay on the computer that runs the seed. Checked with an
+end-to-end test and in Chrome on a local copy.
