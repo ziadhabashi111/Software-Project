@@ -26,3 +26,6 @@ Thumbs.db
 
 # Uploads created at runtime
 backend/uploads/
+
+# Evaluation seed output (holds a session cookie)
+backend/evaluation-output/
