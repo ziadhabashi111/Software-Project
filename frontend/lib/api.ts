@@ -95,9 +95,14 @@ function toLogin(): void {
   window.location.assign(`/login?next=${encodeURIComponent(next)}`);
 }
 
+const PASSWORD_PAGE = '/account/change-password';
+
 function toPasswordChange(): void {
   if (typeof window === 'undefined') return;
-  window.location.assign('/account/change-password');
+  // Already there: the header's own requests are refused too until the new
+  // password is saved, and going again would reload the page without end.
+  if (window.location.pathname === PASSWORD_PAGE) return;
+  window.location.assign(PASSWORD_PAGE);
 }
 
 async function request(

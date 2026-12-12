@@ -1614,3 +1614,33 @@ file fields, buttons nested inside links and small touch targets. Checked with l
 check-rules, build, and a scripted walk of the pages as a guest and as every role at 375, 768 and
 1280 pixels against a local in-memory database, plus keyboard, reduced-motion, contrast and
 failed-request checks.
+
+
+Date: 2026-12-12
+Student: Yahia Tarek
+Tool: Claude Code
+Related Requirement: ACC-08, ACC-07a
+Prompt:
+Run the login and everything end to end to see that it works. The change password is bugged, check it.
+
+How the output was used:
+Claude reproduced the bug in Chrome: with a temporary password the change password page reloaded
+without end, because the notification bell was refused (PASSWORD_CHANGE_REQUIRED) and the shared API
+client sent the browser to the page it was already on. It fixed that one check in lib/api.ts, then
+tested the temporary password, an admin reset and a normal change in Chrome, and walked the pages of
+every role at 375 and 1366 pixels.
+
+
+Date: 2026-12-12
+Student: Yahia Tarek
+Tool: Claude Code
+Related Requirement: GEN-12
+Prompt:
+Seed the data from the final evaluation guide (Seed List). The evaluation is on 17 December. Keep the
+platform currency in USD.
+
+How the output was used:
+Claude wrote npm run seed:evaluation (seed, reapply, reset, fx-stale), which creates every row for a
+given date through the real API with Stripe test payments, an end-to-end test on an in-memory
+database, and docs/evaluation-seed.md. Luxor is not in the official dataset, so Dubai takes its
+place. The seed ran against a local database with a fake Stripe client; no shared database was used.
